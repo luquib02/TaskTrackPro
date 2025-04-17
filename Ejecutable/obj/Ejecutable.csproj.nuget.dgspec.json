@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {}
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
+        "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
         "projectName": "Ejecutable",
-        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
-        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\obj\\",
+        "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
+        "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -61,7 +61,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.408/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

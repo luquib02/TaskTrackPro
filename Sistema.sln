@@ -6,6 +6,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dominio", "Dominio\Dominio.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DominioTest", "DominioTest\DominioTest.csproj", "{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Logica", "Logica\Logica.csproj", "{AF31D07E-4E03-472E-B692-9234D35D33F5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LogicaTest", "LogicaTest\LogicaTest.csproj", "{88EE376F-0EB0-462D-A5D4-9F5794093003}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +28,13 @@ Global
 		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AF31D07E-4E03-472E-B692-9234D35D33F5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AF31D07E-4E03-472E-B692-9234D35D33F5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AF31D07E-4E03-472E-B692-9234D35D33F5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AF31D07E-4E03-472E-B692-9234D35D33F5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{88EE376F-0EB0-462D-A5D4-9F5794093003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{88EE376F-0EB0-462D-A5D4-9F5794093003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{88EE376F-0EB0-462D-A5D4-9F5794093003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{88EE376F-0EB0-462D-A5D4-9F5794093003}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
