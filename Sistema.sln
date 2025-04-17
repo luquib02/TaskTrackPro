@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ejecutable", "Ejecutable\Ej
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dominio", "Dominio\Dominio.csproj", "{AE79711D-F96B-4609-BE99-6F04A630E638}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DominioTest", "DominioTest\DominioTest.csproj", "{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{AE79711D-F96B-4609-BE99-6F04A630E638}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AE79711D-F96B-4609-BE99-6F04A630E638}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AE79711D-F96B-4609-BE99-6F04A630E638}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C0212D81-F02C-4985-AAD5-B1028C9ECBD7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
