@@ -1,10 +1,13 @@
+
 namespace DominioTest;
 
 [TestClass]
-public class UnitTest1
+//[TestSubject(typeof(Usuario))]
+public class UsuarioTest
 {
     [TestMethod]
     public void TestMethod1()
     {
+        
     }
 }
