@@ -9,13 +9,46 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="" />
+    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Dominio/Tarea.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/DominioTest/TareaTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/projectSettingsUpdater.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/projectSettingsUpdater.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DominioTest/DominioTest.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/DominioTest.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="develop" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -24,12 +57,12 @@
     &quot;assignee&quot;: &quot;luquib02&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/IngSoft-DA1/290790_310417_297560.git&quot;,
-    &quot;accountId&quot;: &quot;30a24651-c09a-4d0d-90d3-ac3d720e0bba&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/IngSoft-DA1/290790_310417_297560.git",
+    "accountId": "e9883803-6747-450e-9308-dc435e2901c0"
   }
-}</component>
+}]]></component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
 }</component>
@@ -38,19 +71,20 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "proyecto",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
-  <component name="RunManager" selected=".NET Launch Settings Profile.Ejecutable: IIS Express">
+}]]></component>
+  <component name="RunManager" selected=".NET Launch Settings Profile.Ejecutable: http">
     <configuration name="Ejecutable: IIS Express" type="LaunchSettings" factoryName=".NET Launch Settings Profile">
       <option name="LAUNCH_PROFILE_PROJECT_FILE_PATH" value="$PROJECT_DIR$/Ejecutable/Ejecutable.csproj" />
       <option name="LAUNCH_PROFILE_TFM" value="net8.0" />
@@ -106,6 +140,7 @@
       <option name="presentableId" value="Default" />
       <updated>1744240323313</updated>
       <workItem from="1744240324376" duration="694000" />
+      <workItem from="1745359816363" duration="5821000" />
     </task>
     <servers />
   </component>
@@ -115,5 +150,23 @@
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.OperationCanceledException" breakIfHandledByOtherCode="false" displayValue="System.OperationCanceledException" />
+          <option name="timeStamp" value="1" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.Tasks.TaskCanceledException" breakIfHandledByOtherCode="false" displayValue="System.Threading.Tasks.TaskCanceledException" />
+          <option name="timeStamp" value="2" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
+          <option name="timeStamp" value="3" />
+        </breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>
