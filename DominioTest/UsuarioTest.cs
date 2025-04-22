@@ -6,10 +6,9 @@ namespace DominioTest;
 public class UsuarioTest
 {
     [TestMethod]
-    public void CrearUsuario_DeberiaAsignarNombreYEmail()
+    public void Nombre_Usuario_Igual_Ana()
     {
-        var usuario = new Usuario("Ana", "ana@example.com");
-
-        Assert.AreEqual("Ana", usuario.Nombre);
+        Usuario u_prueba = new (1234, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+        Assert.AreEqual("Ana", u_prueba.Nombre);
     } 
 }
