@@ -9,28 +9,28 @@ public class TareaTest
 {
     
     private Tarea t = new Tarea();
-    t.setDura(1);
-    t.setNombre("Tarea 1");
-    t.setDesc("Descripción tarea 1");
     
     [TestMethod]
     public void PruebaDuracion()
     {
-        int valorObtenido = t.getDura();
+        t.dura = 1;
+        int valorObtenido = t.dura;
         Assert.AreEqual(1, valorObtenido, "El valor no se establecio correctamente");
     }
 
     [TestMethod]
     public void PruebaNombre()
     {
-        string valorObtenido = t.getNombre();
+        t.nombre = "Tarea 1";
+        string valorObtenido = t.nombre;
         Assert.AreEqual("Tarea 1", valorObtenido, "El valor no se establecio correctamente");
     }
 
     [TestMethod]
     public void PruebaDescripcion()
     {
-        string valorObtenido = t.getNombre();
+        t.descripcion = "Descripción tarea 1";
+        string valorObtenido = t.descripcion;
         Assert.AreEqual("Descripción tarea 1", valorObtenido, "El valor no se establecio correctamente");
     }
 }
