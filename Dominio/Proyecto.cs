@@ -9,4 +9,7 @@ public class Proyecto
     public DateTime fechaFin { get; set; }
     public int holgura { get; set; } //holgura total del proyecto
     
+    public int administrador { get; set; }
+    
+    public int[] miemebros { get; set; }
 }
