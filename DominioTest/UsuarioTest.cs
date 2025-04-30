@@ -1,10 +1,14 @@
 
+using Dominio;
+
 namespace DominioTest;
 
 [TestClass]
 //[TestSubject(typeof(Usuario))]
 public class UsuarioTest
 {
+    private Usuario u = new Usuario();
+    
     [TestMethod]
     public void Nombre_Usuario_Igual_Ana()
     {
