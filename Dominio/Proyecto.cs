@@ -7,5 +7,6 @@ public class Proyecto
     public string descripcion { get; set; }
     public DateTime fechaInicio { get; set; }
     public DateTime fechaFin { get; set; }
-    public DateTime holgura { get; set; }
+    public int holgura { get; set; } //holgura total del proyecto
+    
 }
