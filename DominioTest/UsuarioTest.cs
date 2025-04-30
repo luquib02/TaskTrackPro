@@ -23,9 +23,9 @@ public class UsuarioTest
     }
     
     [TestMethod]
-    public void Usuario_Email_Valido()
+    public void Email_Usuario_Valido()
     {
-        Usuario u_prueba = new Usuario(1, "Ana", "Silva", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+        Usuario u_prueba = new Usuario(1234, "Ana", "Silva", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
         Assert.AreEqual("juan@example.com", u_prueba.Email);
     }
 }
