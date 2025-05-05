@@ -9,6 +9,10 @@ public class Usuario
 
     public Usuario(int id, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre de Usuario no puede estar vacío.");
+
+        
         Id = id;
         Nombre = nombre;
         Apellido = apellido;
