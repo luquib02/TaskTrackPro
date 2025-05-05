@@ -9,18 +9,32 @@ public class Usuario
 
     public Usuario(int id, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
-        if (string.IsNullOrWhiteSpace(nombre))
-            throw new ArgumentException("El nombre del Usuario no puede estar vacío.");
-        if (string.IsNullOrWhiteSpace(apellido))
-            throw new ArgumentException("El apellido del Usuario puede estar vacío.");
-        if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("El emial del Usuario puede estar vacío.");
-        
+        ValidarNombre(nombre);
+        ValidarApellido(apellido);
+        ValidarEmail(email);
+
         Id = id;
         Nombre = nombre;
         Apellido = apellido;
         Email = email;
-        
+    }
+
+    private void ValidarNombre(string nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre del Usuario no puede estar vacío.");
+    }
+
+    private void ValidarApellido(string apellido)
+    {
+        if (string.IsNullOrWhiteSpace(apellido))
+            throw new ArgumentException("El apellido del Usuario no puede estar vacío.");
+    }
+
+    private void ValidarEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("El email del Usuario no puede estar vacío.");
     }
     
 }
