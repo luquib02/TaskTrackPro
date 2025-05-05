@@ -19,7 +19,7 @@ public class UsuarioTest
     [ExpectedException(typeof(ArgumentException))]
     public void Usuario_Nombre_Vacio()
     {
-        Usuario u = new Usuario(1, "", "Pérez", "juan@example.com", new DateTime(2000, 1, 1), "Abcd123@");
+        Usuario uPrueba = new (1, "", "Pérez", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
     }
     
     [TestMethod]
@@ -27,6 +27,13 @@ public class UsuarioTest
     {
         Usuario uPrueba = new (1234, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
         Assert.AreEqual("Silva", uPrueba.Apellido);
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Apellido_Vacio()
+    {
+        Usuario uPrueba = new Usuario(1, "Juan", "", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
     }
     
     [TestMethod]
