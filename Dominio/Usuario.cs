@@ -16,7 +16,8 @@ public class Usuario
         ValidarApellido(apellido);
         ValidarEmail(email);
         ValidarFechaNacimiento(fechaNacimiento);
-        
+        if (string.IsNullOrWhiteSpace(contrasena) || contrasena.Length < 8)
+            throw new ArgumentException("La contraseña debe tener al menos 8 caracteres.");
         
         Id = id;
         Nombre = nombre;
