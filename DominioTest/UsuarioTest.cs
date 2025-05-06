@@ -79,4 +79,11 @@ public class UsuarioTest
         Usuario uPrueba = new(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 22, 1), "ZXryt345@");
     }
     
+    [TestMethod]
+    public void Usuario_Contrasena_Valida()
+    {
+        Usuario u = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+        Assert.AreEqual("ZXryt345@", u.Contrasena);
+    }
+    
 }
