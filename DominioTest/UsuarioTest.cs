@@ -90,7 +90,43 @@ public class UsuarioTest
     [ExpectedException(typeof(ArgumentException))]
     public void Usuario_Contrasena_LongitudInvalida()
     {
-        Usuario u = new(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 21), "Zx1@");
+        Usuario uPrueba = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 1, 1), "Zx1@");
     }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Contrasena_Sin_Caracter_Especial()
+    {
+        Usuario uPrueba = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 2, 21), "ZAsds1234");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Contrasena_Sin_Minuscula()
+    {
+        Usuario uPrueba = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 2, 21), "ZXFSSEGF123@");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Contrasena_Sin_Mayuscula()
+    {
+        Usuario uPrueba = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 2, 21), "zxsrferf123@");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Contrasena_Sin_Numero()
+    {
+        Usuario uPrueba = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 2, 21), "SDWWsdsda@");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Contrasena_Caracteres_No_Permitidos()
+    {
+        Usuario uPrueba = new(1, "Juan", "Silva", "juan@example.com", new DateTime(2000, 2, 21), "éíáA¨¨{úÁÉÍ133]");
+    }
+
     
 }
