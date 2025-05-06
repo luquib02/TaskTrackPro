@@ -86,4 +86,11 @@ public class UsuarioTest
         Assert.AreEqual("ZXryt345@", u.Contrasena);
     }
     
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Contrasena_LongitudInvalida()
+    {
+        Usuario u = new(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 21), "Zx1@");
+    }
+    
 }

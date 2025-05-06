@@ -17,6 +17,7 @@ public class Usuario
         ValidarEmail(email);
         ValidarFechaNacimiento(fechaNacimiento);
         
+        
         Id = id;
         Nombre = nombre;
         Apellido = apellido;
