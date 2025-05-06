@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Dominio;
 
 public class Usuario
@@ -17,6 +19,11 @@ public class Usuario
         ValidarEmail(email);
         ValidarFechaNacimiento(fechaNacimiento);
         ValidarLongitudContrasena(contrasena);
+        
+        string patron = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!.,%*?&])[A-Za-z\d@$!.,%*?&]{8,}$";
+        if (!Regex.IsMatch(contrasena, patron))
+            throw new ArgumentException("La contraseña no cumple con los requisitos de seguridad.");
+
         
         Id = id;
         Nombre = nombre;
