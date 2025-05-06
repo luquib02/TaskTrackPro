@@ -54,7 +54,7 @@ public class UsuarioTest
     public void Usuario_FechaNacimiento_Valida()
     {
         Usuario u = new Usuario(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 11), "Abcd123@");
-        Assert.AreEqual(new DateTime(2000, 21, 11), u.FechaNacimiento);
+        Assert.AreEqual(new DateTime(2000, 2, 11), u.FechaNacimiento);
     }
 
 }

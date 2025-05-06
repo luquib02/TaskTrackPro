@@ -18,6 +18,7 @@ public class Usuario
         Nombre = nombre;
         Apellido = apellido;
         Email = email;
+        FechaNacimiento = fechaNacimiento;
     }
 
     private void ValidarNombre(string nombre)
