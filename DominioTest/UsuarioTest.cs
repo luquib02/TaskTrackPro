@@ -65,4 +65,13 @@ public class UsuarioTest
         Usuario u = new Usuario(1, "Ana", "Silva", "ana@example.com", fechaFutura, "ZXryt345@");
     }
     
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentOutOfRangeException))]
+    public void Usuario_FechaNacimiento_DiaInvalido()
+    {
+        Usuario uPrueba = new(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 43), "ZXryt345@");
+    }
+    
+    
+    
 }
