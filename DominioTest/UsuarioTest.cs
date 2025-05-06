@@ -11,7 +11,7 @@ public class UsuarioTest
     [TestMethod]
     public void Nombre_Usuario_Igual_Ana()
     {
-        Usuario uPrueba = new (1234, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+        Usuario uPrueba = new (1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
         Assert.AreEqual("Ana", uPrueba.Nombre);
     } 
     
@@ -25,7 +25,7 @@ public class UsuarioTest
     [TestMethod]
     public void Apellido_Usuario_Igual_Silva()
     {
-        Usuario uPrueba = new (1234, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+        Usuario uPrueba = new (1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
         Assert.AreEqual("Silva", uPrueba.Apellido);
     }
     
@@ -39,7 +39,7 @@ public class UsuarioTest
     [TestMethod]
     public void Email_Usuario_Valido()
     {
-        Usuario uPrueba = new (1234, "Ana", "Silva", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+        Usuario uPrueba = new (1, "Ana", "Silva", "juan@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
         Assert.AreEqual("juan@example.com", uPrueba.Email);
     }
     
@@ -50,4 +50,11 @@ public class UsuarioTest
         Usuario uPrueba = new (1, "Juan", "Silva", "", new DateTime(2000, 1, 1), "ZXryt345@");
     }
     
+    [TestMethod]
+    public void Usuario_FechaNacimiento_Valida()
+    {
+        Usuario u = new Usuario(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 11), "Abcd123@");
+        Assert.AreEqual(new DateTime(2000, 21, 11), u.FechaNacimiento);
+    }
+
 }

@@ -6,6 +6,7 @@ public class Usuario
     public string Nombre { get; set; }
     public string Apellido { get; set; } 
     public string Email { get; private set; }
+    public DateTime FechaNacimiento { get; set; }
 
     public Usuario(int id, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
@@ -36,5 +37,6 @@ public class Usuario
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("El email del Usuario no puede estar vacío.");
     }
+    
     
 }
