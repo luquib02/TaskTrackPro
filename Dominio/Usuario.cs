@@ -16,8 +16,7 @@ public class Usuario
         ValidarApellido(apellido);
         ValidarEmail(email);
         ValidarFechaNacimiento(fechaNacimiento);
-        if (string.IsNullOrWhiteSpace(contrasena) || contrasena.Length < 8)
-            throw new ArgumentException("La contraseña debe tener al menos 8 caracteres.");
+        ValidarLongitudContrasena(contrasena);
         
         Id = id;
         Nombre = nombre;
@@ -50,6 +49,12 @@ public class Usuario
     {
         if (fechaNacimiento > DateTime.Today)
             throw new ArgumentException("La fecha de nacimiento no puede ser futura.");
+    }
+
+    private void ValidarLongitudContrasena(string contrasena)
+    {
+        if (string.IsNullOrWhiteSpace(contrasena) || contrasena.Length < 8)
+            throw new ArgumentException("La contraseña debe tener al menos 8 caracteres.");
     }
     
 }
