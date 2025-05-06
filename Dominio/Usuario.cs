@@ -13,8 +13,8 @@ public class Usuario
         ValidarNombre(nombre);
         ValidarApellido(apellido);
         ValidarEmail(email);
-        if (fechaNacimiento > DateTime.Today)
-            throw new ArgumentException("La fecha de nacimiento no puede ser futura.");
+        ValidarFechaNacimiento(fechaNacimiento);
+        
         Id = id;
         Nombre = nombre;
         Apellido = apellido;
@@ -40,5 +40,10 @@ public class Usuario
             throw new ArgumentException("El email del Usuario no puede estar vacío.");
     }
     
+    private void ValidarFechaNacimiento(DateTime fechaNacimiento)
+    {
+        if (fechaNacimiento > DateTime.Today)
+            throw new ArgumentException("La fecha de nacimiento no puede ser futura.");
+    }
     
 }
