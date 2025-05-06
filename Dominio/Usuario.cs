@@ -19,11 +19,7 @@ public class Usuario
         ValidarEmail(email);
         ValidarFechaNacimiento(fechaNacimiento);
         ValidarLongitudContrasena(contrasena);
-        
-        string patron = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!.,%*?&])[A-Za-z\d@$!.,%*?&]{8,}$";
-        if (!Regex.IsMatch(contrasena, patron))
-            throw new ArgumentException("La contraseña no cumple con los requisitos de seguridad.");
-
+        ValidarRequisitoContrasena(contrasena);
         
         Id = id;
         Nombre = nombre;
@@ -63,7 +59,12 @@ public class Usuario
         if (string.IsNullOrWhiteSpace(contrasena) || contrasena.Length < 8)
             throw new ArgumentException("La contraseña debe tener al menos 8 caracteres.");
     }
-    
-    
+
+    private void ValidarRequisitoContrasena(string contrasena)
+    {
+        string patron = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!.,%*?&])[A-Za-z\d@$!.,%*?&]{8,}$";
+        if (!Regex.IsMatch(contrasena, patron))
+            throw new ArgumentException("La contraseña no cumple con los requisitos de seguridad.");
+    }
     
 }
