@@ -53,8 +53,16 @@ public class UsuarioTest
     [TestMethod]
     public void Usuario_FechaNacimiento_Valida()
     {
-        Usuario u = new Usuario(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 11), "Abcd123@");
+        Usuario u = new Usuario(1, "Ana", "Silva", "ana@example.com", new DateTime(2000, 2, 11), "ZXryt345@");
         Assert.AreEqual(new DateTime(2000, 2, 11), u.FechaNacimiento);
     }
-
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_FechaNacimiento_Futura_LanzaExcepcion()
+    {
+        DateTime fechaFutura = DateTime.Today.AddDays(1);
+        Usuario u = new Usuario(1, "Ana", "Silva", "ana@example.com", fechaFutura, "ZXryt345@");
+    }
+    
 }
