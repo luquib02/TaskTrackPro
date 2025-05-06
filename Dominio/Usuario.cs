@@ -3,10 +3,10 @@ namespace Dominio;
 public class Usuario
 {
     public int Id { get; set; }
-    public string Nombre { get; set; }
-    public string Apellido { get; set; } 
+    public string Nombre { get; private set; }
+    public string Apellido { get; private set; } 
     public string Email { get; private set; }
-    public DateTime FechaNacimiento { get; set; }
+    public DateTime FechaNacimiento { get; private set; }
 
     public Usuario(int id, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
