@@ -7,6 +7,8 @@ public class Usuario
     public string Apellido { get; private set; } 
     public string Email { get; private set; }
     public DateTime FechaNacimiento { get; private set; }
+    
+    public string Contrasena { get; private set; }
 
     public Usuario(int id, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
