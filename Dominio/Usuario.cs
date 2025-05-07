@@ -9,10 +9,10 @@ public class Usuario
     public string Apellido { get; private set; } 
     public string Email { get; private set; }
     public DateTime FechaNacimiento { get; private set; }
-    
+    public bool Admin { get; private set; }
     public string Contrasena { get; private set; }
 
-    public Usuario(int id, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
+    public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
         ValidarNombre(nombre);
         ValidarApellido(apellido);
@@ -27,7 +27,6 @@ public class Usuario
         Email = email;
         FechaNacimiento = fechaNacimiento;
         Contrasena = contrasena;
-        
     }
 
     private void ValidarNombre(string nombre)
