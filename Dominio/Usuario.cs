@@ -47,6 +47,10 @@ public class Usuario
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("El email del Usuario no puede estar vacío.");
+        
+        string patronEmail = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+        if (!Regex.IsMatch(email, patronEmail))
+            throw new ArgumentException("El formato del email es inválido.");
     }
     
     private void ValidarFechaNacimiento(DateTime fechaNacimiento)
@@ -63,8 +67,8 @@ public class Usuario
 
     private void ValidarRequisitoContrasena(string contrasena)
     {
-        string patron = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!.,%*?&])[A-Za-z\d@$!.,%*?&]{8,}$";
-        if (!Regex.IsMatch(contrasena, patron))
+        string patronContrasena = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!.,%*?&])[A-Za-z\d@$!.,%*?&]{8,}$";
+        if (!Regex.IsMatch(contrasena, patronContrasena))
             throw new ArgumentException("La contraseña no cumple con los requisitos de seguridad.");
     }
     
