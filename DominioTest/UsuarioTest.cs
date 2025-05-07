@@ -131,14 +131,14 @@ public class UsuarioTest
     public void Usuario_EsAdmin_Verdadero()
     {
         Usuario uPrueba = new Usuario(1, true, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
-        Assert.IsTrue(uPrueba.EsAdmin);
+        Assert.IsTrue(uPrueba.Admin);
     }
 
     [TestMethod]
     public void Usuario_EsAdmin_Falso()
     {
         Usuario uPrueba = new Usuario(2, false, "Juan", "Gomez", "juan@example.com", new DateTime(1995, 5, 10), "ZXryt345@");
-        Assert.IsFalse(uPrueba.EsAdmin);
+        Assert.IsFalse(uPrueba.Admin);
     }
     
 }

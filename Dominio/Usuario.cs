@@ -27,6 +27,7 @@ public class Usuario
         Email = email;
         FechaNacimiento = fechaNacimiento;
         Contrasena = contrasena;
+        Admin = esAdmin;
     }
 
     private void ValidarNombre(string nombre)
