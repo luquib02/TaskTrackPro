@@ -71,5 +71,5 @@ public class Usuario
         if (!Regex.IsMatch(contrasena, patronContrasena))
             throw new ArgumentException("La contraseña no cumple con los requisitos de seguridad.");
     }
-    
+     
 }
