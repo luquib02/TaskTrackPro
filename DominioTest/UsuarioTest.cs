@@ -141,4 +141,25 @@ public class UsuarioTest
         Assert.IsFalse(uPrueba.Admin);
     }
     
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Email_SinArroba_LanzaExcepcion()
+    {
+        Usuario uPrueba = new(1, false, "Ana", "Silva", "correoexample.com", new DateTime(2000, 1, 1), "ZXryt345q");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Email_SinPunto_LanzaExcepcion()
+    {
+        Usuario uPrueba = new (2, false, "Juan", "Pérez", "correo@examplecom", new DateTime(2000, 1, 1), "ZXryt345@");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Usuario_Email_FormatoInvalido_LanzaExcepcion()
+    {
+        Usuario uPrueba = new (3, false, "Laura", "Gómez", "correo@.com", new DateTime(2000, 1, 1), "ZXryt345@");
+    }
 }

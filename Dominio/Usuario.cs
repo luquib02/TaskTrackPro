@@ -21,6 +21,7 @@ public class Usuario
         ValidarLongitudContrasena(contrasena);
         ValidarRequisitoContrasena(contrasena);
         
+        
         Id = id;
         Nombre = nombre;
         Apellido = apellido;
