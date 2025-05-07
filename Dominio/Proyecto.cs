@@ -2,14 +2,108 @@ namespace Dominio;
 
 public class Proyecto
 {
-    public int idProyecto { get; set; }
-    public string nombre { get; set; }
-    public string descripcion { get; set; }
-    public DateTime fechaInicio { get; set; }
-    public DateTime fechaFin { get; set; }
-    public int holgura { get; set; } //holgura total del proyecto
+    public int IdProyecto { get; set; }
+    private string _nombre;
+    private string _descripcion;
+    private DateTime _fechaInicio;
+    private DateTime _fechaFin;
+    private int _holgura;
+    private int _administrador;
+    private int[] _miemebros;
+
+    public Proyecto()
+    {
+    }
+
+    public string Descripcion
+    {
+        get => _descripcion;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("No se ha establecido la descripción del proyecto.");
+            }
+            _descripcion = value;
+        }
+    }
     
-    public int administrador { get; set; }
     
-    public int[] miemebros { get; set; }
+    public DateTime FechaInicio
+    {
+        get => _fechaInicio;
+        set
+        {
+            if (value == default)
+            {
+                throw new ArgumentException("La fecha de inicio no es válida.");
+            }
+            _fechaInicio = value;
+        }
+    }
+    public DateTime FechaFin
+    {
+        get => _fechaFin;
+        set
+        {
+            if (value == default)
+            {
+                throw new ArgumentException("La fecha de fin no es válida.");
+            }
+            if (_fechaInicio != default && value < _fechaInicio)
+            {
+                throw new ArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio.");
+            }
+            _fechaFin = value;
+        }
+    }
+    public int Holgura
+    {
+        get => _holgura;
+        set
+        {
+            if (value < 0)
+            {
+                throw new ArgumentException("La holgura no puede ser un valor negativo.");
+            }
+            _holgura = value;
+        }
+    }
+    public int Administrador
+    {
+        get => _administrador;
+        set
+        {
+            if (value <= 0)
+            {
+                throw new ArgumentException("El ID del administrador no puede ser menor o igual a 0.");
+            }
+            _administrador = value;
+        }
+    }
+    public int[] Miembros
+    {
+        get => _miemebros;
+        set
+        {
+            if (value == null || value.Length == 0)
+            {
+                throw new ArgumentException("Debe haber al menos un miembro asignado al proyecto.");
+            }
+            _miemebros = value;
+        }
+    }
+    
+    public string Nombre
+    {
+        get => _nombre;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("No se ha establecido el nombre del proyecto.");
+            }
+            _nombre = value;
+        } 
+        }
 }

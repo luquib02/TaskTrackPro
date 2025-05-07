@@ -15,82 +15,127 @@ public class ProyectoTest
     public void set_y_get_idProyecto()
     {
         int aSetear = 1234;
-        p.idProyecto = aSetear;
-        bool resultado = p.idProyecto.Equals(aSetear);
+        p.IdProyecto = aSetear;
+        bool resultado = p.IdProyecto.Equals(aSetear);
         Assert.IsTrue(resultado);
 }
     // Test para nombre
     [TestMethod]
-    public void set_y_get_nombre()
+    public void SetYGetNombre_DeberiaEstablecerYRecuperarCorrectamente()
     {
         string valorEsperado = "Proyecto A";
-        p.nombre = valorEsperado;
-        string valorObtenido = p.nombre;
-
+        p.Nombre = valorEsperado;
+        string valorObtenido = p.Nombre;
+    
         Assert.AreEqual(valorEsperado, valorObtenido, "El nombre no se estableció o recuperó correctamente.");
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetNombre_Invalido_DeberiaLanzarExcepcion()
+    {
+        p.Nombre = string.Empty; // Valor inválido
     }
 
     // Test para descripcion
     [TestMethod]
-    public void set_y_get_descripcion()
+    public void SetYGetDescripcion_DeberiaEstablecerYRecuperarCorrectamente()
     {
         string valorEsperado = "Descripción del proyecto A";
-        p.descripcion = valorEsperado;
-        string valorObtenido = p.descripcion;
-
+        p.Descripcion = valorEsperado;
+        string valorObtenido = p.Descripcion;
+    
         Assert.AreEqual(valorEsperado, valorObtenido, "La descripción no se estableció o recuperó correctamente.");
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetDescripcion_Invalida_DeberiaLanzarExcepcion()
+    {
+        p.Descripcion = null; // Valor inválido
     }
 
     // Test para fechaInicio
     [TestMethod]
-    public void set_y_get_fechaInicio()
+    public void SetYGetFechaInicio_DeberiaEstablecerYRecuperarCorrectamente()
     {
         DateTime valorEsperado = new DateTime(2023, 1, 1);
-        p.fechaInicio = valorEsperado;
-        DateTime valorObtenido = p.fechaInicio;
-
-        Assert.AreEqual(valorEsperado, valorObtenido, "La fechaInicio no se estableció o recuperó correctamente.");
+        p.FechaInicio = valorEsperado;
+        DateTime valorObtenido = p.FechaInicio;
+    
+        Assert.AreEqual(valorEsperado, valorObtenido, "La fecha de inicio no se estableció o recuperó correctamente.");
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetFechaInicio_Invalida_DeberiaLanzarExcepcion()
+    {
+        p.FechaInicio = default; // Valor inválido
     }
 
     // Test para fechaFin
     [TestMethod]
-    public void set_y_get_fechaFin()
+    public void SetYGetFechaFin_DeberiaEstablecerYRecuperarCorrectamente()
     {
+        p.FechaInicio = new DateTime(2023, 1, 1); // Se necesita para test validación de rango de FechaFin
         DateTime valorEsperado = new DateTime(2023, 12, 31);
-        p.fechaFin = valorEsperado;
-        DateTime valorObtenido = p.fechaFin;
-
-        Assert.AreEqual(valorEsperado, valorObtenido, "La fechaFin no se estableció o recuperó correctamente.");
+        p.FechaFin = valorEsperado;
+        DateTime valorObtenido = p.FechaFin;
+    
+        Assert.AreEqual(valorEsperado, valorObtenido, "La fecha de fin no se estableció o recuperó correctamente.");
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetFechaFin_Invalida_DeberiaLanzarExcepcion()
+    {
+        p.FechaInicio = new DateTime(2023, 1, 1); 
+        p.FechaFin = new DateTime(2022, 12, 31); // FechaFin < FechaInicio
     }
     [TestMethod]
-    
-    // Test para holugra
-    public void set_y_get_holgura()
+    public void SetYGetHolgura_DeberiaEstablecerYRecuperarCorrectamente()
     {
         int valorEsperado = 203;
-        p.holgura = valorEsperado;
-        int valorObtenido = p.holgura;
-        Assert.AreEqual(valorEsperado, valorObtenido, "La holgura del proyecto no se estableció o recuperó correctamente.");
+        p.Holgura = valorEsperado;
+        int valorObtenido = p.Holgura;
+    
+        Assert.AreEqual(valorEsperado, valorObtenido, "La holgura no se estableció o recuperó correctamente.");
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetHolgura_Negativa_DeberiaLanzarExcepcion()
+    {
+        p.Holgura = -10; // Valor inválido
     }
     [TestMethod]
-        public void Proyecto_AdministradorAsignado_DeberiaRetornarValorCorrecto()
-        {
-            var proyecto = new Proyecto();
-            
-            proyecto.administrador = 1001; // ID del administrador
-            
-            Assert.AreEqual(1001, proyecto.administrador, "El ID del administrador no corresponde al valor esperado.");
-        }
+    public void SetYGetAdministrador_DeberiaEstablecerYRecuperarCorrectamente()
+    {
+        p.Administrador = 1001; // ID válido
+        Assert.AreEqual(1001, p.Administrador, "El ID del administrador no corresponde al valor esperado.");
+    }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetAdministrador_Invalido_DeberiaLanzarExcepcion()
+    {
+        p.Administrador = 0; // ID inválido
+    }
 
         [TestMethod]
-        public void Proyecto_MiembrosAsignados_DeberiaRetornarArregloCorrecto()
+        public void SetYGetMiembros_DeberiaEstablecerYRecuperarCorrectamente()
         {
-            var proyecto = new Proyecto();
             var miembrosEsperados = new int[] { 2001, 2002, 2003 };
-            
-            proyecto.miemebros = miembrosEsperados;
-            
-            CollectionAssert.AreEqual(miembrosEsperados, proyecto.miemebros, "La lista de miembros no corresponde a los valores esperados.");
+            p.Miembros = miembrosEsperados;
+        
+            CollectionAssert.AreEqual(miembrosEsperados, p.Miembros, "La lista de miembros no corresponde a los valores esperados.");
+        }
+        
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void SetMiembros_Vacios_DeberiaLanzarExcepcion()
+        {
+            p.Miembros = Array.Empty<int>(); // Colección vacía
         }
 
         [TestMethod]
@@ -98,7 +143,7 @@ public class ProyectoTest
         {
             var proyecto = new Proyecto();
             
-            Assert.AreEqual(0, proyecto.administrador, "El valor por defecto del administrador debería ser 0.");
+            Assert.AreEqual(0, proyecto.Administrador, "El valor por defecto del administrador debería ser 0.");
         }
 
         [TestMethod]
@@ -106,7 +151,7 @@ public class ProyectoTest
         {
             var proyecto = new Proyecto();
             
-            Assert.IsNull(proyecto.miemebros, "La colección de miembros por defecto debería ser nula.");
+            Assert.IsNull(proyecto.Miembros, "La colección de miembros por defecto debería ser nula.");
         }
 
         [TestMethod]
@@ -114,9 +159,9 @@ public class ProyectoTest
         {
             var proyecto = new Proyecto();
             
-            proyecto.administrador = -1;
+            proyecto.Administrador = -1;
             
-            Assert.IsTrue(proyecto.administrador < 0, "Se permite un ID de administrador no válido, lo cual no es correcto.");
+            Assert.IsTrue(proyecto.Administrador < 0, "Se permite un ID de administrador no válido, lo cual no es correcto.");
         }
 
         [TestMethod]
@@ -124,9 +169,9 @@ public class ProyectoTest
         {
             var proyecto = new Proyecto();
             
-            proyecto.miemebros = Array.Empty<int>();
+            proyecto.Miembros = Array.Empty<int>();
             
-            Assert.AreEqual(0, proyecto.miemebros.Length, "El arreglo de miembros debería estar vacío.");
+            Assert.AreEqual(0, proyecto.Miembros.Length, "El arreglo de miembros debería estar vacío.");
         }
 
         [TestMethod]
@@ -135,8 +180,8 @@ public class ProyectoTest
             var proyecto = new Proyecto();
             var miembrosEsperados = new int[] { 5, 10, 15, 20 };
             
-            proyecto.miemebros = miembrosEsperados;
+            proyecto.Miembros = miembrosEsperados;
             
-            CollectionAssert.AreEqual(miembrosEsperados, proyecto.miemebros, "El proyecto no contiene los miembros esperados después de asignarlos.");
+            CollectionAssert.AreEqual(miembrosEsperados, proyecto.Miembros, "El proyecto no contiene los miembros esperados después de asignarlos.");
         }
 }
