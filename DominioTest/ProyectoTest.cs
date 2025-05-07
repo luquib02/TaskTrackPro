@@ -184,4 +184,19 @@ public class ProyectoTest
             
             CollectionAssert.AreEqual(miembrosEsperados, proyecto.Miembros, "El proyecto no contiene los miembros esperados después de asignarlos.");
         }
+        
+        [TestMethod]
+        public void PruebaAgregarTarea()
+        {
+            // Crear una tarea para agregar
+            Tarea t = new Tarea();
+            t.nombre = "Tarea del proyecto";
+            
+            // Agregar la tarea al proyecto
+            p.AgregarTarea(t);
+            
+            // Verificar que la tarea esté en la lista de tareas del proyecto
+            bool contieneTarea = p.Tareas.Contains(t);
+            Assert.IsTrue(contieneTarea, "La tarea no se agregó correctamente al proyecto");
+        }
 }

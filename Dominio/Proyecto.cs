@@ -10,7 +10,6 @@ public class Proyecto
     private int _holgura;
     private int _administrador;
     private int[] _miemebros;
-
     public Proyecto()
     {
     }
@@ -105,5 +104,12 @@ public class Proyecto
             }
             _nombre = value;
         } 
-        }
+    }
+    public void AgregarTarea(Tarea tarea)
+    {
+        if (tarea == null)
+            throw new ArgumentNullException(nameof(tarea));
+        // Vincular la tarea con este proyecto
+        _tareas.Add(tarea);
+    }
 }
