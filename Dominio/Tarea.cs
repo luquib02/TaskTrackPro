@@ -7,6 +7,7 @@ public class Tarea
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
+    private readonly List<Tarea> _dependencias = new List<Tarea>();
     
     public string Titulo
     {
@@ -52,7 +53,20 @@ public class Tarea
         set { _fechaInicioEstimada = value; }
     }
     
-    
+    public IReadOnlyCollection<Tarea> Dependencias => _dependencias.AsReadOnly();
+        
+    public void AgregarDependencia(Tarea tareaPrevia)
+    {
+        if (tareaPrevia == null)
+        {
+            throw new ArgumentException("La tarea dependiente no puede ser nula");
+        }
+            
+        if (!_dependencias.Contains(tareaPrevia))
+        {
+            _dependencias.Add(tareaPrevia);
+        }
+    }
 }
     
     public enum EstadoTarea
