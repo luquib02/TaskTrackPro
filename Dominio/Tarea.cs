@@ -4,6 +4,7 @@ public class Tarea
 {
     
     private string _titulo;
+    private string _descripcion;
     
     
     
@@ -19,7 +20,18 @@ public class Tarea
             _titulo = value;
         }
     }
-    
+    public string Descripcion
+    {
+        get => _descripcion;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("La descripción no puede estar vacía");
+            }
+            _descripcion = value;
+        }
+    }
     
     
 }
