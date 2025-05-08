@@ -5,7 +5,7 @@ public class Tarea
     
     private string _titulo;
     private string _descripcion;
-    
+    private int _duracion;
     
     
     public string Titulo
@@ -32,6 +32,17 @@ public class Tarea
             _descripcion = value;
         }
     }
-    
+    public int Duracion
+    {
+        get => _duracion;
+        set
+        {
+            if (value < 0)
+            {
+                throw new ArgumentException("La duración no puede ser negativa");
+            }
+            _duracion = value;
+        }
+    }
     
 }
