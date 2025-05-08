@@ -53,13 +53,10 @@ public class TareaTest
         [TestMethod]
         public void Tarea_EstablecerDuracion_DuracionValida()
         {
-            // Arrange
             int nuevaDuracion = 5;
             
-            // Act
             tarea.Duracion = nuevaDuracion;
             
-            // Assert
             Assert.AreEqual(nuevaDuracion, tarea.Duracion, "La duración no se estableció correctamente");
         }
         
@@ -67,7 +64,6 @@ public class TareaTest
         [ExpectedException(typeof(ArgumentException))]
         public void Tarea_EstablecerDuracion_DuracionNegativa_LanzaExcepcion()
         {
-            // Act
             tarea.Duracion = -1;
         }
 }
