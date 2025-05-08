@@ -10,6 +10,8 @@ public class Proyecto
     private int _holgura;
     private int _administrador;
     private int[] _miemebros;
+    private List<Tarea> _tareas = new List<Tarea>();
+    public IReadOnlyCollection<Tarea> Tareas => _tareas.AsReadOnly(); // especificamente para leer las tareas desde las demas clases
     public Proyecto()
     {
     }

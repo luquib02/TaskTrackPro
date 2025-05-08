@@ -155,6 +155,7 @@ public class ProyectoTest
         }
 
         [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
         public void Proyecto_AsignarAdministradorInvalido_DeberiaFallar()
         {
             var proyecto = new Proyecto();
@@ -165,6 +166,7 @@ public class ProyectoTest
         }
 
         [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
         public void Proyecto_AgregarMiembrosVacios_DeberiaEstarVacio()
         {
             var proyecto = new Proyecto();
