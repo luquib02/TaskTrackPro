@@ -30,20 +30,16 @@ public class TareaTest
         [ExpectedException(typeof(ArgumentException))]
         public void Tarea_EstablecerTitulo_TituloVacio_LanzaExcepcion()
         {
-            
             tarea.Titulo = "";
         }
         
         [TestMethod]
         public void Tarea_EstablecerDescripcion_DescripcionValida()
         {
-            // Arrange
             string nuevaDescripcion = "Descripción de la tarea de prueba";
             
-            // Act
             tarea.Descripcion = nuevaDescripcion;
             
-            // Assert
             Assert.AreEqual(nuevaDescripcion, tarea.Descripcion, "La descripción no se estableció correctamente");
         }
         
@@ -51,8 +47,27 @@ public class TareaTest
         [ExpectedException(typeof(ArgumentException))]
         public void Tarea_EstablecerDescripcion_DescripcionVacia_LanzaExcepcion()
         {
-            // Act
             tarea.Descripcion = "";
         }
         
+        [TestMethod]
+        public void Tarea_EstablecerDuracion_DuracionValida()
+        {
+            // Arrange
+            int nuevaDuracion = 5;
+            
+            // Act
+            tarea.Duracion = nuevaDuracion;
+            
+            // Assert
+            Assert.AreEqual(nuevaDuracion, tarea.Duracion, "La duración no se estableció correctamente");
+        }
+        
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Tarea_EstablecerDuracion_DuracionNegativa_LanzaExcepcion()
+        {
+            // Act
+            tarea.Duracion = -1;
+        }
 }
