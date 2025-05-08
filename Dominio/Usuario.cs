@@ -4,7 +4,7 @@ namespace Dominio;
 
 public class Usuario
 {
-    public int Id { get; set; }
+    public int Id { get; private set; }
     public string Nombre { get; private set; }
     public string Apellido { get; private set; } 
     public string Email { get; private set; }

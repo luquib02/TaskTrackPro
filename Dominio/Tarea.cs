@@ -2,12 +2,20 @@ namespace Dominio;
 
 public class Tarea
 {
-    
+    public enum EstadoTarea
+    {
+        PENDIENTE,
+        EN_PROGRESO,
+        COMPLETADA,
+        RETRASADA,
+        CANCELADA
+    }
     private string _titulo;
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
-    private readonly List<Tarea> _dependencias = new List<Tarea>(); //no les parece que mejor sea el id de las tareas en vez de el objeto tarea entero?
+    private List<Recurso> _recursosAsignados;
+    private readonly List<Tarea> _dependencias; //no les parece que mejor sea el id de las tareas en vez de el objeto tarea entero?
     
     public string Titulo
     {
@@ -67,13 +75,10 @@ public class Tarea
             _dependencias.Add(tareaPrevia);
         }
     }
+    public void actualizarEstado(EstadoTarea nuevoEstado)
+    {
+        Estado = nuevoEstado;
+    }
 }
     
-    public enum EstadoTarea
-    {
-    PENDIENTE,
-    EN_PROGRESO,
-    COMPLETADA,
-    RETRASADA,
-    CANCELADA
-    }
+    

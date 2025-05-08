@@ -11,8 +11,10 @@ public class Proyecto
     private DateTime _fechaFin;
     private int _holgura;
     private int _administradorId;
-    private List<int> _miembrosId = new List<int>();
+    private List<int> _miembrosId;
+    private List<Tarea> _tareas;
 
+    
     public Proyecto(string nombre, string descripcion, DateTime fechaInicio, DateTime fechaFin, int holgura,
         int administradorId, List<int> miembros, int idProyecto)
     {
@@ -29,7 +31,19 @@ public class Proyecto
     public Proyecto()
     {
     }
-
+    
+    public string Nombre
+    {
+        get => _nombre;
+        private set
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("No se ha establecido el nombre del proyecto.");
+            }
+            _nombre = value;
+        } 
+    }
     public string Descripcion
     {
         get => _descripcion;
@@ -42,7 +56,6 @@ public class Proyecto
             _descripcion = value;
         }
     }
-    
     
     public DateTime FechaInicio
     {
@@ -108,20 +121,22 @@ public class Proyecto
             _miembrosId = value;
         }
     }
-    
-    public string Nombre
+    public List<Tarea> Tareas
     {
-        get => _nombre;
-        private set
-        {
-            if (string.IsNullOrEmpty(value))
-            {
-                throw new ArgumentException("No se ha establecido el nombre del proyecto.");
-            }
-            _nombre = value;
-        } 
-        }
+        get => _tareas;
+        private set => _tareas = value ?? throw new ArgumentException("No puede establecerse tareas vacias.");
+    }
+    
+    
+    public void agregarTarea(Tarea tarea)
+    {
+        Tareas.Add(tarea);
+    }
 
+    public void quitarTarea(Tarea tarea)
+    {
+        Tareas.Remove(tarea);
+    }
     public void ModificarNombre(string nombre)
     {
         Nombre = nombre;
