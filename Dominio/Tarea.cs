@@ -6,6 +6,7 @@ public class Tarea
     private string _titulo;
     private string _descripcion;
     private int _duracion;
+    private DateTime _fechaInicioEstimada;
     
     public string Titulo
     {
@@ -44,7 +45,15 @@ public class Tarea
         }
     }
     public EstadoTarea Estado { get; private set; }
+    
+    public DateTime FechaInicioEstimada
+    {
+        get => _fechaInicioEstimada;
+        set { _fechaInicioEstimada = value; }
     }
+    
+    
+}
     
     public enum EstadoTarea
     {
