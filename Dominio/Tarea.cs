@@ -7,7 +7,7 @@ public class Tarea
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
-    private readonly List<Tarea> _dependencias = new List<Tarea>();
+    private readonly List<Tarea> _dependencias = new List<Tarea>(); //no les parece que mejor sea el id de las tareas en vez de el objeto tarea entero?
     
     public string Titulo
     {

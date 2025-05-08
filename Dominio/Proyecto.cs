@@ -1,3 +1,5 @@
+using Microsoft.VisualBasic;
+
 namespace Dominio;
 
 public class Proyecto
@@ -8,8 +10,21 @@ public class Proyecto
     private DateTime _fechaInicio;
     private DateTime _fechaFin;
     private int _holgura;
-    private int _administrador;
-    private int[] _miemebros;
+    private int _administradorId;
+    private List<int> _miembrosId = new List<int>();
+
+    public Proyecto(string nombre, string descripcion, DateTime fechaInicio, DateTime fechaFin, int holgura,
+        int administradorId, List<int> miembros, int idProyecto)
+    {
+        Nombre = nombre;
+        Descripcion = descripcion;
+        FechaInicio = fechaInicio;
+        FechaFin = fechaFin;
+        Holgura = holgura;
+        Administrador = administradorId;
+        Miembros = miembros;
+        IdProyecto = idProyecto;
+    }
 
     public Proyecto()
     {
@@ -18,7 +33,7 @@ public class Proyecto
     public string Descripcion
     {
         get => _descripcion;
-        set
+        private set
         {
             if (string.IsNullOrEmpty(value))
             {
@@ -32,7 +47,7 @@ public class Proyecto
     public DateTime FechaInicio
     {
         get => _fechaInicio;
-        set
+        private set
         {
             if (value == default)
             {
@@ -44,7 +59,7 @@ public class Proyecto
     public DateTime FechaFin
     {
         get => _fechaFin;
-        set
+        private set
         {
             if (value == default)
             {
@@ -60,7 +75,7 @@ public class Proyecto
     public int Holgura
     {
         get => _holgura;
-        set
+        private set
         {
             if (value < 0)
             {
@@ -71,33 +86,33 @@ public class Proyecto
     }
     public int Administrador
     {
-        get => _administrador;
-        set
+        get => _administradorId;
+        private set
         {
             if (value <= 0)
             {
                 throw new ArgumentException("El ID del administrador no puede ser menor o igual a 0.");
             }
-            _administrador = value;
+            _administradorId = value;
         }
     }
-    public int[] Miembros
+    public List<int> Miembros
     {
-        get => _miemebros;
-        set
+        get => _miembrosId;
+        private set
         {
-            if (value == null || value.Length == 0)
+            if (value == null || value.Count == 0)
             {
                 throw new ArgumentException("Debe haber al menos un miembro asignado al proyecto.");
             }
-            _miemebros = value;
+            _miembrosId = value;
         }
     }
     
     public string Nombre
     {
         get => _nombre;
-        set
+        private set
         {
             if (string.IsNullOrEmpty(value))
             {
@@ -106,4 +121,65 @@ public class Proyecto
             _nombre = value;
         } 
         }
+
+    public void ModificarNombre(string nombre)
+    {
+        Nombre = nombre;
+    }
+
+    public void ModificarDescripcion(string descripcion)
+    {
+        Descripcion = descripcion;
+    }
+    
+    public void ModificarFechaInicio(DateTime fechaInicio)
+    {
+        FechaInicio = fechaInicio;
+    }
+    
+    public void ModificarFechaFin(DateTime fechaFin)
+    {
+        FechaFin = fechaFin;
+    }
+    
+    public void AgregarHolgura(int holgura)
+    {
+        Holgura += holgura;
+    }
+    
+    public void ModificarAdministrador(int administrador)
+    {
+        Administrador = administrador;
+    }
+
+    public void AgregarMiembros(List<int> miembrosId)
+    {
+        if (miembrosId.Any())
+        {
+            foreach (var miembroId in miembrosId)
+            {
+                if (!Miembros.Contains(miembroId))
+                {
+                    Miembros.Add(miembroId);
+                }
+            }
+        }
+        else
+        {
+            throw new ArgumentException("La lista no puede estar vacía. No se modificó nada.");
+        }
+    }
+
+    public void QuitarMiembros(List<int> miembros)
+    {
+        foreach (var miembro in miembros)
+        {
+            if (Miembros.Contains(miembro))
+            {
+                Miembros.Remove(miembro);
+            }
+        }
+    }
+    
+     
 }
