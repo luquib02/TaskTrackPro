@@ -77,4 +77,27 @@ public class TareaTest
     
             Assert.AreEqual(fechaInicio, tarea.FechaInicioEstimada, "La fecha de inicio estimada no se estableció correctamente");
         }
+        
+        [TestMethod]
+        public void Tarea_AgregarDependencia_DependenciaValida()
+        {
+          
+            Tarea tareaPrevia = new Tarea
+            {
+                Titulo = "Tarea Previa",
+                Descripcion = "Descripción de tarea previa",
+                Duracion = 2
+            };
+            
+            tarea.AgregarDependencia(tareaPrevia);
+            
+            CollectionAssert.Contains(tarea.Dependencias.ToArray(), tareaPrevia, "La dependencia no se agregó correctamente");
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Tarea_AgregarDependencia_DependenciaNula_LanzaExcepcion()
+        {
+            tarea.AgregarDependencia(null);
+        }
 }
