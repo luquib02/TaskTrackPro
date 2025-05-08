@@ -15,16 +15,14 @@ public class TareaTest
         {
             tarea = new Tarea();
         }
+        
         [TestMethod]
         public void Tarea_EstablecerTitulo_TituloValido()
         {
-            // Arrange
             string nuevoTitulo = "Tarea de prueba";
             
-            // Act
             tarea.Titulo = nuevoTitulo;
             
-            // Assert
             Assert.AreEqual(nuevoTitulo, tarea.Titulo, "El título no se estableció correctamente");
         }
         
@@ -32,10 +30,29 @@ public class TareaTest
         [ExpectedException(typeof(ArgumentException))]
         public void Tarea_EstablecerTitulo_TituloVacio_LanzaExcepcion()
         {
-            // Act
+            
             tarea.Titulo = "";
         }
         
+        [TestMethod]
+        public void Tarea_EstablecerDescripcion_DescripcionValida()
+        {
+            // Arrange
+            string nuevaDescripcion = "Descripción de la tarea de prueba";
+            
+            // Act
+            tarea.Descripcion = nuevaDescripcion;
+            
+            // Assert
+            Assert.AreEqual(nuevaDescripcion, tarea.Descripcion, "La descripción no se estableció correctamente");
+        }
         
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Tarea_EstablecerDescripcion_DescripcionVacia_LanzaExcepcion()
+        {
+            // Act
+            tarea.Descripcion = "";
+        }
         
 }
