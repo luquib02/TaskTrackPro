@@ -7,7 +7,6 @@ public class Tarea
     private string _descripcion;
     private int _duracion;
     
-    
     public string Titulo
     {
         get => _titulo;
@@ -44,5 +43,14 @@ public class Tarea
             _duracion = value;
         }
     }
+    public EstadoTarea Estado { get; private set; }
+    }
     
-}
+    public enum EstadoTarea
+    {
+    PENDIENTE,
+    EN_PROGRESO,
+    COMPLETADA,
+    RETRASADA,
+    CANCELADA
+    }

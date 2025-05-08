@@ -14,6 +14,7 @@ public class TareaTest
         public void Inicializar()
         {
             tarea = new Tarea();
+            
         }
         
         [TestMethod]
@@ -65,5 +66,15 @@ public class TareaTest
         public void Tarea_EstablecerDuracion_DuracionNegativa_LanzaExcepcion()
         {
             tarea.Duracion = -1;
+        }
+        
+        [TestMethod]
+        public void Tarea_EstablecerFechaInicioEstimada_FechaValida()
+        {
+            DateTime fechaInicio = DateTime.Now.AddDays(1);
+    
+            tarea.FechaInicioEstimada = fechaInicio;
+    
+            Assert.AreEqual(fechaInicio, tarea.FechaInicioEstimada, "La fecha de inicio estimada no se estableció correctamente");
         }
 }
