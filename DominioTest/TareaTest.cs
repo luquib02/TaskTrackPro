@@ -5,32 +5,37 @@ namespace DominioTest;
 
 [TestClass]
 [TestSubject(typeof(Tarea))]
+
 public class TareaTest
 {
-    
-    private Tarea t = new Tarea();
-    
-    [TestMethod]
-    public void PruebaDuracion()
-    {
-        t.dura = 1;
-        int valorObtenido = t.dura;
-        Assert.AreEqual(1, valorObtenido, "El valor no se establecio correctamente");
-    }
-
-    [TestMethod]
-    public void PruebaNombre()
-    {
-        t.nombre = "Tarea 1";
-        string valorObtenido = t.nombre;
-        Assert.AreEqual("Tarea 1", valorObtenido, "El valor no se establecio correctamente");
-    }
-
-    [TestMethod]
-    public void PruebaDescripcion()
-    {
-        t.descripcion = "Descripción tarea 1";
-        string valorObtenido = t.descripcion;
-        Assert.AreEqual("Descripción tarea 1", valorObtenido, "El valor no se establecio correctamente");
-    }
+        private Tarea tarea;
+        
+        [TestInitialize]
+        public void Inicializar()
+        {
+            tarea = new Tarea();
+        }
+        [TestMethod]
+        public void Tarea_EstablecerTitulo_TituloValido()
+        {
+            // Arrange
+            string nuevoTitulo = "Tarea de prueba";
+            
+            // Act
+            tarea.Titulo = nuevoTitulo;
+            
+            // Assert
+            Assert.AreEqual(nuevoTitulo, tarea.Titulo, "El título no se estableció correctamente");
+        }
+        
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Tarea_EstablecerTitulo_TituloVacio_LanzaExcepcion()
+        {
+            // Act
+            tarea.Titulo = "";
+        }
+        
+        
+        
 }
