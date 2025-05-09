@@ -14,9 +14,8 @@ public class Tarea
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
-    private List<Recurso> _recursosAsignados;
-    private readonly List<Tarea> _dependencias; //no les parece que mejor sea el id de las tareas en vez de el objeto tarea entero?
-    
+    private readonly List<Recurso> _recursosAsignados = new List<Recurso>();
+    private readonly List<Tarea> _dependencias = new List<Tarea>();
     public string Titulo
     {
         get => _titulo;
@@ -78,6 +77,36 @@ public class Tarea
     public void actualizarEstado(EstadoTarea nuevoEstado)
     {
         Estado = nuevoEstado;
+    }
+
+    public List<Recurso> RecursosAsignados
+    {
+        get => _recursosAsignados;
+    }
+
+    public void AsignarRecurso(Recurso recurso)
+    {
+        if (recurso == null)
+        {
+            throw new ArgumentException("El recurso no puede ser nulo");
+        }
+            
+        if (!_recursosAsignados.Contains(recurso))
+        {
+            _recursosAsignados.Add(recurso);
+        }
+    }
+    public void DesasignarRecurso(Recurso recurso)
+    {
+        if (recurso == null)
+        {
+            throw new ArgumentException("El recurso no puede ser nulo");
+        }
+            
+        if (_recursosAsignados.Contains(recurso))
+        {
+            _recursosAsignados.Remove(recurso);
+        }
     }
 }
     

@@ -8,7 +8,6 @@ public class Recurso
     private string _nombre;
     private string _descripcion;
     private TipoRecurso _tipo;
-    private List<Tarea> _tareasAsignadas;
     public int IdRecurso { get; set; }
     public string Nombre
     {
@@ -33,32 +32,6 @@ public class Recurso
     {
         get => _tipo;
         set { _tipo = value; }
-    }
-        
-    public IReadOnlyCollection<Tarea> TareasAsignadas => _tareasAsignadas.AsReadOnly();
-
-    // Métodos
-    public void AsignarTarea(Tarea tarea)
-    {
-        if (tarea == null)
-        {
-            throw new ArgumentException("La tarea no puede ser nula");
-        }
-            
-        if (!_tareasAsignadas.Contains(tarea))
-        {
-            _tareasAsignadas.Add(tarea);
-            tarea.AsignarRecurso(this);
-        }
-    }
-        
-    public void DesasignarTarea(Tarea tarea)
-    {
-        if (tarea != null && _tareasAsignadas.Contains(tarea))
-        {
-            _tareasAsignadas.Remove(tarea);
-            tarea.DesasignarRecurso(this);
-        }
     }
 }
 

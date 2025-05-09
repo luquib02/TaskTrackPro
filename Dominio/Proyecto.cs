@@ -11,26 +11,9 @@ public class Proyecto
     private DateTime _fechaFin;
     private int _holgura;
     private int _administradorId;
-    private List<int> _miembrosId;
-    private List<Tarea> _tareas;
-
+    private List<int> _miembrosId = new List<int>();
+    private List<Tarea> _tareas = new List<Tarea>();
     
-    public Proyecto(string nombre, string descripcion, DateTime fechaInicio, DateTime fechaFin, int holgura,
-        int administradorId, List<int> miembros, int idProyecto)
-    {
-        Nombre = nombre;
-        Descripcion = descripcion;
-        FechaInicio = fechaInicio;
-        FechaFin = fechaFin;
-        Holgura = holgura;
-        Administrador = administradorId;
-        Miembros = miembros;
-        IdProyecto = idProyecto;
-    }
-
-    public Proyecto()
-    {
-    }
     
     public string Nombre
     {
