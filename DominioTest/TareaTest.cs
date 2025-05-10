@@ -8,7 +8,7 @@ namespace DominioTest;
 
 public class TareaTest
 {
-        private Tarea tarea;
+    private Tarea tarea;
         
         [TestInitialize]
         public void Inicializar()

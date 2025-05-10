@@ -11,6 +11,7 @@ public class Usuario
     public DateTime FechaNacimiento { get; private set; }
     public bool Admin { get; private set; }
     public string Contrasena { get; private set; }
+    private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
 
     public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
     {
