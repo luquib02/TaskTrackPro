@@ -10,8 +10,7 @@ public class Proyecto
     private DateTime _fechaInicio;
     private DateTime _fechaFin;
     private int _holgura;
-    private int _administradorId;
-    private List<int> _miembrosId = new List<int>();
+    private Roles _miembros;
     private List<Tarea> _tareas = new List<Tarea>();
     
     
@@ -80,30 +79,7 @@ public class Proyecto
             _holgura = value;
         }
     }
-    public int Administrador
-    {
-        get => _administradorId;
-        private set
-        {
-            if (value <= 0)
-            {
-                throw new ArgumentException("El ID del administrador no puede ser menor o igual a 0.");
-            }
-            _administradorId = value;
-        }
-    }
-    public List<int> Miembros
-    {
-        get => _miembrosId;
-        private set
-        {
-            if (value == null || value.Count == 0)
-            {
-                throw new ArgumentException("Debe haber al menos un miembro asignado al proyecto.");
-            }
-            _miembrosId = value;
-        }
-    }
+
     public List<Tarea> Tareas
     {
         get => _tareas;
@@ -144,40 +120,4 @@ public class Proyecto
     {
         Holgura += holgura;
     }
-    
-    public void ModificarAdministrador(int administrador)
-    {
-        Administrador = administrador;
-    }
-
-    public void AgregarMiembros(List<int> miembrosId)
-    {
-        if (miembrosId.Any())
-        {
-            foreach (var miembroId in miembrosId)
-            {
-                if (!Miembros.Contains(miembroId))
-                {
-                    Miembros.Add(miembroId);
-                }
-            }
-        }
-        else
-        {
-            throw new ArgumentException("La lista no puede estar vacía. No se modificó nada.");
-        }
-    }
-
-    public void QuitarMiembros(List<int> miembros)
-    {
-        foreach (var miembro in miembros)
-        {
-            if (Miembros.Contains(miembro))
-            {
-                Miembros.Remove(miembro);
-            }
-        }
-    }
-    
-     
 }

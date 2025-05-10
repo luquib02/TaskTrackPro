@@ -10,18 +10,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Dominio/Notificacion.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dominio/Rol.cs" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/DominioTest/RolTest.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Usuario.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Usuario.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/TareaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/TareaTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Proyecto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Proyecto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Rol.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Rol.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DominioTest/NotificacionTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/NotificacionTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DominioTest/ProyectoTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/ProyectoTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -75,7 +69,7 @@
     ".NET Launch Settings Profile.Ejecutable: https.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "develop-notificacion",
+    "git-widget-placeholder": "develop-notificacion-rol",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -149,7 +143,7 @@
       <workItem from="1745454134580" duration="1267000" />
       <workItem from="1746022407234" duration="8470000" />
       <workItem from="1746655009404" duration="2006000" />
-      <workItem from="1746890262674" duration="4084000" />
+      <workItem from="1746890262674" duration="8955000" />
     </task>
     <servers />
   </component>

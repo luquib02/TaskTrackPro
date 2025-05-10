@@ -4,30 +4,38 @@ using JetBrains.Annotations;
 namespace DominioTest;
 
 [TestClass]
-[TestSubject(typeof(Notificacion))]
+[TestSubject(typeof(Roles))]
 public class NotificacionTest
 {
-    
-    [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void Notificacion_CrearNotificacion_MensajeVacio_LanzaExcepcion()
-    {
-        // Act
-        DateTime fechaEsperada = DateTime.Now;
-        var notificacion = new Notificacion("", fechaEsperada);
-    }
-    
-    [TestMethod]
-    public void Notificacion_VerificarFechaCreacion_FechaSeteadaCorrectamente()
-    {
-        // Arrange
-        var fechaEsperada = DateTime.Now;
-    
-        // Act
-        var notificacion = new Notificacion("Notificación activa", fechaEsperada);
-    
-        // Assert
-        Assert.AreEqual(fechaEsperada, notificacion.Fecha, "La fecha de creación no es correcta.");
-        Assert.AreEqual("Notificación activa", notificacion.Mensaje, "El mensaje no es correcto.");
-    }
+[TestMethod]
+public void Notificacion_CrearNotificacion_PropiedadesValidas()
+{
+    // Arrange
+    string titulo = "Nueva notificación";
+    DateTime fecha = DateTime.Now;
+
+    // Act
+    var notificacion = new Notificacion(titulo, fecha);
+
+    // Assert
+    Assert.AreEqual(titulo, notificacion.Mensaje, "El título no se asignó correctamente.");
+    Assert.AreEqual(fecha, notificacion.Fecha, "La fecha no se asignó correctamente.");
+}
+
+[TestMethod]
+[ExpectedException(typeof(ArgumentException))]
+public void Notificacion_CrearNotificacion_FaltaTitulo_LanzaExcepcion()
+{
+    // Act
+    var notificacion = new Notificacion("",  DateTime.Now);
+}
+
+[TestMethod]
+[ExpectedException(typeof(ArgumentException))]
+public void Notificacion_CrearNotificacion_FechaInvalida_LanzaExcepcion()
+{
+    // Act
+    var notificacion = new Notificacion("Título válido", DateTime.Now.AddDays(1));
+}
+
 }
