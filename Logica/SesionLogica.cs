@@ -1,6 +1,8 @@
-﻿namespace Logica;
+﻿using Dominio;
+using Repositorio;
 
 
-public class SesionLogica
+namespace Logica
 {
+    
 }
