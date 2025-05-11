@@ -9,13 +9,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/UsuarioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/UsuarioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Class1.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/RepositorioTest/Class1.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTest/Class1.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Sistema.sln" beforeDir="false" afterPath="$PROJECT_DIR$/Sistema.sln" afterDir="false" />
-    </list>
+    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -45,6 +39,13 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/RepositorioTest/Class1.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
