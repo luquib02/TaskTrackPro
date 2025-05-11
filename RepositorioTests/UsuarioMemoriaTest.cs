@@ -1,9 +1,4 @@
-// Repositorio.Test/UsuarioMemoriaTest.cs
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Dominio;
-using Repositorio;
-using System;
-using System.Linq;
 
 namespace Repositorio.Test
 {
@@ -77,6 +72,29 @@ namespace Repositorio.Test
             var adminUser = repoProduccion.ObtenerPorEmail("admin@sistema.com");
             Assert.IsNotNull(adminUser);
             Assert.IsTrue(adminUser.Admin);
+        }
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Agregar_EmailInvalido_LanzaExcepcion()
+        {
+            var usuario = new Usuario(0, false, "Juan", "Perez", "emailinvalido", 
+                new DateTime(1990, 1, 1), "Password1@");
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Agregar_ContrasenaInvalida_LanzaExcepcion()
+        {
+            var usuario = new Usuario(0, false, "Juan", "Perez", "juan@example.com", 
+                new DateTime(1990, 1, 1), "password");
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Agregar_FechaNacimientoFutura_LanzaExcepcion()
+        {
+            var usuario = new Usuario(0, false, "Juan", "Perez", "juan@example.com", 
+                DateTime.Today.AddDays(1), "Password1@");
         }
     }
 }
