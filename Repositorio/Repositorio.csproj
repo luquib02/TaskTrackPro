@@ -6,4 +6,9 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\DominioTest\DominioTest.csproj" />
+      <ProjectReference Include="..\Dominio\Dominio.csproj" />
+    </ItemGroup>
+
 </Project>

@@ -1,0 +1,5 @@
+﻿using Dominio;
+
+namespace Repositorio
+{
+}

@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LogicaTest", "LogicaTest\Lo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Repositorio", "Repositorio\Repositorio.csproj", "{39A7B843-A1CA-427B-8698-D6F7BD499B15}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RepositorioTests", "RepositorioTests\RepositorioTests.csproj", "{CAB35CB3-21C9-45C5-9279-B568159C2A35}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,5 +44,9 @@ Global
 		{39A7B843-A1CA-427B-8698-D6F7BD499B15}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{39A7B843-A1CA-427B-8698-D6F7BD499B15}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{39A7B843-A1CA-427B-8698-D6F7BD499B15}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CAB35CB3-21C9-45C5-9279-B568159C2A35}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAB35CB3-21C9-45C5-9279-B568159C2A35}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAB35CB3-21C9-45C5-9279-B568159C2A35}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAB35CB3-21C9-45C5-9279-B568159C2A35}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
