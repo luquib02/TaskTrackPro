@@ -43,13 +43,12 @@ namespace Logica
                                     DateTime fechaNacimiento, string contrasena, 
                                     string confirmacionContrasena)
         {
-            // Validar que las contraseñas coincidan
             if (contrasena != confirmacionContrasena)
             {
                 throw new ArgumentException("Las contraseñas no coinciden");
             }
 
-            // Verificar si ya existe un usuario con ese email
+            
             if (_usuarioMemoria.ExisteUsuario(email))
             {
                 throw new InvalidOperationException("Ya existe un usuario con ese email");
@@ -57,24 +56,22 @@ namespace Logica
 
             try
             {
-                // Crear nuevo usuario (los validadores internos de Usuario verificarán los datos)
+                
                 var nuevoUsuario = new Usuario(
-                    0, // El repositorio asignará el ID
-                    false, // Por defecto no es admin
+                    0, 
+                    false, 
                     nombre,
                     apellido,
                     email,
                     fechaNacimiento,
                     contrasena
                 );
-
-                // Agregar al repositorio
                 _usuarioMemoria.Agregar(nuevoUsuario);
                 return true;
             }
             catch (ArgumentException ex)
             {
-                // Capturar excepciones de validación
+                
                 throw new ArgumentException($"Error de validación: {ex.Message}", ex);
             }
         }
