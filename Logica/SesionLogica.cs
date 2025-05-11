@@ -1,6 +1,6 @@
 ﻿namespace Logica;
 
 
-public class Class1
+public class SesionLogica
 {
 }
