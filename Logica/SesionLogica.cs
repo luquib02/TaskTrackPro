@@ -4,10 +4,7 @@ using Repositorio;
 
 namespace Logica
 {
-    using Dominio;
-using Repositorio;
-
-
+    
 namespace Logica
 {
     public class SesionLogica

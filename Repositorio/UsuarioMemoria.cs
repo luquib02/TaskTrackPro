@@ -1,4 +1,8 @@
-﻿using Dominio;
+﻿// Repositorio/UsuarioMemoria.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Dominio;
 
 namespace Repositorio
 {
@@ -12,6 +16,7 @@ namespace Repositorio
             
             if (!esModoTest)
             {
+                
                 AgregarUsuarioAdmin();
             }
         }
@@ -35,12 +40,12 @@ namespace Repositorio
 
         public Usuario Agregar(Usuario usuario)
         {
-            
+            // Asignamos el siguiente ID
             int nuevoId = _usuarios.Count > 0 
                 ? _usuarios.Max(x => x.Id) + 1 
                 : 1;
             
-            
+            // Creamos una instancia nueva con el ID actualizado
             Usuario nuevoUsuario = new Usuario(
                 nuevoId,
                 usuario.Admin,
