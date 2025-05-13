@@ -99,46 +99,6 @@ public class ProyectoTest
     [ExpectedException(typeof(ArgumentException))]
     public void SetHolgura_Negativa_DeberiaLanzarExcepcion()
     {
-        p.AgregarHolgura(-10); // Valor inválido
+        p.AgregarHolgura(-10);
     }
-    
-    // Test para administrador
-    [TestMethod]
-    public void SetYGetAdministrador_DeberiaEstablecerYRecuperarCorrectamente()
-    {
-        int valorEsperado = 1001;
-        p.ModificarAdministrador(valorEsperado);
-        Assert.AreEqual(valorEsperado, p.Administrador, "El ID del administrador no corresponde al valor esperado.");
-    }
-    
-    [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void SetAdministrador_Cero_DeberiaLanzarExcepcion()
-    {
-        p.ModificarAdministrador(0); // ID inválido
-    }
-
-    // Test para miembros
-    [TestMethod]
-    public void SetYGetMiembros_DeberiaEstablecerYRecuperarCorrectamente()
-    {
-        var miembrosEsperados = new List<int> { 1001, 1002, 1003 };
-        p.AgregarMiembros(miembrosEsperados);
-        CollectionAssert.AreEqual(miembrosEsperados, p.Miembros, "La lista de miembros no corresponde a los valores esperados.");
-    }
-    
-    [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void SetMiembros_Vacios_DeberiaLanzarExcepcion()
-    {
-        p.AgregarMiembros(new List<int>(Array.Empty<int>())); // Colección vacía
-    }
-
-    [TestMethod]
-    public void Proyecto_AdministradorDefault_DeberiaSerCero()
-    {
-        var proyecto = new Proyecto();
-        Assert.AreEqual(0, proyecto.Administrador, "El valor por defecto del administrador debería ser 0.");
-    }
-    
 }

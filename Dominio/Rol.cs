@@ -1,0 +1,64 @@
+namespace Dominio;
+
+public class Roles
+{
+    private List<Usuario> _miembros;
+    private Usuario _projectManager;
+    
+    public Roles(Usuario manager)
+    {
+        _projectManager = manager;
+        _miembros = new List<Usuario>();
+    }
+
+    public Usuario Manager
+    {
+        get => _projectManager;
+        private set => _projectManager = value;
+    }
+    public List<Usuario> Miembros
+    {
+        get => _miembros;
+    }
+    // Métodos para gestionar miembros
+    public void AgregarMiembro(Usuario usuario)
+    {
+        if (usuario == null)
+        {
+            throw new ArgumentNullException();
+        }
+        if (!Miembros.Contains(usuario))
+        {
+            Miembros.Add(usuario);
+        }
+    }
+    
+    public Usuario? BuscarMiembroPorId(int id)
+    {
+        return Miembros.FirstOrDefault(usuario => usuario.Id == id); // no encuentra = 0
+    }
+    
+    
+    
+    public void QuitarMiembros(List<Usuario> miembros)
+    {
+        foreach (var miembro in miembros)
+        {
+            if (Miembros.Contains(miembro))
+            {
+                Miembros.Remove(miembro);
+            }
+        }
+    }
+    
+    public void EstablecerProjectManager(Usuario usuario)
+    {
+        Manager = usuario;
+        // Asegurar que el PM también esté en la lista de miembros
+        if (!Miembros.Exists(id => id.Id == usuario.Id))
+        {
+            Miembros.Add(usuario);
+        }
+    }
+}
+
