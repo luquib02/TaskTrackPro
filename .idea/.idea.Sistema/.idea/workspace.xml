@@ -10,24 +10,35 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/_Imports.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/_Imports.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Ejecutable.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Ejecutable.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Program.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Logica/SesionLogica.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/SesionLogica.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/SesionLogicaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/SesionLogicaTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,27 +71,17 @@
   <component name="HighlightingSettingsPerFile">
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/bd1d5c50194fea68ff3559c160230b0ab50f5acf4ce3061bffd6d62958e2182/ExceptionDispatchInfo.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$USER_HOME$/AppData/Local/Symbols/src/dotnet/aspnetcore/009e1ccafde4086ea52999e878f6e7aa5a7c4ccf/src/Components/Components/src/ComponentBase.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/0f73968de5cdfe0aa57817b8dd2a3c5d1db615ba4ae4629a5af59bb6c8922/RemoteNavigationManager.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/3a0fdaa83b0344dd1fcb11565650103a7070e3ebbbc44a6b145c17bb13a945/EventCallbackWorkItem.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/3a1063f265e44cc8eac674b5bc3df117315653f18a698b6adc9748f68cb10/NavigationManager.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/3ac434135f167e39477dbad579a1e0d0343b31cc852a11c1610b03a5ed318/EditForm.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/5555235f537c73bad3ed5397fa951468367fe360f4a1d75c13a4da898eaef3/Renderer.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/9ec7c6b688aa4b89a1477dc1b679f62bf856b50196f4b8d19cd77f86df0abc/ValueTask.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/RepositorioTest/Class1.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -93,8 +94,9 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    ".NET Launch Settings Profile.Ejecutable: http.executor": "Run",
-    ".NET Launch Settings Profile.Ejecutable: https.executor": "Run",
+    ".NET Launch Settings Profile.Ejecutable: IIS Express.executor": "Run",
+    ".NET Launch Settings Profile.Ejecutable: http.executor": "Debug",
+    ".NET Launch Settings Profile.Ejecutable: https.executor": "Debug",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "develop-login",
@@ -104,7 +106,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "configurable.tailwindcss",
+    "settings.editor.selected.configurable": "RiderIisExpressOptionsPageId",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -120,6 +122,7 @@
       <option name="SHOW_IIS_EXPRESS_OUTPUT" value="0" />
       <option name="SEND_DEBUG_REQUEST" value="1" />
       <option name="ADDITIONAL_IIS_EXPRESS_ARGUMENTS" value="" />
+      <option name="RUNTIME_TYPE" value="coreclr" />
       <method v="2">
         <option name="Build" />
       </method>
@@ -154,6 +157,11 @@
         <option name="Build" />
       </method>
     </configuration>
+    <list>
+      <item itemvalue=".NET Launch Settings Profile.Ejecutable: http" />
+      <item itemvalue=".NET Launch Settings Profile.Ejecutable: https" />
+      <item itemvalue=".NET Launch Settings Profile.Ejecutable: IIS Express" />
+    </list>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -171,6 +179,9 @@
       <workItem from="1745454134580" duration="1267000" />
       <workItem from="1746022407234" duration="8470000" />
       <workItem from="1746655009404" duration="2006000" />
+      <workItem from="1747092433943" duration="990000" />
+      <workItem from="1747093456221" duration="91000" />
+      <workItem from="1747093572608" duration="967000" />
     </task>
     <servers />
   </component>

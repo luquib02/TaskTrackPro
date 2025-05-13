@@ -1,5 +1,5 @@
 using Ejecutable.Components;
-using Logica.Logica;
+using Logica;
 using Repositorio;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +10,7 @@ builder.Services.AddRazorComponents()
 
 
 builder.Services.AddSingleton<UsuarioMemoria>();
-builder.Services.AddScoped<SesionLogica>();
+builder.Services.AddSingleton<SesionLogica>();
 
 var app = builder.Build();
 

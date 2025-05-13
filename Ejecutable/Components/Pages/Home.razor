@@ -1,5 +1,5 @@
 ﻿@page "/home"
-@using Logica.Logica
+@using Logica;
 @inject SesionLogica SesionLogica
 @inject NavigationManager NavigationManager
 
@@ -17,8 +17,10 @@ else
 }
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        await base.OnInitializedAsync();
+        
         // Solo redirigir si NO hay usuario logueado
         if (SesionLogica.UsuarioActual == null)
         {

@@ -1,7 +1,7 @@
 @page "/"
 @layout LoginLayout
 @using Ejecutable.Components.Layout
-@using Logica.Logica
+@using Logica;
 @inject SesionLogica SesionLogica
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
@@ -54,6 +54,7 @@
         
         if (SesionLogica.IniciarSesion(loginModel.Email, loginModel.Password))
         {
+            StateHasChanged();
             NavigationManager.NavigateTo("/home");
         }
         else
