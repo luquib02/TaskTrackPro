@@ -5,106 +5,171 @@ namespace Dominio;
 public class Usuario
 {
     public int Id { get; private set; }
+    public string Nombre { get; private set; }
+    public string Apellido { get; private set; }
+    public string Email { get; private set; }
+    public DateTime FechaNacimiento { get; private set; }
+    public bool Admin { get; private set; }
+    public string Contrasena { get; private set; }
+    
+    private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
 
-    public void AgregarId(int id)
+    // Constructor principal
+    public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, 
+                   DateTime fechaNacimiento, string contrasena)
     {
+        ValidarNombre(nombre);
+        ValidarApellido(apellido);
+        ValidarEmail(email);
+        ValidarFechaNacimiento(fechaNacimiento);
+        ValidarLongitudContrasena(contrasena);
+        ValidarRequisitoContrasena(contrasena);
+        
         Id = id;
-    }
-    public string Nombre 
-    { 
-        get => _nombre;
-        private set
-        {
-            ValidarNombre(value);
-            _nombre = value;
-        }
+        Nombre = nombre;
+        Apellido = apellido;
+        Email = email;
+        FechaNacimiento = fechaNacimiento;
+        Contrasena = contrasena;
+        Admin = esAdmin;
     }
 
+    // Constructor sin parámetros para compatibilidad
     public Usuario()
     {
         Admin = false;
     }
-    public string Apellido 
-    { 
-        get => _apellido;
-        private set
-        {
-            ValidarApellido(value);
-            _apellido = value;
-        }
-    }
-    public string Email 
-    { 
-        get => _email;
-        private set
-        {
-            ValidarEmail(value);
-            _email = value;
-        }
-    }
-    public DateTime FechaNacimiento 
-    { 
-        get => _fechaNacimiento;
-        private set
-        {
-            ValidarFechaNacimiento(value);
-            _fechaNacimiento = value;
-        }
-    }
-    public bool Admin { get; private set; }
 
-    public void DarAdmin()
+    // Métodos para establecer propiedades (mantener compatibilidad)
+    public void AgregarId(int id)
     {
-        Admin = true;
+        Id = id;
     }
-    public void QuitarAdmin()
-    {
-        Admin = false;
-    }
-    public string Contrasena 
-    { 
-        get => _contrasena;
-        private set
-        {
-            ValidarLongitudContrasena(value);
-            ValidarRequisitoContrasena(value);
-            _contrasena = value;
-        }
-    }
-
-    private string _nombre;
-    private string _apellido;
-    private string _email;
-    private DateTime _fechaNacimiento;
-    private string _contrasena;
-
-    private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
 
     public void AgregarNombre(string nombre)
     {
+        ValidarNombre(nombre);
         Nombre = nombre;
     }
 
     public void AgregarApellido(string apellido)
     {
+        ValidarApellido(apellido);
         Apellido = apellido;
     }
 
     public void AgregarEmail(string email)
     {
+        ValidarEmail(email);
         Email = email;
     }
 
     public void AgregarFechaNacimiento(DateTime fechaNacimiento)
     {
+        ValidarFechaNacimiento(fechaNacimiento);
         FechaNacimiento = fechaNacimiento;
     }
 
     public void AgregarContrasena(string contrasena)
     {
+        ValidarLongitudContrasena(contrasena);
+        ValidarRequisitoContrasena(contrasena);
         Contrasena = contrasena;
     }
 
+    public void DarAdmin()
+    {
+        Admin = true;
+    }
+
+    public void QuitarAdmin()
+    {
+        Admin = false;
+    }
+
+    // Métodos de modificación
+    public void ModificarContrasena(string nuevaContrasena)
+    {
+        ValidarLongitudContrasena(nuevaContrasena);
+        ValidarRequisitoContrasena(nuevaContrasena);
+        Contrasena = nuevaContrasena;
+    }
+
+    public void ModificarNombre(string nuevoNombre)
+    {
+        ValidarNombre(nuevoNombre);
+        Nombre = nuevoNombre;
+    }
+
+    public void ModificarApellido(string nuevoApellido)
+    {
+        ValidarApellido(nuevoApellido);
+        Apellido = nuevoApellido;
+    }
+
+    public void ModificarEmail(string nuevoEmail)
+    {
+        ValidarEmail(nuevoEmail);
+        Email = nuevoEmail;
+    }
+
+    public void ModificarPermisoAdmin(bool esAdmin)
+    {
+        Admin = esAdmin;
+    }
+
+    // Métodos de notificaciones
+    public void AgregarNotificacion(Notificacion notificacion)
+    {
+        if (notificacion == null)
+            throw new ArgumentException("La notificación no puede ser nula.");
+        
+        _notificaciones.Add(notificacion);
+    }
+
+    public List<Notificacion> ObtenerNotificaciones()
+    {
+        return _notificaciones.ToList();
+    }
+
+    public List<Notificacion> ObtenerNotificacionesNoLeidas()
+    {
+        return _notificaciones.Where(n => !n.Estado).ToList();
+    }
+
+    public void MarcarNotificacionComoLeida(int idNotificacion)
+    {
+        var notificacion = _notificaciones.FirstOrDefault(n => n.idNotificacion == idNotificacion);
+        notificacion?.ActualizarEstado();
+    }
+
+    // Métodos de utilidad
+    public bool VerificarContrasena(string contrasena)
+    {
+        // En producción, aquí se compararía el hash
+        return Contrasena == contrasena;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (obj == null || GetType() != obj.GetType())
+            return false;
+
+        Usuario otroUsuario = (Usuario)obj;
+        return Id == otroUsuario.Id && Email == otroUsuario.Email;
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Id, Email);
+    }
+
+    public override string ToString()
+    {
+        return $"{Nombre} {Apellido} ({Email})";
+    }
+
+    // Métodos de validación privados
     private void ValidarNombre(string nombre)
     {
         if (string.IsNullOrWhiteSpace(nombre))
