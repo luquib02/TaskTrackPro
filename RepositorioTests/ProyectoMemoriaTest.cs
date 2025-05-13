@@ -11,18 +11,26 @@ namespace Repositorio.Test
     {
         private ProyectoMemoria _repositorio;
         private Proyecto _proyectoTest;
-
+        private static Usuario unUsuario = new Usuario(1, false, "Juan", "Perez", "juan@example.com", new DateTime(1990, 1, 1), "Password1@");
+        private static Usuario unUsuario2 = new Usuario(2, false, "Maria", "Lopez", "maria@example.com", new DateTime(1992, 5, 10), "Password2@");
+        private static Usuario unUsuario3 = new Usuario(3, false, "Jose", "Perez", "jose@example.com", new DateTime(1994, 10, 15), "Password3@");
+        private static Usuario unUsuario4 = new Usuario(4, false, "Juan", "Lopez", "juan@example.com", new DateTime(1996, 15, 20), "Password4@");
+        private static Usuario unUsuario5 = new Usuario(5, false, "Jose", "Lopez", "jose@example.com", new DateTime(1998, 20, 25), "Password5@");
+        private List<Usuario> usuarios = new List<Usuario> { unUsuario, unUsuario2, unUsuario3, unUsuario4, unUsuario5 };
         [TestInitialize]
+        
+       
         public void Inicializar()
         {
+            
             _repositorio = new ProyectoMemoria();
             _proyectoTest = new Proyecto();
             _proyectoTest.ModificarNombre("Proyecto Test");
             _proyectoTest.ModificarDescripcion("Descripción del proyecto de prueba");
             _proyectoTest.ModificarFechaInicio(DateTime.Now);
             _proyectoTest.ModificarFechaFin(DateTime.Now.AddDays(30));
-            _proyectoTest.ModificarAdministrador(1);
-            _proyectoTest.AgregarMiembros(new List<int> { 1, 2, 3 });
+            _proyectoTest.Roles.EstablecerProjectManager(unUsuario);
+            _proyectoTest.Roles.AgregarMiembro(usuarios);
         }
 
         [TestMethod]
@@ -46,16 +54,16 @@ namespace Repositorio.Test
             proyecto1.ModificarDescripcion("Descripción 1");
             proyecto1.ModificarFechaInicio(DateTime.Now);
             proyecto1.ModificarFechaFin(DateTime.Now.AddDays(15));
-            proyecto1.ModificarAdministrador(1);
-            proyecto1.AgregarMiembros(new List<int> { 1 });
+            proyecto1.Roles.EstablecerProjectManager(unUsuario);
+            proyecto1.Roles.AgregarMiembro(usuarios);
 
             var proyecto2 = new Proyecto();
             proyecto2.ModificarNombre("Proyecto 2");
             proyecto2.ModificarDescripcion("Descripción 2");
             proyecto2.ModificarFechaInicio(DateTime.Now);
             proyecto2.ModificarFechaFin(DateTime.Now.AddDays(30));
-            proyecto2.ModificarAdministrador(2);
-            proyecto2.AgregarMiembros(new List<int> { 2 });
+            proyecto2.Roles.EstablecerProjectManager(unUsuario);
+            proyecto2.Roles.AgregarMiembro(usuarios);
 
             // Act
             var resultado1 = _repositorio.Agregar(proyecto1);
@@ -112,8 +120,8 @@ namespace Repositorio.Test
             proyecto2.ModificarDescripcion("Descripción 2");
             proyecto2.ModificarFechaInicio(DateTime.Now);
             proyecto2.ModificarFechaFin(DateTime.Now.AddDays(45));
-            proyecto2.ModificarAdministrador(2);
-            proyecto2.AgregarMiembros(new List<int> { 2 });
+            proyecto2.Roles.EstablecerProjectManager(unUsuario);
+            proyecto2.Roles.AgregarMiembro(usuarios);
             _repositorio.Agregar(proyecto2);
 
             // Act
@@ -134,8 +142,8 @@ namespace Repositorio.Test
             proyecto2.ModificarDescripcion("Descripción 2");
             proyecto2.ModificarFechaInicio(DateTime.Now);
             proyecto2.ModificarFechaFin(DateTime.Now.AddDays(45));
-            proyecto2.ModificarAdministrador(2);
-            proyecto2.AgregarMiembros(new List<int> { 2 });
+            proyecto2.Roles.EstablecerProjectManager(unUsuario);
+            proyecto2.Roles.AgregarMiembro(usuarios);;
             _repositorio.Agregar(proyecto2); // Admin 2
 
             var proyecto3 = new Proyecto();
@@ -143,8 +151,8 @@ namespace Repositorio.Test
             proyecto3.ModificarDescripcion("Descripción 3");
             proyecto3.ModificarFechaInicio(DateTime.Now);
             proyecto3.ModificarFechaFin(DateTime.Now.AddDays(60));
-            proyecto3.ModificarAdministrador(1);
-            proyecto3.AgregarMiembros(new List<int> { 1, 3 });
+            proyecto3.Roles.EstablecerProjectManager(unUsuario);
+            proyecto3.Roles.AgregarMiembro(usuarios);
             _repositorio.Agregar(proyecto3); // Admin 1
 
             // Act
@@ -167,8 +175,8 @@ namespace Repositorio.Test
             proyecto2.ModificarDescripcion("Descripción 2");
             proyecto2.ModificarFechaInicio(DateTime.Now);
             proyecto2.ModificarFechaFin(DateTime.Now.AddDays(45));
-            proyecto2.ModificarAdministrador(2);
-            proyecto2.AgregarMiembros(new List<int> { 2, 4 });
+            proyecto2.Roles.EstablecerProjectManager(unUsuario);
+            proyecto2.Roles.AgregarMiembro(usuarios);
             _repositorio.Agregar(proyecto2); // Miembros 2, 4
 
             // Act

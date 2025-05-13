@@ -39,12 +39,12 @@ namespace Repositorio
 
         public List<Proyecto> ObtenerPorAdministrador(int administradorId)
         {
-            return _proyectos.Where(p => p.Administrador == administradorId).ToList();
+            return _proyectos.Where(p => p.Roles.Manager.Id == administradorId).ToList();
         }
 
         public List<Proyecto> ObtenerPorMiembro(int miembroId)
         {
-            return _proyectos.Where(p => p.Miembros.Contains(miembroId)).ToList();
+            return _proyectos.Where(p => p.Roles.Miembros.Any(miembro => miembro.Id == miembroId)).ToList();
         }
 
         public bool Actualizar(Proyecto proyectoActualizado)

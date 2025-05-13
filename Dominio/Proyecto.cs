@@ -26,6 +26,12 @@ public class Proyecto
             _nombre = value;
         } 
     }
+
+    public Roles Roles
+    {
+        get => _miembros;
+    }
+    
     public string Descripcion
     {
         get => _descripcion;

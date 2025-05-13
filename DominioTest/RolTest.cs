@@ -8,28 +8,23 @@ namespace DominioTest;
 public class RolTest
 {
     private Roles rol;
-    private Usuario usuario;
-    private Usuario usuario0;
+    private static Usuario usuario0 = new Usuario (23, true, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
+    private static Usuario usuario1 = new Usuario(1, false, "Juan", "Pérez", "juan.perez@example.com", new DateTime(1990, 1, 1), "SecureP@ssw0rd");
+    private static List<Usuario> usuarios = new List<Usuario> { usuario1 };
     [TestInitialize]
     public void Inicializar()
     {
-        
-        // Assuming Rol has a parameterless constructor
-
-        // Creating a sample Usuario instance
-        usuario0 = new Usuario(23, true, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
-        usuario = new Usuario(1, false, "Juan", "Pérez", "juan.perez@example.com", new DateTime(1990, 1, 1), "SecureP@ssw0rd");
-        rol = new Roles(usuario);
+        rol = new Roles(usuario0);
     }
 
     [TestMethod]
     public void Rol_AsignarUsuario_UsuarioValido()
     {
         // Act
-        rol.AgregarMiembro(usuario);
+        rol.AgregarMiembro(usuarios);
 
         // Assert
-        Assert.AreEqual(usuario, rol.BuscarMiembroPorId(1), "El usuario no se asignó correctamente al rol.");
+        Assert.AreEqual(usuario1, rol.BuscarMiembroPorId(1), "El usuario no se asignó correctamente al rol.");
     }
     
     [TestMethod]
@@ -44,12 +39,12 @@ public class RolTest
     public void Rol_PrevenirUsuariosDuplicados()
     {
         // Act
-        rol.AgregarMiembro(usuario);
-        rol.AgregarMiembro(usuario); // Adding the same user again
+        rol.AgregarMiembro(usuarios);
+        rol.AgregarMiembro(usuarios); // Adding the same user again
 
         // Assert
-        var usuarios = rol.Miembros.ToList();
-        Assert.AreEqual(1, usuarios.Count(u => u.Id == usuario.Id), "El mismo usuario fue añadido más de una vez.");
+        usuarios = rol.Miembros.ToList();
+        Assert.AreEqual(1, usuarios.Count(u => usuarios.Count(u2 => u2.Id == u.Id) == 1), "El mismo usuario fue añadido más de una vez.");
     }
 }
 

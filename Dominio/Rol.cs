@@ -21,16 +21,23 @@ public class Roles
         get => _miembros;
     }
     // Métodos para gestionar miembros
-    public void AgregarMiembro(Usuario usuario)
+    public void AgregarMiembro(List<Usuario> usuarios)
     {
-        if (usuario == null)
-        {
-            throw new ArgumentNullException();
+        if (usuarios == null)
+        { 
+            throw new ArgumentNullException("La lista es invalida");
         }
-        if (!Miembros.Contains(usuario))
-        {
-            Miembros.Add(usuario);
-        }
+        foreach (var usuario in usuarios)
+{
+    if (usuario == null)
+    {
+        throw new ArgumentNullException(nameof(usuario), "Un usuario en la lista no puede ser nulo.");
+    }
+    if (!Miembros.Contains(usuario))
+    {
+        Miembros.Add(usuario);
+    }
+}
     }
     
     public Usuario? BuscarMiembroPorId(int id)
