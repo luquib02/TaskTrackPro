@@ -18,8 +18,14 @@ namespace Logica.Test
             _sesionLogica = new SesionLogica(_repositorio);
 
             
-            var usuarioPrueba = new Usuario(0, false, "Juan", "Perez", "juan@example.com", 
-                                     new DateTime(1990, 1, 1), "Password1@");
+            var usuarioPrueba = new Usuario();
+            usuarioPrueba.AgregarId(0);
+            usuarioPrueba.AgregarNombre("Juan");
+            usuarioPrueba.AgregarApellido("Perez");
+            usuarioPrueba.AgregarEmail("juan@example.com");
+            usuarioPrueba.AgregarFechaNacimiento(new DateTime(1990, 1, 1));
+            usuarioPrueba.AgregarContrasena("Password1@");
+
             _repositorio.Agregar(usuarioPrueba);
         }
 

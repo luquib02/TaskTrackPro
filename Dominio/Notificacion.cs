@@ -53,6 +53,10 @@ public class Notificacion
 
     public DateTime EstablecerFecha(DateTime fecha)
     {
+        if (fecha == default || fecha == null || fecha > DateTime.Now.AddSeconds(1))
+        {
+            throw new ArgumentException("La notificación tiene una fecha inválida.");
+        }
         return Fecha = fecha;
     }
 }

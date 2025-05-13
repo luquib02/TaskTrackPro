@@ -25,15 +25,15 @@ namespace Repositorio
         {
             if (!ExisteUsuario("admin@sistema.com"))
             {
-                var admin = new Usuario(
-                    1,
-                    true,
-                    "Admin",
-                    "Sistema",
-                    "admin@sistema.com",
-                    new DateTime(2000, 1, 1),
-                    "Admin123@"
-                );
+                var admin = new Usuario();
+                admin.AgregarId(1);
+                admin.AgregarNombre("Admin");
+                admin.AgregarApellido("Sistema");
+                admin.AgregarEmail("admin@sistema.com");
+                admin.AgregarFechaNacimiento(new DateTime(2000, 1, 1));
+                admin.AgregarContrasena("Admin123@");
+                admin.DarAdmin();
+
                 _usuarios.Add(admin);
             }
         }
@@ -44,21 +44,26 @@ namespace Repositorio
             int nuevoId = _usuarios.Count > 0 
                 ? _usuarios.Max(x => x.Id) + 1 
                 : 1;
-            
-            // Creamos una instancia nueva con el ID actualizado
-            Usuario nuevoUsuario = new Usuario(
-                nuevoId,
-                usuario.Admin,
-                usuario.Nombre,
-                usuario.Apellido,
-                usuario.Email,
-                usuario.FechaNacimiento,
-                usuario.Contrasena
-            );
-            
+    
+            // Creamos una instancia nueva con métodos en lugar del constructor con parámetros
+            Usuario nuevoUsuario = new Usuario();
+            nuevoUsuario.AgregarId(nuevoId);
+            nuevoUsuario.AgregarNombre(usuario.Nombre);
+            nuevoUsuario.AgregarApellido(usuario.Apellido);
+            nuevoUsuario.AgregarEmail(usuario.Email);
+            nuevoUsuario.AgregarFechaNacimiento(usuario.FechaNacimiento);
+            nuevoUsuario.AgregarContrasena(usuario.Contrasena);
+    
+            // Si el usuario original es admin, establecemos el nuevo como admin también
+            if (usuario.Admin)
+            {
+                nuevoUsuario.DarAdmin();
+            }
+    
             _usuarios.Add(nuevoUsuario);
             return nuevoUsuario;
         }
+
 
         public Usuario ObtenerPorEmail(string email)
         {

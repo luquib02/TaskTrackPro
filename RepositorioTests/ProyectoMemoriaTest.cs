@@ -11,18 +11,55 @@ namespace Repositorio.Test
     {
         private ProyectoMemoria _repositorio;
         private Proyecto _proyectoTest;
-        private static Usuario unUsuario = new Usuario(1, false, "Juan", "Perez", "juan@example.com", new DateTime(1990, 1, 1), "Password1@");
-        private static Usuario unUsuario2 = new Usuario(2, false, "Maria", "Lopez", "maria@example.com", new DateTime(1992, 5, 10), "Password2@");
-        private static Usuario unUsuario3 = new Usuario(3, false, "Jose", "Perez", "jose@example.com", new DateTime(1994, 10, 15), "Password3@");
-        private static Usuario unUsuario4 = new Usuario(4, false, "Juan", "Lopez", "juan@example.com", new DateTime(1996, 15, 20), "Password4@");
-        private static Usuario unUsuario5 = new Usuario(5, false, "Jose", "Lopez", "jose@example.com", new DateTime(1998, 20, 25), "Password5@");
-        private List<Usuario> usuarios = new List<Usuario> { unUsuario, unUsuario2, unUsuario3, unUsuario4, unUsuario5 };
+        private static Usuario unUsuario = new Usuario();
+        private static Usuario unUsuario2 = new Usuario();
+        private static Usuario unUsuario3 = new Usuario();
+        private static Usuario unUsuario4 = new Usuario();
+        private static Usuario unUsuario5 = new Usuario();
+        private List<Usuario> usuarios;
         [TestInitialize]
         
-       
+        private static void InicializarUsuarios()
+        {
+            unUsuario.AgregarId(1);
+            unUsuario.AgregarNombre("Juan");
+            unUsuario.AgregarApellido("Perez");
+            unUsuario.AgregarEmail("juan@example.com");
+            unUsuario.AgregarFechaNacimiento(new DateTime(1990, 1, 1));
+            unUsuario.AgregarContrasena("Password1@");
+
+            unUsuario2.AgregarId(2);
+            unUsuario2.AgregarNombre("Maria");
+            unUsuario2.AgregarApellido("Lopez");
+            unUsuario2.AgregarEmail("maria@example.com");
+            unUsuario2.AgregarFechaNacimiento(new DateTime(1992, 5, 10));
+            unUsuario2.AgregarContrasena("Password2@");
+
+            unUsuario3.AgregarId(3);
+            unUsuario3.AgregarNombre("Jose");
+            unUsuario3.AgregarApellido("Perez");
+            unUsuario3.AgregarEmail("jose@example.com");
+            unUsuario3.AgregarFechaNacimiento(new DateTime(1994, 10, 15));
+            unUsuario3.AgregarContrasena("Password3@");
+
+            unUsuario4.AgregarId(4);
+            unUsuario4.AgregarNombre("Juan");
+            unUsuario4.AgregarApellido("Lopez");
+            unUsuario4.AgregarEmail("juan@example.com");
+            unUsuario4.AgregarFechaNacimiento(new DateTime(1996, 15, 20));
+            unUsuario4.AgregarContrasena("Password4@");
+
+            unUsuario5.AgregarId(5);
+            unUsuario5.AgregarNombre("Jose");
+            unUsuario5.AgregarApellido("Lopez");
+            unUsuario5.AgregarEmail("jose@example.com");
+            unUsuario5.AgregarFechaNacimiento(new DateTime(1998, 20, 25));
+            unUsuario5.AgregarContrasena("Password5@");
+        }
+
         public void Inicializar()
         {
-            
+            usuarios = new List<Usuario> { unUsuario, unUsuario2, unUsuario3, unUsuario4, unUsuario5 };
             _repositorio = new ProyectoMemoria();
             _proyectoTest = new Proyecto();
             _proyectoTest.ModificarNombre("Proyecto Test");

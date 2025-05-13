@@ -5,31 +5,104 @@ namespace Dominio;
 public class Usuario
 {
     public int Id { get; private set; }
-    public string Nombre { get; private set; }
-    public string Apellido { get; private set; } 
-    public string Email { get; private set; }
-    public DateTime FechaNacimiento { get; private set; }
+
+    public void AgregarId(int id)
+    {
+        Id = id;
+    }
+    public string Nombre 
+    { 
+        get => _nombre;
+        private set
+        {
+            ValidarNombre(value);
+            _nombre = value;
+        }
+    }
+
+    public Usuario()
+    {
+        Admin = false;
+    }
+    public string Apellido 
+    { 
+        get => _apellido;
+        private set
+        {
+            ValidarApellido(value);
+            _apellido = value;
+        }
+    }
+    public string Email 
+    { 
+        get => _email;
+        private set
+        {
+            ValidarEmail(value);
+            _email = value;
+        }
+    }
+    public DateTime FechaNacimiento 
+    { 
+        get => _fechaNacimiento;
+        private set
+        {
+            ValidarFechaNacimiento(value);
+            _fechaNacimiento = value;
+        }
+    }
     public bool Admin { get; private set; }
-    public string Contrasena { get; private set; }
+
+    public void DarAdmin()
+    {
+        Admin = true;
+    }
+    public void QuitarAdmin()
+    {
+        Admin = false;
+    }
+    public string Contrasena 
+    { 
+        get => _contrasena;
+        private set
+        {
+            ValidarLongitudContrasena(value);
+            ValidarRequisitoContrasena(value);
+            _contrasena = value;
+        }
+    }
+
+    private string _nombre;
+    private string _apellido;
+    private string _email;
+    private DateTime _fechaNacimiento;
+    private string _contrasena;
+
     private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
 
-    public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasena)
+    public void AgregarNombre(string nombre)
     {
-        ValidarNombre(nombre);
-        ValidarApellido(apellido);
-        ValidarEmail(email);
-        ValidarFechaNacimiento(fechaNacimiento);
-        ValidarLongitudContrasena(contrasena);
-        ValidarRequisitoContrasena(contrasena);
-        
-        
-        Id = id;
         Nombre = nombre;
+    }
+
+    public void AgregarApellido(string apellido)
+    {
         Apellido = apellido;
+    }
+
+    public void AgregarEmail(string email)
+    {
         Email = email;
+    }
+
+    public void AgregarFechaNacimiento(DateTime fechaNacimiento)
+    {
         FechaNacimiento = fechaNacimiento;
+    }
+
+    public void AgregarContrasena(string contrasena)
+    {
         Contrasena = contrasena;
-        Admin = esAdmin;
     }
 
     private void ValidarNombre(string nombre)
@@ -72,5 +145,4 @@ public class Usuario
         if (!Regex.IsMatch(contrasena, patronContrasena))
             throw new ArgumentException("La contraseña no cumple con los requisitos de seguridad.");
     }
-     
 }

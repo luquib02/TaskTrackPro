@@ -6,8 +6,19 @@ namespace Logica
     public class SesionLogica
     {
         private readonly UsuarioMemoria _usuarioMemoria;
+        public event Action OnSesionCambiada;
+        private Usuario _usuarioActual;
         
-        public Usuario UsuarioActual { get; private set; }
+        public Usuario UsuarioActual 
+        { 
+            get => _usuarioActual; 
+            private set
+            {
+                _usuarioActual = value;
+                OnSesionCambiada?.Invoke(); // Notificar el cambio
+            }
+        }
+
 
         public SesionLogica(UsuarioMemoria usuarioMemoria)
         {
@@ -50,15 +61,14 @@ namespace Logica
             try
             {
                 
-                var nuevoUsuario = new Usuario(
-                    0, 
-                    false, 
-                    nombre,
-                    apellido,
-                    email,
-                    fechaNacimiento,
-                    contrasena
-                );
+                var nuevoUsuario = new Usuario();
+                nuevoUsuario.AgregarId(0);
+                nuevoUsuario.AgregarNombre(nombre);
+                nuevoUsuario.AgregarApellido(apellido);
+                nuevoUsuario.AgregarEmail(email);
+                nuevoUsuario.AgregarFechaNacimiento(fechaNacimiento);
+                nuevoUsuario.AgregarContrasena(contrasena);
+
                 _usuarioMemoria.Agregar(nuevoUsuario);
                 return true;
             }

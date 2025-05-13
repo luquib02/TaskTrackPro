@@ -8,13 +8,38 @@ namespace DominioTest;
 public class RolTest
 {
     private Roles rol;
-    private static Usuario usuario0 = new Usuario (23, true, "Ana", "Silva", "ana@example.com", new DateTime(2000, 1, 1), "ZXryt345@");
-    private static Usuario usuario1 = new Usuario(1, false, "Juan", "Pérez", "juan.perez@example.com", new DateTime(1990, 1, 1), "SecureP@ssw0rd");
-    private static List<Usuario> usuarios = new List<Usuario> { usuario1 };
+    private static Usuario usuario0;
+    private static Usuario usuario1;
+    private static List<Usuario> usuarios;
+
     [TestInitialize]
+    public static void InicializarUsuarios()
+    {
+        // Inicializar usuario0
+        usuario0 = new Usuario();
+        usuario0.AgregarId(23);
+        usuario0.DarAdmin();
+        usuario0.AgregarNombre("Ana");
+        usuario0.AgregarApellido("Silva");
+        usuario0.AgregarEmail("ana@example.com");
+        usuario0.AgregarFechaNacimiento(new DateTime(2000, 1, 1));
+        usuario0.AgregarContrasena("ZXryt345@");
+
+        // Inicializar usuario1
+        usuario1 = new Usuario();
+        usuario1.AgregarId(1);
+        usuario1.AgregarNombre("Juan");
+        usuario1.AgregarApellido("Pérez");
+        usuario1.AgregarEmail("juan.perez@example.com");
+        usuario1.AgregarFechaNacimiento(new DateTime(1990, 1, 1));
+        usuario1.AgregarContrasena("SecureP@ssw0rd");
+
+        usuarios = new List<Usuario> { usuario1 };
+    }
     public void Inicializar()
     {
         rol = new Roles(usuario0);
+        
     }
 
     [TestMethod]
@@ -41,10 +66,16 @@ public class RolTest
         // Act
         rol.AgregarMiembro(usuarios);
         rol.AgregarMiembro(usuarios); // Adding the same user again
-
+        
         // Assert
-        usuarios = rol.Miembros.ToList();
-        Assert.AreEqual(1, usuarios.Count(u => usuarios.Count(u2 => u2.Id == u.Id) == 1), "El mismo usuario fue añadido más de una vez.");
+        // Verificar que no se agregó el mismo usuario más de una vez
+        Assert.AreEqual(1, rol.Miembros.Count(m => usuarios.Any(u => u.Id == m.Id)), 
+            "El usuario duplicado no fue prevenido correctamente.");
+        
+        // Verificar que la lista total tiene solo un elemento
+        Assert.AreEqual(1, rol.Miembros.Count, 
+            "La lista de miembros debería tener exactamente un usuario.");
+
     }
 }
 
