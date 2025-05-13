@@ -1,6 +1,272 @@
-namespace Repositorio.Test;
+using Dominio;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-public class ProyectoMemoriaTest
+namespace Repositorio.Test
 {
-    
+    [TestClass]
+    public class ProyectoMemoriaTest
+    {
+        private ProyectoMemoria _repositorio;
+        private Proyecto _proyectoTest;
+
+        [TestInitialize]
+        public void Inicializar()
+        {
+            _repositorio = new ProyectoMemoria();
+            _proyectoTest = new Proyecto();
+            _proyectoTest.ModificarNombre("Proyecto Test");
+            _proyectoTest.ModificarDescripcion("Descripción del proyecto de prueba");
+            _proyectoTest.ModificarFechaInicio(DateTime.Now);
+            _proyectoTest.ModificarFechaFin(DateTime.Now.AddDays(30));
+            _proyectoTest.ModificarAdministrador(1);
+            _proyectoTest.AgregarMiembros(new List<int> { 1, 2, 3 });
+        }
+
+        [TestMethod]
+        public void Agregar_CreaNuevoProyecto_RetornaProyectoConId()
+        {
+            // Act
+            var resultado = _repositorio.Agregar(_proyectoTest);
+
+            // Assert
+            Assert.AreEqual(1, resultado.IdProyecto);
+            Assert.AreEqual("Proyecto Test", resultado.Nombre);
+            Assert.AreEqual("Descripción del proyecto de prueba", resultado.Descripcion);
+        }
+
+        [TestMethod]
+        public void Agregar_DosProyectos_AsignaIdsConsecutivos()
+        {
+            // Arrange
+            var proyecto1 = new Proyecto();
+            proyecto1.ModificarNombre("Proyecto 1");
+            proyecto1.ModificarDescripcion("Descripción 1");
+            proyecto1.ModificarFechaInicio(DateTime.Now);
+            proyecto1.ModificarFechaFin(DateTime.Now.AddDays(15));
+            proyecto1.ModificarAdministrador(1);
+            proyecto1.AgregarMiembros(new List<int> { 1 });
+
+            var proyecto2 = new Proyecto();
+            proyecto2.ModificarNombre("Proyecto 2");
+            proyecto2.ModificarDescripcion("Descripción 2");
+            proyecto2.ModificarFechaInicio(DateTime.Now);
+            proyecto2.ModificarFechaFin(DateTime.Now.AddDays(30));
+            proyecto2.ModificarAdministrador(2);
+            proyecto2.AgregarMiembros(new List<int> { 2 });
+
+            // Act
+            var resultado1 = _repositorio.Agregar(proyecto1);
+            var resultado2 = _repositorio.Agregar(proyecto2);
+
+            // Assert
+            Assert.AreEqual(1, resultado1.IdProyecto);
+            Assert.AreEqual(2, resultado2.IdProyecto);
+        }
+
+        [TestMethod]
+        public void ObtenerPorId_ProyectoExiste_RetornaProyecto()
+        {
+            // Arrange
+            _repositorio.Agregar(_proyectoTest);
+
+            // Act
+            var resultado = _repositorio.ObtenerPorId(1);
+
+            // Assert
+            Assert.IsNotNull(resultado);
+            Assert.AreEqual(1, resultado.IdProyecto);
+            Assert.AreEqual("Proyecto Test", resultado.Nombre);
+        }
+
+        [TestMethod]
+        public void ObtenerPorId_ProyectoNoExiste_RetornaNull()
+        {
+            // Act
+            var resultado = _repositorio.ObtenerPorId(999);
+
+            // Assert
+            Assert.IsNull(resultado);
+        }
+
+        [TestMethod]
+        public void ObtenerTodos_VacioInicial_RetornaListaVacia()
+        {
+            // Act
+            var resultado = _repositorio.ObtenerTodos();
+
+            // Assert
+            Assert.AreEqual(0, resultado.Count);
+        }
+
+        [TestMethod]
+        public void ObtenerTodos_ConProyectos_RetornaListaCompleta()
+        {
+            // Arrange
+            _repositorio.Agregar(_proyectoTest);
+            
+            var proyecto2 = new Proyecto();
+            proyecto2.ModificarNombre("Proyecto 2");
+            proyecto2.ModificarDescripcion("Descripción 2");
+            proyecto2.ModificarFechaInicio(DateTime.Now);
+            proyecto2.ModificarFechaFin(DateTime.Now.AddDays(45));
+            proyecto2.ModificarAdministrador(2);
+            proyecto2.AgregarMiembros(new List<int> { 2 });
+            _repositorio.Agregar(proyecto2);
+
+            // Act
+            var resultado = _repositorio.ObtenerTodos();
+
+            // Assert
+            Assert.AreEqual(2, resultado.Count);
+        }
+
+        [TestMethod]
+        public void ObtenerPorAdministrador_ExistenProyectos_RetornaProyectosDelAdmin()
+        {
+            // Arrange
+            _repositorio.Agregar(_proyectoTest); // Admin 1
+            
+            var proyecto2 = new Proyecto();
+            proyecto2.ModificarNombre("Proyecto 2");
+            proyecto2.ModificarDescripcion("Descripción 2");
+            proyecto2.ModificarFechaInicio(DateTime.Now);
+            proyecto2.ModificarFechaFin(DateTime.Now.AddDays(45));
+            proyecto2.ModificarAdministrador(2);
+            proyecto2.AgregarMiembros(new List<int> { 2 });
+            _repositorio.Agregar(proyecto2); // Admin 2
+
+            var proyecto3 = new Proyecto();
+            proyecto3.ModificarNombre("Proyecto 3");
+            proyecto3.ModificarDescripcion("Descripción 3");
+            proyecto3.ModificarFechaInicio(DateTime.Now);
+            proyecto3.ModificarFechaFin(DateTime.Now.AddDays(60));
+            proyecto3.ModificarAdministrador(1);
+            proyecto3.AgregarMiembros(new List<int> { 1, 3 });
+            _repositorio.Agregar(proyecto3); // Admin 1
+
+            // Act
+            var resultadoAdmin1 = _repositorio.ObtenerPorAdministrador(1);
+            var resultadoAdmin2 = _repositorio.ObtenerPorAdministrador(2);
+
+            // Assert
+            Assert.AreEqual(2, resultadoAdmin1.Count);
+            Assert.AreEqual(1, resultadoAdmin2.Count);
+        }
+
+        [TestMethod]
+        public void ObtenerPorMiembro_ExistenProyectos_RetornaProyectosDelMiembro()
+        {
+            // Arrange
+            _repositorio.Agregar(_proyectoTest); // Miembros 1, 2, 3
+            
+            var proyecto2 = new Proyecto();
+            proyecto2.ModificarNombre("Proyecto 2");
+            proyecto2.ModificarDescripcion("Descripción 2");
+            proyecto2.ModificarFechaInicio(DateTime.Now);
+            proyecto2.ModificarFechaFin(DateTime.Now.AddDays(45));
+            proyecto2.ModificarAdministrador(2);
+            proyecto2.AgregarMiembros(new List<int> { 2, 4 });
+            _repositorio.Agregar(proyecto2); // Miembros 2, 4
+
+            // Act
+            var resultadoMiembro2 = _repositorio.ObtenerPorMiembro(2);
+            var resultadoMiembro4 = _repositorio.ObtenerPorMiembro(4);
+            var resultadoMiembro5 = _repositorio.ObtenerPorMiembro(5);
+
+            // Assert
+            Assert.AreEqual(2, resultadoMiembro2.Count);
+            Assert.AreEqual(1, resultadoMiembro4.Count);
+            Assert.AreEqual(0, resultadoMiembro5.Count);
+        }
+
+        [TestMethod]
+        public void Actualizar_ProyectoExistente_ActualizaCorrectamente()
+        {
+            // Arrange
+            var proyectoOriginal = _repositorio.Agregar(_proyectoTest);
+            
+            proyectoOriginal.ModificarNombre("Proyecto Actualizado");
+            proyectoOriginal.ModificarDescripcion("Descripción actualizada");
+
+            // Act
+            var resultado = _repositorio.Actualizar(proyectoOriginal);
+
+            // Assert
+            Assert.IsTrue(resultado);
+            var proyectoActualizado = _repositorio.ObtenerPorId(1);
+            Assert.AreEqual("Proyecto Actualizado", proyectoActualizado.Nombre);
+            Assert.AreEqual("Descripción actualizada", proyectoActualizado.Descripcion);
+        }
+
+        [TestMethod]
+        public void Actualizar_ProyectoNoExiste_RetornaFalse()
+        {
+            // Arrange
+            _proyectoTest.IdProyecto = 999;
+
+            // Act
+            var resultado = _repositorio.Actualizar(_proyectoTest);
+
+            // Assert
+            Assert.IsFalse(resultado);
+        }
+
+        [TestMethod]
+        public void Eliminar_ProyectoExiste_EliminaCorrectamente()
+        {
+            // Arrange
+            _repositorio.Agregar(_proyectoTest);
+
+            // Act
+            var resultado = _repositorio.Eliminar(1);
+
+            // Assert
+            Assert.IsTrue(resultado);
+            Assert.IsNull(_repositorio.ObtenerPorId(1));
+            Assert.AreEqual(0, _repositorio.ObtenerTodos().Count);
+        }
+
+        [TestMethod]
+        public void Eliminar_ProyectoNoExiste_RetornaFalse()
+        {
+            // Act
+            var resultado = _repositorio.Eliminar(999);
+
+            // Assert
+            Assert.IsFalse(resultado);
+        }
+
+        [TestMethod]
+        public void AgregarTareaAProyecto_ProyectoExiste_AgregaTareaCorrectamente()
+        {
+            // Arrange
+            var proyectoAgregado = _repositorio.Agregar(_proyectoTest);
+            var tarea = new Tarea { Titulo = "Tarea 1", Descripcion = "Descripción tarea 1", Duracion = 5 };
+
+            // Act
+            var resultado = _repositorio.AgregarTareaAProyecto(proyectoAgregado.IdProyecto, tarea);
+
+            // Assert
+            Assert.IsTrue(resultado);
+            var proyectoActualizado = _repositorio.ObtenerPorId(proyectoAgregado.IdProyecto);
+            Assert.AreEqual(1, proyectoActualizado.Tareas.Count);
+            Assert.AreEqual("Tarea 1", proyectoActualizado.Tareas[0].Titulo);
+        }
+
+        [TestMethod]
+        public void AgregarTareaAProyecto_ProyectoNoExiste_RetornaFalse()
+        {
+            // Arrange
+            var tarea = new Tarea { Titulo = "Tarea 1", Descripcion = "Descripción tarea 1", Duracion = 5 };
+
+            // Act
+            var resultado = _repositorio.AgregarTareaAProyecto(999, tarea);
+
+            // Assert
+            Assert.IsFalse(resultado);
+        }
+    }
 }
