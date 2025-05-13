@@ -10,7 +10,7 @@ public class Proyecto
     private DateTime _fechaInicio;
     private DateTime _fechaFin;
     private int _holgura;
-    private Roles _miembros;
+    private Roles _roles;
     private List<Tarea> _tareas = new List<Tarea>();
     
     
@@ -29,7 +29,8 @@ public class Proyecto
 
     public Roles Roles
     {
-        get => _miembros;
+        get => _roles;
+        set => _roles = value ?? throw new ArgumentException("Los roles no pueden ser nulos.");
     }
     
     public string Descripcion
@@ -40,6 +41,10 @@ public class Proyecto
             if (string.IsNullOrEmpty(value))
             {
                 throw new ArgumentException("No se ha establecido la descripción del proyecto.");
+            }
+            if (value.Length > 400)
+            {
+                throw new ArgumentException("La descripción no puede exceder los 400 caracteres.");
             }
             _descripcion = value;
         }
@@ -95,11 +100,19 @@ public class Proyecto
     
     public void agregarTarea(Tarea tarea)
     {
+        if (tarea == null)
+        {
+            throw new ArgumentException("La tarea no puede ser nula.");
+        }
         Tareas.Add(tarea);
     }
 
     public void quitarTarea(Tarea tarea)
     {
+        if (tarea == null)
+        {
+            throw new ArgumentException("La tarea no puede ser nula.");
+        }
         Tareas.Remove(tarea);
     }
     public void ModificarNombre(string nombre)
@@ -125,5 +138,35 @@ public class Proyecto
     public void AgregarHolgura(int holgura)
     {
         Holgura += holgura;
+    }
+
+    public int ObtenerAdministradorId()
+    {
+        return Roles?.Manager?.Id ?? 0;
+    }
+
+    public List<int> ObtenerMiembrosIds()
+    {
+        return Roles?.Miembros?.Select(m => m.Id).ToList() ?? new List<int>();
+    }
+
+    public bool EsAdministrador(int usuarioId)
+    {
+        return Roles?.Manager?.Id == usuarioId;
+    }
+
+    public bool EsMiembro(int usuarioId)
+    {
+        return Roles?.Miembros?.Any(m => m.Id == usuarioId) ?? false;
+    }
+
+    public bool PuedeModificar(int usuarioId)
+    {
+        return EsAdministrador(usuarioId);
+    }
+
+    public bool PuedeLeer(int usuarioId)
+    {
+        return EsAdministrador(usuarioId) || EsMiembro(usuarioId);
     }
 }
