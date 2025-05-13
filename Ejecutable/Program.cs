@@ -8,9 +8,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-
+// Registrar repositorios como Singleton
 builder.Services.AddSingleton<UsuarioMemoria>();
-builder.Services.AddSingleton<SesionLogica>();
+builder.Services.AddSingleton<ProyectoMemoria>();
+builder.Services.AddSingleton<RecursoMemoria>();
+builder.Services.AddSingleton<NotificacionMemoria>();
+
+// Registrar el servicio principal como Scoped
+builder.Services.AddScoped<SistemaServicio>();
 
 var app = builder.Build();
 

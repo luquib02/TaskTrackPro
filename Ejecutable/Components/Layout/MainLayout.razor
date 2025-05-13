@@ -1,5 +1,5 @@
 ﻿@inherits LayoutComponentBase
-@inject SesionLogica SessionLogica
+@inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
 <div class="page">
     <div class="sidebar">
@@ -8,6 +8,12 @@
 
     <main>
         <div class="top-row px-4">
+            @if (SistemaServicio.UsuarioLogueado != null)
+            {
+                <span class="me-3">
+                    Bienvenido, @SistemaServicio.UsuarioLogueado.Nombre @SistemaServicio.UsuarioLogueado.Apellido
+                </span>
+            }
             <LogoutButton />
         </div>
         <article class="content px-4">
@@ -21,21 +27,15 @@
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+
 @code {
-    private EventCallback _logoutCallback;
-    
     protected override void OnInitialized()
     {
-        Console.WriteLine("Componente inicializado");
-        _logoutCallback = EventCallback.Factory.Create(this, LogoutExplicit);
+        // Verificar si el usuario está autenticado
+        if (SistemaServicio.UsuarioLogueado == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
         base.OnInitialized();
     }
-    
-    private void LogoutExplicit()
-    {
-        Console.WriteLine("Método LogoutExplicit ejecutado");
-        SessionLogica.CerrarSesion();
-        NavigationManager.NavigateTo("/");
-    }
 }
-

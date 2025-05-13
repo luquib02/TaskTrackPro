@@ -1,13 +1,18 @@
-@inject SesionLogica SessionLogica
+@inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
 
-<button class="btn btn-link" @onclick="ExecuteLogout">Cerrar sesión</button>
+@if (SistemaServicio.UsuarioLogueado != null)
+{
+    <button class="btn btn-outline-light btn-sm" @onclick="ExecuteLogout">
+        <i class="oi oi-account-logout"></i> Cerrar sesión
+    </button>
+}
 
 @code {
     private void ExecuteLogout()
     {
         Console.WriteLine("Ejecutando logout desde componente dedicado");
-        SessionLogica.CerrarSesion();
+        SistemaServicio.Logout();
         NavigationManager.NavigateTo("/");
     }
 }

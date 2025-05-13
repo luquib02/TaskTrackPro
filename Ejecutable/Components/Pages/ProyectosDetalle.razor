@@ -1,0 +1,344 @@
+@page "/proyectos/{IdProyecto:int}"
+@using Dominio
+@inject SistemaServicio SistemaServicio
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>@proyecto?.Nombre - Detalle</PageTitle>
+
+@if (proyecto == null)
+{
+    <p><em>Cargando proyecto...</em></p>
+}
+else
+{
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/proyectos">Proyectos</a></li>
+            <li class="breadcrumb-item active">@proyecto.Nombre</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>@proyecto.Nombre</h1>
+            <p class="lead">@proyecto.Descripcion</p>
+        </div>
+        <div class="col-md-4 text-end">
+            @if (EsAdministrador)
+            {
+                <button class="btn btn-warning" @onclick="EditarProyecto">
+                    <i class="oi oi-pencil"></i> Editar
+                </button>
+                <button class="btn btn-success ms-2" @onclick="() => MostrarModalTarea = true">
+                    <i class="oi oi-plus"></i> Nueva Tarea
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Información del proyecto -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información del Proyecto</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fecha de Inicio:</strong> @proyecto.FechaInicio.ToShortDateString()</p>
+                    <p><strong>Fecha de Fin Estimada:</strong> @fechaFinalizacion.ToShortDateString()</p>
+                    <p><strong>Días Restantes:</strong> @((fechaFinalizacion - DateTime.Today).Days)</p>
+                    <p><strong>Administrador:</strong> @proyecto.Roles.Manager.Nombre @proyecto.Roles.Manager.Apellido</p>
+                    <p><strong>Miembros:</strong> @proyecto.Roles.Miembros.Count</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Ruta Crítica</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tareas Críticas:</strong> @tareasCriticas.Count</p>
+                    <p><strong>Duración Total:</strong> @tareasCriticas.Sum(t => t.Duracion) días</p>
+                    @if (tareasCriticas.Any())
+                    {
+                        <div class="mt-3">
+                            <h6>Secuencia Crítica:</h6>
+                            <ol>
+                                @foreach (var tarea in tareasCriticas)
+                                {
+                                    <li>
+                                        @tarea.Titulo
+                                        <span class="badge bg-danger">@tarea.Duracion días</span>
+                                    </li>
+                                }
+                            </ol>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tareas -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Tareas del Proyecto</h5>
+        </div>
+        <div class="card-body">
+            @if (!tareas.Any())
+            {
+                <p class="text-muted">No hay tareas registradas en este proyecto.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Descripción</th>
+                            <th>Duración</th>
+                            <th>Estado</th>
+                            <th>Dependencias</th>
+                            <th>Es Crítica</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var tarea in tareas)
+                        {
+                            var esCritica = tareasCriticas.Contains(tarea);
+                            <tr class="@(esCritica ? "table-danger" : "")">
+                                <td>@tarea.Titulo</td>
+                                <td>@tarea.Descripcion</td>
+                                <td>@tarea.Duracion días</td>
+                                <td>
+                                    @switch (tarea.Estado)
+                                    {
+                                        case Tarea.EstadoTarea.PENDIENTE:
+                                            <span class="badge bg-secondary">Pendiente</span>
+                                            break;
+                                        case Tarea.EstadoTarea.EN_PROGRESO:
+                                            <span class="badge bg-info">En Progreso</span>
+                                            break;
+                                        case Tarea.EstadoTarea.COMPLETADA:
+                                            <span class="badge bg-success">Completada</span>
+                                            break;
+                                        case Tarea.EstadoTarea.RETRASADA:
+                                            <span class="badge bg-warning">Retrasada</span>
+                                            break;
+                                        case Tarea.EstadoTarea.CANCELADA:
+                                            <span class="badge bg-dark">Cancelada</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (tarea.Dependencias.Any())
+                                    {
+                                        @string.Join(", ", tarea.Dependencias.Select(d => d.Titulo))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Ninguna</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (esCritica)
+                                    {
+                                        <span class="badge bg-danger">Sí</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                        <small class="text-muted d-block">
+                                            Holgura: @SistemaServicio.CalcularHolguraTarea(IdProyecto, tarea) días
+                                        </small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (tarea.Estado == Tarea.EstadoTarea.PENDIENTE || tarea.Estado == Tarea.EstadoTarea.EN_PROGRESO)
+                                    {
+                                        <button class="btn btn-sm btn-success"
+                                                @onclick="() => MarcarTareaCompletada(tarea)">
+                                            <i class="oi oi-check"></i>
+                                        </button>
+                                    }
+                                    @if (EsAdministrador)
+                                    {
+                                        <button class="btn btn-sm btn-warning ms-1"
+                                                @onclick="() => EditarTareaNavegar(tarea)">
+                                            <i class="oi oi-pencil"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Modal para crear tarea -->
+@if (MostrarModalTarea)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nueva Tarea</h5>
+                    <button type="button" class="btn-close" @onclick="() => MostrarModalTarea = false"></button>
+                </div>
+                <EditForm Model="@nuevaTarea" OnValidSubmit="CrearTarea">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Título:</label>
+                            <InputText @bind-Value="nuevaTarea.Titulo" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción:</label>
+                            <InputTextArea @bind-Value="nuevaTarea.Descripcion" class="form-control" rows="3" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Duración (días):</label>
+                            <InputNumber @bind-Value="nuevaTarea.Duracion" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Inicio Estimada:</label>
+                            <InputDate @bind-Value="nuevaTarea.FechaInicio" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tarea Previa (Dependencia):</label>
+                            <InputSelect @bind-Value="tareaPreviaSeleccionada" class="form-control">
+                                <option value="0">-- Sin dependencia --</option>
+                                @foreach (var tarea in tareas)
+                                {
+                                    <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                }
+                            </InputSelect>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                @onclick="() => MostrarModalTarea = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Crear Tarea</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    [Parameter] public int IdProyecto { get; set; }
+
+    private Proyecto? proyecto = null;
+    private List<Tarea> tareas = new();
+    private List<Tarea> tareasCriticas = new();
+    private DateTime fechaFinalizacion;
+    private bool EsAdministrador = false;
+    private bool MostrarModalTarea = false;
+
+    private TareaModel nuevaTarea = new TareaModel();
+    private int tareaPreviaSeleccionada = 0;
+
+    public class TareaModel
+    {
+        public string Titulo { get; set; } = "";
+        public string Descripcion { get; set; } = "";
+        public int Duracion { get; set; } = 1;
+        public DateTime FechaInicio { get; set; } = DateTime.Today;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProyecto();
+    }
+
+    private async Task CargarProyecto()
+    {
+        try
+        {
+            if (SistemaServicio.UsuarioLogueado == null)
+            {
+                NavigationManager.NavigateTo("/");
+                return;
+            }
+
+            proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
+            tareas = SistemaServicio.ObtenerTareasProyecto(IdProyecto);
+            tareasCriticas = SistemaServicio.CalcularRutaCritica(IdProyecto);
+            fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(IdProyecto);
+            EsAdministrador = proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id);
+        }
+        catch (Exception ex)
+        {
+            // En producción, manejar el error apropiadamente
+            NavigationManager.NavigateTo("/proyectos");
+        }
+    }
+
+    private async Task CrearTarea()
+    {
+        try
+        {
+            SistemaServicio.CrearTarea(IdProyecto, nuevaTarea.Titulo, nuevaTarea.Descripcion,
+                nuevaTarea.Duracion, nuevaTarea.FechaInicio);
+
+            // Si se seleccionó una tarea previa, agregar la dependencia
+            if (tareaPreviaSeleccionada > 0)
+            {
+                await CargarProyecto(); // Recargar para obtener la tarea recién creada
+                var nuevaTareaCreada = tareas.Last(); // Obtener la última tarea creada
+                var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaPreviaSeleccionada);
+
+                if (tareaPrevia != null)
+                {
+                    SistemaServicio.AgregarDependenciaTarea(IdProyecto, nuevaTareaCreada, tareaPrevia);
+                }
+            }
+
+            // Recargar el proyecto
+            await CargarProyecto();
+
+            // Cerrar el modal y limpiar el formulario
+            MostrarModalTarea = false;
+            nuevaTarea = new TareaModel();
+            tareaPreviaSeleccionada = 0;
+        }
+        catch (Exception ex)
+        {
+            // Manejar error
+        }
+    }
+
+    private async Task MarcarTareaCompletada(Tarea tarea)
+    {
+        try
+        {
+            SistemaServicio.MarcarTareaCompletada(IdProyecto, tarea, DateTime.Now);
+            await CargarProyecto();
+        }
+        catch (Exception ex)
+        {
+            // Manejar error
+        }
+    }
+
+    private void EditarProyecto()
+    {
+        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/editar");
+    }
+
+    private void EditarTareaNavegar(Tarea tarea)
+    {
+        // Por ahora, solo mostramos un mensaje. En una implementación real, navegaríamos a una página de edición
+        Console.WriteLine($"Editar tarea: {tarea.Titulo}");
+        // NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/tareas/{tarea.Id}/editar");
+    }
+}

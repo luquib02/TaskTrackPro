@@ -1,14 +1,14 @@
 ﻿@page "/home"
 @using Logica;
-@inject SesionLogica SesionLogica
+@inject SistemaServicio SesionLogica
 @inject NavigationManager NavigationManager
 
 <PageTitle>Home</PageTitle>
 
-@if (SesionLogica.UsuarioActual != null)
+@if (SesionLogica.UsuarioLogueado != null)
 {
-    <h1>Bienvenido, @SesionLogica.UsuarioActual.Nombre!</h1>
-    <p>Email: @SesionLogica.UsuarioActual.Email</p>
+    <h1>Bienvenido, @SesionLogica.UsuarioLogueado.Nombre!</h1>
+    <p>Email: @SesionLogica.UsuarioLogueado.Email</p>
 }
 else
 {
@@ -22,7 +22,7 @@ else
         await base.OnInitializedAsync();
         
         // Solo redirigir si NO hay usuario logueado
-        if (SesionLogica.UsuarioActual == null)
+        if (SesionLogica.UsuarioLogueado == null)
         {
             NavigationManager.NavigateTo("/");
         }

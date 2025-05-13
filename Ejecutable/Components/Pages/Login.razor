@@ -2,44 +2,51 @@
 @layout LoginLayout
 @using Ejecutable.Components.Layout
 @using Logica;
-@inject SesionLogica SesionLogica
+@inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="text-center">Iniciar Sesión</h3>
-                    </div>
-                    <div class="card-body">
-                        <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
-                            <div class="form-group mb-3">
-                                <label>Email:</label>
-                                <InputText @bind-Value="loginModel.Email" class="form-control" />
-                            </div>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">TaskTrackPro</h3>
+                </div>
+                <div class="card-body">
+                    <h4 class="text-center mb-4">Iniciar Sesión</h4>
+                    <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+                        <div class="form-group mb-3">
+                            <label>Email:</label>
+                            <InputText @bind-Value="loginModel.Email" class="form-control" 
+                                      placeholder="correo@ejemplo.com" />
+                        </div>
 
-                            <div class="form-group mb-3">
-                                <label>Contraseña:</label>
-                                <InputText type="password" @bind-Value="loginModel.Password" class="form-control" />
-                            </div>
+                        <div class="form-group mb-3">
+                            <label>Contraseña:</label>
+                            <InputText type="password" @bind-Value="loginModel.Password" 
+                                      class="form-control" placeholder="••••••••" />
+                        </div>
 
-                            <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
-                        </EditForm>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="oi oi-account-login"></i> Iniciar Sesión
+                        </button>
+                    </EditForm>
 
-                        @if (!string.IsNullOrEmpty(errorMessage))
-                        {
-                            <div class="alert alert-danger mt-3">@errorMessage</div>
-                        }
-                    </div>
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            <i class="oi oi-warning"></i> @errorMessage
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-center">
+                    <small class="text-muted">Sistema de Gestión de Proyectos</small>
                 </div>
             </div>
         </div>
     </div>
-
-
-
+</div>
 
 @code {
     private LoginModel loginModel = new LoginModel();
@@ -58,7 +65,7 @@
         {
             this.firstRender = false;
             // Verificar si el usuario ya está autenticado
-            if (SesionLogica.UsuarioActual != null)
+            if (SistemaServicio.UsuarioLogueado != null)
             {
                 NavigationManager.NavigateTo("/home");
             }
@@ -66,20 +73,27 @@
         await base.OnAfterRenderAsync(firstRender);
     }
 
-
-    
     private void HandleLogin()
     {
         errorMessage = "";
         
-        if (SesionLogica.IniciarSesion(loginModel.Email, loginModel.Password))
+        try
         {
+            var usuario = SistemaServicio.Login(loginModel.Email, loginModel.Password);
             StateHasChanged();
             NavigationManager.NavigateTo("/home");
         }
-        else
+        catch (ArgumentException ex)
         {
-            errorMessage = "Email o contraseña incorrectos";
+            errorMessage = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Error al iniciar sesión. Por favor, intente nuevamente.";
         }
     }
 }

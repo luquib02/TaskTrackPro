@@ -1,10 +1,10 @@
 ﻿@using Logica;
-@inject SesionLogica SesionLogica
+@inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">UserInterface</a>
+        <a class="navbar-brand" href="">TaskTrackPro</a>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -15,36 +15,48 @@
     <nav class="flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="/home" Match="NavLinkMatch.All">
-                <span class="oi oi-home" aria-hidden="true"></span> Home
+                <span class="oi oi-home" aria-hidden="true"></span> Inicio
             </NavLink>
         </div>
-    @if (SesionLogica.UsuarioActual != null)
+        
+        @if (SistemaServicio.UsuarioLogueado != null)
         {
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="counter">
-                    <span class="oi oi-plus" aria-hidden="true"></span> Counter
+                <NavLink class="nav-link" href="proyectos">
+                    <span class="oi oi-project" aria-hidden="true"></span> Proyectos
                 </NavLink>
             </div>
+            
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="fetchdata">
-                    <span class="oi oi-list-rich" aria-hidden="true"></span> Fetch data
+                <NavLink class="nav-link" href="recursos">
+                    <span class="oi oi-briefcase" aria-hidden="true"></span> Recursos
                 </NavLink>
             </div>
+            
+            @if (SistemaServicio.UsuarioLogueado.Admin)
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="usuarios">
+                        <span class="oi oi-people" aria-hidden="true"></span> Usuarios
+                    </NavLink>
+                </div>
+            }
+            
+            <hr class="my-2 text-white-50" />
+            
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="movies">
-                    <span class="oi oi-list-rich" aria-hidden="true"></span> Movies
+                <NavLink class="nav-link" href="notificaciones">
+                    <span class="oi oi-bell" aria-hidden="true"></span> Notificaciones
+                    @if (notificacionesNoLeidas > 0)
+                    {
+                        <span class="badge bg-danger ms-1">@notificacionesNoLeidas</span>
+                    }
                 </NavLink>
             </div>
-
+            
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="actors">
-                    <span class="oi oi-list-rich" aria-hidden="true"></span> Actors
-                </NavLink>
-            </div>
-
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="categories">
-                    <span class="oi oi-list-rich" aria-hidden="true"></span> Categories
+                <NavLink class="nav-link" href="perfil">
+                    <span class="oi oi-person" aria-hidden="true"></span> Mi Perfil
                 </NavLink>
             </div>
         }
@@ -54,13 +66,19 @@
 @code {
     private bool collapseNavMenu = false;
     private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private int notificacionesNoLeidas = 0;
 
+    protected override async Task OnInitializedAsync()
+    {
+        if (SistemaServicio.UsuarioLogueado != null)
+        {
+            notificacionesNoLeidas = SistemaServicio.ObtenerCantidadNotificacionesNoLeidas(
+                SistemaServicio.UsuarioLogueado.Id);
+        }
+    }
 
     private void ToggleNavMenu()
     {
         collapseNavMenu = !collapseNavMenu;
     }
-
-    
-
 }
