@@ -17,18 +17,21 @@
     {
         <div class="alert alert-danger">@errorMessage</div>
     }
-    else
+    else 
     {
-        <div class="mb-3">
-            <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
-                <i class="oi oi-plus"></i> Nuevo Proyecto
-            </button>
-        </div>
+        if (SistemaServicio.UsuarioLogueado.Admin)
+        {
+            <div class="mb-3">
+                <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
+                    <i class="oi oi-plus"></i> Nuevo Proyecto
+                </button>
+            </div>
+        }
 
         @if (!proyectos.Any())
         {
             <div class="alert alert-info">
-                No tienes proyectos actualmente. ¡Crea uno nuevo!
+                No tenés proyectos actualmente.
             </div>
         }
         else
