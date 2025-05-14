@@ -6,104 +6,106 @@
 
 <PageTitle>Gestión de Proyectos</PageTitle>
 
-<h1>Mis Proyectos</h1>
+<div class="container-fluid">
+    <h1>Mis Proyectos</h1>
 
-@if (!proyectosCargados)
-{
-    <p><em>Cargando proyectos...</em></p>
-}
-else if (errorMessage != null)
-{
-    <div class="alert alert-danger">@errorMessage</div>
-}
-else
-{
-    <div class="mb-3">
-        <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
-            <i class="oi oi-plus"></i> Nuevo Proyecto
-        </button>
-    </div>
-
-    @if (!proyectos.Any())
+    @if (!proyectosCargados)
     {
-        <div class="alert alert-info">
-            No tienes proyectos actualmente. ¡Crea uno nuevo!
-        </div>
+        <p><em>Cargando proyectos...</em></p>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
     }
     else
     {
-        <div class="row">
-            @foreach (var proyecto in proyectos)
-            {
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">@proyecto.Nombre</h5>
-                        </div>
-                        <div class="card-body">
-                            <p class="card-text">@proyecto.Descripcion</p>
-                            <div class="mb-2">
-                                <small class="text-muted">
-                                    <i class="oi oi-calendar"></i> Inicio: @proyecto.FechaInicio.ToShortDateString()
-                                </small>
+        <div class="mb-3">
+            <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
+                <i class="oi oi-plus"></i> Nuevo Proyecto
+            </button>
+        </div>
+
+        @if (!proyectos.Any())
+        {
+            <div class="alert alert-info">
+                No tienes proyectos actualmente. ¡Crea uno nuevo!
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var proyecto in proyectos)
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">@proyecto.Nombre</h5>
                             </div>
-                            <div class="mb-2">
-                                <small class="text-muted">
-                                    <i class="oi oi-calendar"></i> Fin: @proyecto.FechaFin.ToShortDateString()
-                                </small>
-                            </div>
-                            <div class="mb-2">
-                                <small class="text-muted">
-                                    <i class="oi oi-people"></i> @proyecto.Roles.Miembros.Count miembro(s)
-                                </small>
-                            </div>
-                            <div class="mb-2">
-                                <small class="text-muted">
-                                    <i class="oi oi-task"></i> @proyecto.Tareas.Count tarea(s)
-                                </small>
-                            </div>
-                            @if (SistemaServicio.UsuarioLogueado.Id == proyecto.ObtenerAdministradorId())
-                            {
-                                <span class="badge bg-success">Administrador</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-info">Miembro</span>
-                            }
-                        </div>
-                        <div class="card-footer">
-                            <div class="d-grid gap-2">
-                                <div class="btn-group" role="group">
-                                    <button class="btn btn-sm btn-primary"
-                                            @onclick="() => NavigarADetalle(proyecto.IdProyecto)">
-                                        <i class="oi oi-eye"></i> Detalles
-                                    </button>
-                                    <button class="btn btn-sm btn-info"
-                                            @onclick="() => NavigarAGantt(proyecto.IdProyecto)">
-                                        <i class="oi oi-graph"></i> Diagrama
-                                    </button>
+                            <div class="card-body">
+                                <p class="card-text">@proyecto.Descripcion</p>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="oi oi-calendar"></i> Inicio: @proyecto.FechaInicio.ToShortDateString()
+                                    </small>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="oi oi-calendar"></i> Fin: @proyecto.FechaFin.ToShortDateString()
+                                    </small>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="oi oi-people"></i> @proyecto.Roles.Miembros.Count miembro(s)
+                                    </small>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="oi oi-task"></i> @proyecto.Tareas.Count tarea(s)
+                                    </small>
                                 </div>
                                 @if (SistemaServicio.UsuarioLogueado.Id == proyecto.ObtenerAdministradorId())
                                 {
+                                    <span class="badge bg-success">Administrador</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info">Miembro</span>
+                                }
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-grid gap-2">
                                     <div class="btn-group" role="group">
-                                        <button class="btn btn-sm btn-warning"
-                                                @onclick="() => EditarProyecto(proyecto)">
-                                            <i class="oi oi-pencil"></i> Editar
+                                        <button class="btn btn-sm btn-primary"
+                                                @onclick="() => NavigarADetalle(proyecto.IdProyecto)">
+                                            <i class="oi oi-eye"></i> Detalles
                                         </button>
-                                        <button class="btn btn-sm btn-danger"
-                                                @onclick="() => PrepararEliminarProyecto(proyecto)">
-                                            <i class="oi oi-trash"></i> Eliminar
+                                        <button class="btn btn-sm btn-info"
+                                                @onclick="() => NavigarAGantt(proyecto.IdProyecto)">
+                                            <i class="oi oi-graph"></i> Diagrama
                                         </button>
                                     </div>
-                                }
+                                    @if (SistemaServicio.UsuarioLogueado.Id == proyecto.ObtenerAdministradorId())
+                                    {
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-warning"
+                                                    @onclick="() => EditarProyecto(proyecto)">
+                                                <i class="oi oi-pencil"></i> Editar
+                                            </button>
+                                            <button class="btn btn-sm btn-danger"
+                                                    @onclick="() => PrepararEliminarProyecto(proyecto)">
+                                                <i class="oi oi-trash"></i> Eliminar
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            }
-        </div>
+                }
+            </div>
+        }
     }
-}
+</div>
 
 @if (MostrarCrearProyecto)
 {
