@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {}
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj": {
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj",
+        "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj",
         "projectName": "DominioTest",
-        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj",
-        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\DominioTest\\obj\\",
+        "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj",
+        "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\DominioTest\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -26,8 +26,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj"
               }
             }
           }
@@ -84,21 +84,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\Luca\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
+        "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
         "projectName": "Dominio",
-        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
-        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\obj\\",
+        "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
+        "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -142,21 +142,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\Luca\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
+        "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
         "projectName": "Ejecutable",
-        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
-        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\obj\\",
+        "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
+        "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -168,11 +168,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj"
               },
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj"
               }
             }
           }
@@ -210,21 +210,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\Luca\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj": {
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj",
+        "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj",
         "projectName": "Logica",
-        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj",
-        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\obj\\",
+        "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj",
+        "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -236,11 +236,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj"
               },
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj"
               }
             }
           }
@@ -275,21 +275,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\Luca\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
+    "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj",
+        "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj",
         "projectName": "Repositorio",
-        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj",
-        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\obj\\",
+        "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj",
+        "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -301,11 +301,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\DominioTest\\DominioTest.csproj"
               },
-              "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
-                "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj"
+              "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
+                "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj"
               }
             }
           }
@@ -340,7 +340,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\Luca\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

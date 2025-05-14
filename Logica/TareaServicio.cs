@@ -6,10 +6,21 @@ namespace Logica
     public class TareaServicio
     {
         private readonly ProyectoServicio _proyectoServicio;
-        private readonly NotificacionMemoria _notificacionRepo;
+        private readonly NotificacionServicio _notificacionServicio;
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
-        private readonly NotificacionServicio _notificacionServicio;
+        
+        // Clases auxiliares para el cálculo de la ruta crítica
+        private class TareaInfo
+        {
+            public Tarea Tarea { get; set; }
+            public int EarlyStart { get; set; }  // Tiempo de inicio más temprano
+            public int EarlyFinish { get; set; } // Tiempo de fin más temprano
+            public int LateStart { get; set; }   // Tiempo de inicio más tardío
+            public int LateFinish { get; set; }  // Tiempo de fin más tardío
+            public int Holgura { get; set; }     // Holgura = LateStart - EarlyStart
+        }
+        
         public TareaServicio(ProyectoServicio proyectoServicio, NotificacionServicio notificacionServicio, 
             UsuarioServicio usuarioServicio, ProyectoMemoria proyectoRepo)
         {
@@ -45,16 +56,39 @@ namespace Logica
                 
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
-            // Verificar si es tarea crítica y notificar si hay cambios
-            var rutaCritica = CalcularRutaCritica(proyecto);
-            bool esTareaCritica = rutaCritica.Any(t => t.Titulo == tareaActualizada.Titulo);
+            // Obtener la tarea original para comparar duraciones
+            var tareaOriginal = proyecto.Tareas.FirstOrDefault(t => t == tareaActualizada);
+            if (tareaOriginal == null)
+                throw new InvalidOperationException("La tarea no existe en este proyecto.");
+                
+            int duracionAnterior = tareaOriginal.Duracion;
             
-            if (esTareaCritica)
+            // Verificar si es tarea crítica
+            var rutaCriticaAntes = CalcularRutaCritica(proyecto);
+            bool esTareaCritica = rutaCriticaAntes.Contains(tareaOriginal);
+            
+            // Si es crítica y cambió la duración, verificar impacto
+            if (esTareaCritica && duracionAnterior != tareaActualizada.Duracion)
             {
-                NotificarCambioTareaCritica(proyecto, tareaActualizada);
+                var fechaFinAntes = CalcularFechaFinalizacionProyecto(proyecto);
+                
+                // Actualizar la tarea
+                _proyectoRepo.Actualizar(proyecto);
+                RecalcularFechasProyecto(proyectoId);
+                
+                var fechaFinDespues = CalcularFechaFinalizacionProyecto(proyecto);
+                
+                // Notificar el cambio con el impacto
+                string tipoModificacion = GenerarMensajeModificacionTareaCritica(
+                    tareaActualizada, duracionAnterior, fechaFinAntes, fechaFinDespues);
+                
+                _notificacionServicio.NotificarCambioTareaCritica(proyecto, tareaActualizada, tipoModificacion);
             }
-            
-            RecalcularFechasProyecto(proyectoId);
+            else
+            {
+                _proyectoRepo.Actualizar(proyecto);
+                RecalcularFechasProyecto(proyectoId);
+            }
         }
         
         public void MarcarTareaCompletada(int proyectoId, Tarea tarea, DateTime fechaFinalizacion)
@@ -70,9 +104,25 @@ namespace Logica
             if (!proyecto.PuedeLeer(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos en este proyecto.");
                 
-            tarea.actualizarEstado(Tarea.EstadoTarea.COMPLETADA);
+            // Verificar si es tarea crítica
+            var rutaCritica = CalcularRutaCritica(proyecto);
+            bool esTareaCritica = rutaCritica.Contains(tarea);
             
-            // Recalcular fechas de tareas dependientes
+            // Calcular si hubo retraso
+            var fechaEstimadaFin = tarea.FechaInicioEstimada.AddDays(tarea.Duracion);
+            bool hayRetraso = fechaFinalizacion > fechaEstimadaFin;
+            int diasRetraso = hayRetraso ? (int)(fechaFinalizacion - fechaEstimadaFin).TotalDays : 0;
+            
+            // Marcar como completada
+            tarea.actualizarEstado(Tarea.EstadoTarea.COMPLETADA);
+            _proyectoRepo.Actualizar(proyecto);
+            
+            // Solo notificar si es crítica y tiene retraso
+            if (esTareaCritica && hayRetraso)
+            {
+                _notificacionServicio.NotificarRetrasoTarea(proyecto, tarea, diasRetraso);
+            }
+            
             RecalcularFechasProyecto(proyectoId);
         }
         
@@ -83,7 +133,17 @@ namespace Logica
             if (tarea == null || tareaPrevia == null)
                 throw new ArgumentNullException("Las tareas no pueden ser nulas.");
                 
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            
+            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para modificar este proyecto.");
+                
+            // Verificar que no se cree una dependencia circular
+            if (CreaDependenciaCircular(tarea, tareaPrevia))
+                throw new InvalidOperationException("Se detectó una dependencia circular.");
+                
             tarea.AgregarDependencia(tareaPrevia);
+            _proyectoRepo.Actualizar(proyecto);
             RecalcularFechasProyecto(proyectoId);
         }
         
@@ -97,12 +157,17 @@ namespace Logica
             if (recursos == null || recursos.Count == 0)
                 throw new ArgumentException("La lista de recursos no puede estar vacía.");
                 
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            
+            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para asignar recursos en este proyecto.");
+                
             foreach (var recurso in recursos)
             {
                 tarea.AsignarRecurso(recurso);
             }
             
-            _proyectoRepo.Actualizar(_proyectoServicio.ObtenerProyecto(proyectoId));
+            _proyectoRepo.Actualizar(proyecto);
         }
         
         public void DesasignarRecursos(int proyectoId, Tarea tarea, List<Recurso> recursos)
@@ -115,195 +180,237 @@ namespace Logica
             if (recursos == null || recursos.Count == 0)
                 throw new ArgumentException("La lista de recursos no puede estar vacía.");
                 
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            
+            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para desasignar recursos en este proyecto.");
+                
             foreach (var recurso in recursos)
             {
                 tarea.DesasignarRecurso(recurso);
             }
             
-            _proyectoRepo.Actualizar(_proyectoServicio.ObtenerProyecto(proyectoId));
+            _proyectoRepo.Actualizar(proyecto);
         }
         
-        // Cálculo de la Ruta Crítica (CPM)
+        // Cálculo de la Ruta Crítica (CPM) - Implementación corregida
         public List<Tarea> CalcularRutaCritica(Proyecto proyecto)
         {
-            if (proyecto.Tareas.Count == 0)
+            if (proyecto == null || !proyecto.Tareas.Any())
                 return new List<Tarea>();
                 
-            var tareas = proyecto.Tareas;
-            var tiemposMasTemprano = new Dictionary<Tarea, DateTime>();
-            var tiemposMasTarde = new Dictionary<Tarea, DateTime>();
-            var holguras = new Dictionary<Tarea, int>();
+            var tareasInfo = CalcularInfoTareas(proyecto);
             
-            // 1. Calcular tiempos más tempranos (forward pass)
-            var tareasOrdenadas = OrdenarTareasTopologicamente(tareas);
-            
-            foreach (var tarea in tareasOrdenadas)
-            {
-                DateTime inicioMasTemprano;
-                
-                if (tarea.Dependencias.Count == 0)
-                {
-                    inicioMasTemprano = tarea.FechaInicioEstimada;
-                }
-                else
-                {
-                    inicioMasTemprano = tarea.Dependencias
-                        .Select(dep => tiemposMasTemprano[dep].AddDays(dep.Duracion))
-                        .Max();
-                }
-                
-                tiemposMasTemprano[tarea] = inicioMasTemprano;
-            }
-            
-            // 2. Encontrar la fecha de finalización del proyecto
-            DateTime fechaFinalProyecto = tiemposMasTemprano
-                .Select(kvp => kvp.Value.AddDays(kvp.Key.Duracion))
-                .Max();
-                
-            // 3. Calcular tiempos más tarde (backward pass)
-            var tareasReversas = new List<Tarea>(tareasOrdenadas);
-            tareasReversas.Reverse();
-            
-            foreach (var tarea in tareasReversas)
-            {
-                DateTime finMasTarde;
-                
-                // Buscar tareas que dependen de la actual
-                var tareasDependientes = tareas
-                    .Where(t => t.Dependencias.Contains(tarea))
-                    .ToList();
-                    
-                if (tareasDependientes.Count == 0)
-                {
-                    finMasTarde = fechaFinalProyecto;
-                }
-                else
-                {
-                    finMasTarde = tareasDependientes
-                        .Select(dep => tiemposMasTarde[dep])
-                        .Min();
-                }
-                
-                tiemposMasTarde[tarea] = finMasTarde.AddDays(-tarea.Duracion);
-            }
-            
-            // 4. Calcular holguras
-            var rutaCritica = new List<Tarea>();
-            
-            foreach (var tarea in tareas)
-            {
-                var holgura = (int)(tiemposMasTarde[tarea] - tiemposMasTemprano[tarea]).TotalDays;
-                holguras[tarea] = holgura;
-                
-                if (holgura == 0)
-                {
-                    rutaCritica.Add(tarea);
-                }
-            }
-            
-            return rutaCritica;
-        }
-        
-        public DateTime CalcularFechaFinalizacionProyecto(Proyecto proyecto)
-        {
-            if (proyecto.Tareas.Count == 0)
-                return proyecto.FechaInicio;
-                
-            var tareas = proyecto.Tareas;
-            var fechasFinalizacion = new Dictionary<Tarea, DateTime>();
-            var tareasOrdenadas = OrdenarTareasTopologicamente(tareas);
-            
-            foreach (var tarea in tareasOrdenadas)
-            {
-                DateTime inicioTarea;
-                
-                if (tarea.Dependencias.Count == 0)
-                {
-                    inicioTarea = proyecto.FechaInicio;
-                }
-                else
-                {
-                    inicioTarea = tarea.Dependencias
-                        .Select(dep => fechasFinalizacion[dep])
-                        .Max();
-                }
-                
-                fechasFinalizacion[tarea] = inicioTarea.AddDays(tarea.Duracion);
-            }
-            
-            return fechasFinalizacion.Values.Max();
+            // Las tareas críticas son aquellas con holgura = 0
+            return tareasInfo.Values
+                           .Where(t => t.Holgura == 0)
+                           .Select(t => t.Tarea)
+                           .ToList();
         }
         
         public int CalcularHolguraTarea(Proyecto proyecto, Tarea tarea)
         {
-            var rutaCritica = CalcularRutaCritica(proyecto);
-            
-            if (rutaCritica.Contains(tarea))
+            if (proyecto == null || tarea == null || !proyecto.Tareas.Contains(tarea))
                 return 0;
                 
-            // Implementar cálculo de holgura para tareas no críticas
-            var tiemposMasTemprano = new Dictionary<Tarea, DateTime>();
-            var tiemposMasTarde = new Dictionary<Tarea, DateTime>();
+            var tareasInfo = CalcularInfoTareas(proyecto);
+            var tareaInfo = tareasInfo.ContainsKey(tarea) ? tareasInfo[tarea] : null;
             
-            // Similar al cálculo de ruta crítica pero solo para esta tarea
-            // Por simplicidad, retornamos un valor de ejemplo
-            return 5; // días de holgura
+            return tareaInfo?.Holgura ?? 0;
+        }
+        
+        public DateTime CalcularFechaFinalizacionProyecto(Proyecto proyecto)
+        {
+            if (proyecto == null || !proyecto.Tareas.Any())
+                return proyecto?.FechaInicio ?? DateTime.Today;
+                
+            var tareasInfo = CalcularInfoTareas(proyecto);
+            int duracionTotal = tareasInfo.Values.Max(t => t.EarlyFinish);
+            
+            return proyecto.FechaInicio.AddDays(duracionTotal);
+        }
+        
+        private Dictionary<Tarea, TareaInfo> CalcularInfoTareas(Proyecto proyecto)
+        {
+            var tareasInfo = new Dictionary<Tarea, TareaInfo>();
+            
+            foreach (var tarea in proyecto.Tareas)
+            {
+                tareasInfo[tarea] = new TareaInfo { Tarea = tarea };
+            }
+            
+            // Forward Pass - Calcular tiempos más tempranos
+            CalcularTiemposMasTempranos(proyecto, tareasInfo);
+            
+            // Backward Pass - Calcular tiempos más tardíos
+            CalcularTiemposMasTardios(proyecto, tareasInfo);
+            
+            // Calcular holgura para cada tarea
+            foreach (var info in tareasInfo.Values)
+            {
+                info.Holgura = info.LateStart - info.EarlyStart;
+            }
+            
+            return tareasInfo;
+        }
+        
+        private void CalcularTiemposMasTempranos(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo)
+        {
+            // Inicializar tareas sin dependencias
+            foreach (var tarea in proyecto.Tareas.Where(t => !t.Dependencias.Any()))
+            {
+                tareasInfo[tarea].EarlyStart = 0;
+                tareasInfo[tarea].EarlyFinish = tarea.Duracion;
+            }
+            
+            // Procesar las tareas restantes en orden topológico
+            var procesadas = new HashSet<Tarea>();
+            bool cambio = true;
+            
+            while (cambio)
+            {
+                cambio = false;
+                foreach (var tarea in proyecto.Tareas.Where(t => !procesadas.Contains(t)))
+                {
+                    // Verificar si todas las dependencias ya fueron procesadas
+                    if (tarea.Dependencias.All(d => procesadas.Contains(d)))
+                    {
+                        int maxFinDependencias = 0;
+                        if (tarea.Dependencias.Any())
+                        {
+                            maxFinDependencias = tarea.Dependencias
+                                .Max(d => tareasInfo[d].EarlyFinish);
+                        }
+                        
+                        tareasInfo[tarea].EarlyStart = maxFinDependencias;
+                        tareasInfo[tarea].EarlyFinish = maxFinDependencias + tarea.Duracion;
+                        
+                        procesadas.Add(tarea);
+                        cambio = true;
+                    }
+                }
+            }
+        }
+        
+        private void CalcularTiemposMasTardios(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo)
+        {
+            // El tiempo más tardío de finalización del proyecto es el máximo EarlyFinish
+            int tiempoFinalizacionProyecto = tareasInfo.Values.Max(t => t.EarlyFinish);
+            
+            // Inicializar tareas sin sucesores
+            var tareasSinSucesores = proyecto.Tareas
+                .Where(t => !proyecto.Tareas.Any(t2 => t2.Dependencias.Contains(t)))
+                .ToList();
+                
+            foreach (var tarea in tareasSinSucesores)
+            {
+                tareasInfo[tarea].LateFinish = tiempoFinalizacionProyecto;
+                tareasInfo[tarea].LateStart = tiempoFinalizacionProyecto - tarea.Duracion;
+            }
+            
+            // Procesar las tareas restantes en orden topológico inverso
+            var procesadas = new HashSet<Tarea>();
+            bool cambio = true;
+            
+            while (cambio)
+            {
+                cambio = false;
+                foreach (var tarea in proyecto.Tareas.Where(t => !procesadas.Contains(t)))
+                {
+                    // Encontrar sucesores (tareas que dependen de esta)
+                    var sucesores = proyecto.Tareas
+                        .Where(t => t.Dependencias.Contains(tarea))
+                        .ToList();
+                        
+                    // Si todos los sucesores ya fueron procesados o no tiene sucesores
+                    if (sucesores.All(s => procesadas.Contains(s)) || !sucesores.Any())
+                    {
+                        if (sucesores.Any())
+                        {
+                            // El LateFinish es el mínimo LateStart de los sucesores
+                            tareasInfo[tarea].LateFinish = sucesores
+                                .Min(s => tareasInfo[s].LateStart);
+                        }
+                        else if (!tareasSinSucesores.Contains(tarea))
+                        {
+                            // Si no tiene sucesores y no fue inicializada, usar el tiempo de finalización
+                            tareasInfo[tarea].LateFinish = tiempoFinalizacionProyecto;
+                        }
+                        
+                        tareasInfo[tarea].LateStart = tareasInfo[tarea].LateFinish - tarea.Duracion;
+                        
+                        procesadas.Add(tarea);
+                        cambio = true;
+                    }
+                }
+            }
         }
         
         // Métodos auxiliares
-        private List<Tarea> OrdenarTareasTopologicamente(List<Tarea> tareas)
+        private string GenerarMensajeModificacionTareaCritica(Tarea tarea, int duracionAnterior, 
+            DateTime fechaFinAntes, DateTime fechaFinDespues)
         {
-            var resultado = new List<Tarea>();
-            var visitadas = new HashSet<Tarea>();
-            var enProceso = new HashSet<Tarea>();
+            string mensaje = $"modificada. Duración cambió de {duracionAnterior} a {tarea.Duracion} días";
             
-            foreach (var tarea in tareas)
+            if (fechaFinAntes != fechaFinDespues)
             {
-                if (!visitadas.Contains(tarea))
+                var diferencia = (fechaFinDespues - fechaFinAntes).Days;
+                if (diferencia > 0)
                 {
-                    VisitarTarea(tarea, visitadas, enProceso, resultado);
+                    mensaje += $", retrasando la fecha de entrega en {diferencia} días";
+                }
+                else
+                {
+                    mensaje += $", adelantando la fecha de entrega en {Math.Abs(diferencia)} días";
                 }
             }
             
-            return resultado;
-        }
-        
-        private void VisitarTarea(Tarea tarea, HashSet<Tarea> visitadas, 
-            HashSet<Tarea> enProceso, List<Tarea> resultado)
-        {
-            if (enProceso.Contains(tarea))
-                throw new InvalidOperationException("Se detectó una dependencia circular.");
-                
-            if (visitadas.Contains(tarea))
-                return;
-                
-            enProceso.Add(tarea);
-            
-            foreach (var dependencia in tarea.Dependencias)
-            {
-                VisitarTarea(dependencia, visitadas, enProceso, resultado);
-            }
-            
-            enProceso.Remove(tarea);
-            visitadas.Add(tarea);
-            resultado.Add(tarea);
+            return mensaje;
         }
         
         private void RecalcularFechasProyecto(int proyectoId)
         {
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             var fechaFinalizacion = CalcularFechaFinalizacionProyecto(proyecto);
+            var fechaFinAnterior = proyecto.FechaFin;
             
-            if (fechaFinalizacion != proyecto.FechaFin)
+            if (fechaFinalizacion != fechaFinAnterior)
             {
                 proyecto.ModificarFechaFin(fechaFinalizacion);
                 _proyectoRepo.Actualizar(proyecto);
+                
+                // Notificar el cambio de fecha si es significativo
+                if (Math.Abs((fechaFinalizacion - fechaFinAnterior).Days) > 0)
+                {
+                    _notificacionServicio.NotificarCambioFechaProyecto(proyecto, fechaFinalizacion, fechaFinAnterior);
+                }
             }
         }
         
-        private void NotificarCambioTareaCritica(Proyecto proyecto, Tarea tarea)
+        private bool CreaDependenciaCircular(Tarea tarea, Tarea posibleDependencia)
         {
-            _notificacionServicio.NotificarCambioTareaCritica(proyecto, tarea, "modificada");
+            // Verificar si agregar posibleDependencia como dependencia de tarea crearía un ciclo
+            var visitadas = new HashSet<Tarea>();
+            return TieneCaminoHacia(posibleDependencia, tarea, visitadas);
+        }
+        
+        private bool TieneCaminoHacia(Tarea desde, Tarea hasta, HashSet<Tarea> visitadas)
+        {
+            if (desde == hasta)
+                return true;
+                
+            if (visitadas.Contains(desde))
+                return false;
+                
+            visitadas.Add(desde);
+            
+            foreach (var dependencia in desde.Dependencias)
+            {
+                if (TieneCaminoHacia(dependencia, hasta, visitadas))
+                    return true;
+            }
+            
+            return false;
         }
         
         private void ValidarUsuarioLogueado()
