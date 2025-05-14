@@ -1,24 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\tinch\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {}
+    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {}
   },
   "projects": {
-    "C:\\Users\\tinch\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
+    "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\tinch\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
+        "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
         "projectName": "Dominio",
-        "projectPath": "C:\\Users\\tinch\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
-        "packagesPath": "C:\\Users\\tinch\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\tinch\\RiderProjects\\290790_310417_297560\\Dominio\\obj\\",
+        "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
+        "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Dominio\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\tinch\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config"
+          "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -62,7 +58,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.408/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\ianma\\.dotnet\\sdk\\8.0.406/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
