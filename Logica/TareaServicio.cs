@@ -43,6 +43,8 @@ namespace Logica
                 FechaInicioEstimada = fechaInicioEstimada ?? DateTime.Today
             };
             
+            // Estado se inicializa automáticamente en PENDIENTE en el constructor de Tarea
+            
             _proyectoServicio.AgregarTarea(proyectoId, tarea);
             RecalcularFechasProyecto(proyectoId);
         }
@@ -104,7 +106,7 @@ namespace Logica
             if (!proyecto.PuedeLeer(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos en este proyecto.");
                 
-            // Verificar si es tarea crítica
+            // Verificar si es tarea crítica ANTES de cambiar el estado
             var rutaCritica = CalcularRutaCritica(proyecto);
             bool esTareaCritica = rutaCritica.Contains(tarea);
             
@@ -347,6 +349,44 @@ namespace Logica
         }
         
         // Métodos auxiliares
+        private List<Tarea> OrdenarTareasTopologicamente(List<Tarea> tareas)
+        {
+            var resultado = new List<Tarea>();
+            var visitadas = new HashSet<Tarea>();
+            var enProceso = new HashSet<Tarea>();
+            
+            foreach (var tarea in tareas)
+            {
+                if (!visitadas.Contains(tarea))
+                {
+                    VisitarTarea(tarea, visitadas, enProceso, resultado);
+                }
+            }
+            
+            return resultado;
+        }
+        
+        private void VisitarTarea(Tarea tarea, HashSet<Tarea> visitadas, 
+            HashSet<Tarea> enProceso, List<Tarea> resultado)
+        {
+            if (enProceso.Contains(tarea))
+                throw new InvalidOperationException("Se detectó una dependencia circular.");
+                
+            if (visitadas.Contains(tarea))
+                return;
+                
+            enProceso.Add(tarea);
+            
+            foreach (var dependencia in tarea.Dependencias)
+            {
+                VisitarTarea(dependencia, visitadas, enProceso, resultado);
+            }
+            
+            enProceso.Remove(tarea);
+            visitadas.Add(tarea);
+            resultado.Add(tarea);
+        }
+        
         private string GenerarMensajeModificacionTareaCritica(Tarea tarea, int duracionAnterior, 
             DateTime fechaFinAntes, DateTime fechaFinDespues)
         {
@@ -379,12 +419,26 @@ namespace Logica
                 proyecto.ModificarFechaFin(fechaFinalizacion);
                 _proyectoRepo.Actualizar(proyecto);
                 
-                // Notificar el cambio de fecha si es significativo
-                if (Math.Abs((fechaFinalizacion - fechaFinAnterior).Days) > 0)
+                // Notificar el cambio de fecha si es significativo (solo si no estamos ya notificando por tarea crítica)
+                if (Math.Abs((fechaFinalizacion - fechaFinAnterior).Days) > 0 && !_notificandoTareaCritica)
                 {
                     _notificacionServicio.NotificarCambioFechaProyecto(proyecto, fechaFinalizacion, fechaFinAnterior);
                 }
             }
+        }
+        
+        private bool _notificandoTareaCritica = false;
+        
+        private void NotificarCambioEnRutaCritica(Proyecto proyecto, DateTime fechaFinAntes, DateTime fechaFinDespues)
+        {
+            _notificandoTareaCritica = true;
+            
+            if (fechaFinAntes != fechaFinDespues)
+            {
+                _notificacionServicio.NotificarCambioFechaProyecto(proyecto, fechaFinDespues, fechaFinAntes);
+            }
+            
+            _notificandoTareaCritica = false;
         }
         
         private bool CreaDependenciaCircular(Tarea tarea, Tarea posibleDependencia)

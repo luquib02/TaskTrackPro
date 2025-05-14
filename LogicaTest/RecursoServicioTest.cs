@@ -1,3 +1,4 @@
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Dominio;
 using Repositorio;
@@ -13,6 +14,8 @@ namespace LogicaTest
         private UsuarioServicio _usuarioServicio;
         private UsuarioMemoria _usuarioRepo;
         private NotificacionMemoria _notificacionRepo;
+        private ProyectoMemoria _proyectoRepo;
+        private ProyectoServicio _proyectoServicio;
         
         private Usuario _adminUser;
         private Usuario _normalUser;
@@ -23,8 +26,11 @@ namespace LogicaTest
             _recursoRepo = new RecursoMemoria();
             _usuarioRepo = new UsuarioMemoria(true);
             _notificacionRepo = new NotificacionMemoria();
+            _proyectoRepo = new ProyectoMemoria();
+            
             _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio);
+            _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
+            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
             
             // Crear usuarios de prueba
             _adminUser = new Usuario(1, true, "Admin", "Test", "admin@test.com",
@@ -136,6 +142,37 @@ namespace LogicaTest
         }
         
         [TestMethod]
+        public void EliminarRecurso_DebeDesasignarDeTodasLasTareas()
+        {
+            // Arrange
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+            
+            // Crear un recurso
+            var recurso = _recursoServicio.CrearRecurso("Desarrollador", "Dev Senior", TipoRecurso.HUMANO);
+            
+            // Crear un proyecto con tareas
+            var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
+            var tarea = new Tarea
+            {
+                Titulo = "Tarea Test",
+                Descripcion = "Desc",
+                Duracion = 5,
+                FechaInicioEstimada = DateTime.Today
+            };
+            _proyectoServicio.AgregarTarea(proyecto.IdProyecto, tarea);
+            
+            // Asignar el recurso a la tarea
+            tarea.AsignarRecurso(recurso);
+            
+            // Act
+            _recursoServicio.EliminarRecurso(recurso.IdRecurso);
+            
+            // Assert
+            Assert.IsNull(_recursoRepo.ObtenerPorId(recurso.IdRecurso));
+            Assert.IsFalse(tarea.RecursosAsignados.Contains(recurso));
+        }
+        
+        [TestMethod]
         [ExpectedException(typeof(InvalidOperationException))]
         public void EliminarRecurso_ConUsuarioNormal_DebeArrojarExcepcion()
         {
@@ -230,6 +267,47 @@ namespace LogicaTest
             // Assert
             Assert.AreEqual(2, servidores.Count);
             Assert.IsTrue(servidores.All(r => r.Nombre.Contains("Servidor")));
+        }
+        
+        [TestMethod]
+        public void EliminarRecurso_DebeDesasignarDeMultiplesTareasYProyectos()
+        {
+            // Arrange
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+            
+            // Crear un recurso
+            var recurso = _recursoServicio.CrearRecurso("Servidor", "Server de producción", TipoRecurso.INFRAESTRUCTURA);
+            
+            // Crear múltiples proyectos con tareas
+            var proyecto1 = _proyectoServicio.CrearProyecto("Proyecto 1", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
+            var tarea1 = new Tarea
+            {
+                Titulo = "Tarea 1",
+                Descripcion = "Desc",
+                Duracion = 5,
+                FechaInicioEstimada = DateTime.Today
+            };
+            _proyectoServicio.AgregarTarea(proyecto1.IdProyecto, tarea1);
+            tarea1.AsignarRecurso(recurso);
+            
+            var proyecto2 = _proyectoServicio.CrearProyecto("Proyecto 2", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
+            var tarea2 = new Tarea
+            {
+                Titulo = "Tarea 2",
+                Descripcion = "Desc",
+                Duracion = 3,
+                FechaInicioEstimada = DateTime.Today
+            };
+            _proyectoServicio.AgregarTarea(proyecto2.IdProyecto, tarea2);
+            tarea2.AsignarRecurso(recurso);
+            
+            // Act
+            _recursoServicio.EliminarRecurso(recurso.IdRecurso);
+            
+            // Assert
+            Assert.IsNull(_recursoRepo.ObtenerPorId(recurso.IdRecurso));
+            Assert.IsFalse(tarea1.RecursosAsignados.Contains(recurso));
+            Assert.IsFalse(tarea2.RecursosAsignados.Contains(recurso));
         }
     }
 }

@@ -35,7 +35,7 @@ namespace Logica
             _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
             _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
             _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio);
+            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
             _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
         }
         
@@ -51,7 +51,7 @@ namespace Logica
             _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
             _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
             _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio);
+            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
             _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
         }
         
