@@ -86,11 +86,6 @@ namespace Logica
             _usuarioServicio.EliminarUsuario(id);
         }
         
-        public void CambiarContrasena(int id, string nuevaContrasena)
-        {
-            _usuarioServicio.CambiarContrasena(id, nuevaContrasena);
-        }
-        
         public void ModificarPermisoAdmin(int id, bool esAdmin)
         {
             _usuarioServicio.ModificarPermisoAdmin(id, esAdmin);
