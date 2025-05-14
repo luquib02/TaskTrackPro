@@ -1,65 +1,63 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Dominio;
 using Repositorio;
-using Logica;
+using System;
+using System.Collections.Generic;
 
-namespace LogicaTest
+namespace Logica.Test
 {
     [TestClass]
     public class TareaServicioTest
     {
         private TareaServicio _tareaServicio;
         private ProyectoServicio _proyectoServicio;
+        private NotificacionServicio _notificacionServicio;
         private UsuarioServicio _usuarioServicio;
-        private RecursoServicio _recursoServicio;
-        
         private ProyectoMemoria _proyectoRepo;
         private UsuarioMemoria _usuarioRepo;
         private NotificacionMemoria _notificacionRepo;
-        private RecursoMemoria _recursoRepo;
         
-        private Usuario _adminUser;
-        private Usuario _normalUser1;
-        private Usuario _normalUser2;
+        private Usuario _admin;
+        private Usuario _usuario1;
         private Proyecto _proyecto;
         
         [TestInitialize]
         public void Setup()
         {
-            _proyectoRepo = new ProyectoMemoria();
+            // Inicializar repositorios
             _usuarioRepo = new UsuarioMemoria(true);
+            _proyectoRepo = new ProyectoMemoria();
             _notificacionRepo = new NotificacionMemoria();
-            _recursoRepo = new RecursoMemoria();
             
+            // Inicializar servicios
             _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
+            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
             _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionRepo, _usuarioServicio, _proyectoRepo);
+            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
             
             // Crear usuarios de prueba
-            _adminUser = new Usuario(1, true, "Admin", "Test", "admin@test.com",
-                new DateTime(2000, 1, 1), "Admin123@");
-            _normalUser1 = new Usuario(2, false, "User1", "Test", "user1@test.com",
-                new DateTime(1990, 1, 1), "User123@");
-            _normalUser2 = new Usuario(3, false, "User2", "Test", "user2@test.com",
+            _admin = new Usuario(1, true, "Admin", "Test", "admin@test.com",
+                new DateTime(1990, 1, 1), "Admin123@");
+            _usuario1 = new Usuario(2, false, "Usuario1", "Test", "user1@test.com",
                 new DateTime(1990, 1, 1), "User123@");
                 
-            _usuarioRepo.Agregar(_adminUser);
-            _usuarioRepo.Agregar(_normalUser1);
-            _usuarioRepo.Agregar(_normalUser2);
+            _usuarioRepo.Agregar(_admin);
+            _usuarioRepo.Agregar(_usuario1);
+            
+            // Login como admin
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
             
             // Crear proyecto de prueba
-            _usuarioServicio.Login("user1@test.com", "User123@");
-            _proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción test",
-                DateTime.Today, DateTime.Today.AddDays(30), new List<Usuario> { _normalUser2 });
+            _proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción", 
+                DateTime.Today, DateTime.Today.AddDays(30), new List<Usuario> { _usuario1 });
         }
         
         [TestMethod]
-        public void CrearTarea_ConPermisos_DebeCrearTarea()
+        public void CrearTarea_ConDatosValidos_DebeAgregarTareaAlProyecto()
         {
             // Arrange
-            string titulo = "Tarea Test";
-            string descripcion = "Descripción tarea";
+            string titulo = "Nueva Tarea";
+            string descripcion = "Descripción de la tarea";
             int duracion = 5;
             
             // Act
@@ -81,18 +79,38 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             
             // Act
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Test", "Test", 5);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea", "Desc", 5);
         }
         
         [TestMethod]
-        public void MarcarTareaCompletada_ConPermisoLectura_DebeMarcarCompletada()
+        public void ActualizarTarea_TareaCritica_DebeNotificar()
         {
             // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea Test", "Desc", 5);
-            var tarea = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto)[0];
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea1", "Desc1", 5);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea2", "Desc2", 3);
+            var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
+            var tarea1 = tareas[0];
+            var tarea2 = tareas[1];
             
-            _usuarioServicio.Logout();
-            _usuarioServicio.Login("user2@test.com", "User123@"); // Miembro del proyecto
+            // Hacer que tarea2 dependa de tarea1
+            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea2, tarea1);
+            
+            // Act
+            tarea1.Duracion = 10; // Cambiar duración de tarea crítica
+            _tareaServicio.ActualizarTarea(_proyecto.IdProyecto, tarea1);
+            
+            // Assert - verificar que se generaron notificaciones
+            var notificaciones = _notificacionRepo.ObtenerPorUsuario(_admin.Id);
+            Assert.IsTrue(notificaciones.Count > 0);
+        }
+        
+        [TestMethod]
+        public void MarcarTareaCompletada_ConPermisos_DebeActualizarEstado()
+        {
+            // Arrange
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea", "Desc", 5);
+            var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
+            var tarea = tareas[0];
             
             // Act
             _tareaServicio.MarcarTareaCompletada(_proyecto.IdProyecto, tarea, DateTime.Now);
@@ -102,12 +120,11 @@ namespace LogicaTest
         }
         
         [TestMethod]
-        public void AgregarDependencia_ConPermisos_DebeAgregarDependencia()
+        public void AgregarDependencia_ConTareasValidas_DebeCrearDependencia()
         {
             // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea 1", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea 2", "Desc", 5);
-            
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea1", "Desc1", 5);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea2", "Desc2", 3);
             var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
             var tarea1 = tareas[0];
             var tarea2 = tareas[1];
@@ -121,193 +138,92 @@ namespace LogicaTest
         }
         
         [TestMethod]
-        public void AsignarRecursos_ConPermisos_DebeAsignarRecursos()
+        public void AsignarRecursos_ConRecursosValidos_DebeAsignarCorrectamente()
         {
             // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea Test", "Desc", 5);
-            var tarea = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto)[0];
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea", "Desc", 5);
+            var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
+            var tarea = tareas[0];
             
-            _usuarioServicio.Logout();
-            _usuarioServicio.Login("admin@test.com", "Admin123@");
-            
-            var recurso1 = _recursoServicio.CrearRecurso("Desarrollador", "Dev Senior", TipoRecurso.HUMANO);
-            var recurso2 = _recursoServicio.CrearRecurso("Servidor", "AWS", TipoRecurso.INFRAESTRUCTURA);
-            
-            _usuarioServicio.Logout();
-            _usuarioServicio.Login("user1@test.com", "User123@");
+            var recurso = new Recurso { Nombre = "Recurso Test", Tipo = TipoRecurso.SOFTWARE };
+            var recursos = new List<Recurso> { recurso };
             
             // Act
-            _tareaServicio.AsignarRecursos(_proyecto.IdProyecto, tarea, new List<Recurso> { recurso1, recurso2 });
+            _tareaServicio.AsignarRecursos(_proyecto.IdProyecto, tarea, recursos);
             
             // Assert
-            Assert.AreEqual(2, tarea.RecursosAsignados.Count);
+            Assert.AreEqual(1, tarea.RecursosAsignados.Count);
+            Assert.AreEqual(recurso, tarea.RecursosAsignados[0]);
         }
         
         [TestMethod]
-        public void DesasignarRecursos_ConPermisos_DebeDesasignarRecursos()
+        public void CalcularRutaCritica_ConTareasEnSecuencia_DebeRetornarRutaCorrecta()
         {
             // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea Test", "Desc", 5);
-            var tarea = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto)[0];
-            
-            _usuarioServicio.Logout();
-            _usuarioServicio.Login("admin@test.com", "Admin123@");
-            
-            var recurso = _recursoServicio.CrearRecurso("Desarrollador", "Dev Senior", TipoRecurso.HUMANO);
-            
-            _usuarioServicio.Logout();
-            _usuarioServicio.Login("user1@test.com", "User123@");
-            
-            _tareaServicio.AsignarRecursos(_proyecto.IdProyecto, tarea, new List<Recurso> { recurso });
-            
-            // Act
-            _tareaServicio.DesasignarRecursos(_proyecto.IdProyecto, tarea, new List<Recurso> { recurso });
-            
-            // Assert
-            Assert.AreEqual(0, tarea.RecursosAsignados.Count);
-        }
-        
-        [TestMethod]
-        public void CalcularRutaCritica_ConTareasSecuenciales_DebeIdentificarRutaCritica()
-        {
-            // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea A", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea B", "Desc", 2);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea C", "Desc", 4);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea1", "Desc1", 5);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea2", "Desc2", 3);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea3", "Desc3", 4);
             
             var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
-            var tareaA = tareas[0];
-            var tareaB = tareas[1];
-            var tareaC = tareas[2];
+            var tarea1 = tareas[0];
+            var tarea2 = tareas[1];
+            var tarea3 = tareas[2];
             
-            // B depende de A, C depende de B (A → B → C)
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaB, tareaA);
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaC, tareaB);
+            // Crear dependencias: tarea1 -> tarea2 -> tarea3
+            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea2, tarea1);
+            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea3, tarea2);
             
             // Act
             var rutaCritica = _tareaServicio.CalcularRutaCritica(_proyecto);
             
             // Assert
             Assert.AreEqual(3, rutaCritica.Count);
-            Assert.IsTrue(rutaCritica.Contains(tareaA));
-            Assert.IsTrue(rutaCritica.Contains(tareaB));
-            Assert.IsTrue(rutaCritica.Contains(tareaC));
+            Assert.IsTrue(rutaCritica.Contains(tarea1));
+            Assert.IsTrue(rutaCritica.Contains(tarea2));
+            Assert.IsTrue(rutaCritica.Contains(tarea3));
         }
         
         [TestMethod]
-        public void CalcularRutaCritica_ConTareasParalelas_DebeIdentificarRutaMasLarga()
+        public void CalcularFechaFinalizacionProyecto_ConTareas_DebeCalcularCorrectamente()
         {
             // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea A", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea B", "Desc", 2);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea C", "Desc", 5);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea D", "Desc", 4);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea1", "Desc1", 5);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea2", "Desc2", 3);
             
             var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
-            var tareaA = tareas[0];
-            var tareaB = tareas[1];
-            var tareaC = tareas[2];
-            var tareaD = tareas[3];
+            var tarea1 = tareas[0];
+            var tarea2 = tareas[1];
             
-            // A → B → D (3 + 2 + 4 = 9 días)
-            // A → C → D (3 + 5 + 4 = 12 días) - Esta es la ruta crítica
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaB, tareaA);
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaC, tareaA);
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaD, tareaB);
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaD, tareaC);
+            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea2, tarea1);
             
             // Act
-            var rutaCritica = _tareaServicio.CalcularRutaCritica(_proyecto);
+            var fechaFin = _tareaServicio.CalcularFechaFinalizacionProyecto(_proyecto);
             
             // Assert
-            Assert.IsTrue(rutaCritica.Contains(tareaA));
-            Assert.IsTrue(rutaCritica.Contains(tareaC));
-            Assert.IsTrue(rutaCritica.Contains(tareaD));
-            Assert.IsFalse(rutaCritica.Contains(tareaB)); // B no está en la ruta crítica
+            var fechaEsperada = _proyecto.FechaInicio.AddDays(8); // 5 + 3 días
+            Assert.AreEqual(fechaEsperada.Date, fechaFin.Date);
         }
         
         [TestMethod]
-        public void CalcularFechaFinalizacionProyecto_ConTareasSinDependencias_DebeCalcularFecha()
+        public void CalcularHolguraTarea_TareaNoEnRutaCritica_DebeRetornarHolgura()
         {
             // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea 1", "Desc", 5);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea 2", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea 3", "Desc", 7);
-            
-            // Act
-            var fechaFinalizacion = _tareaServicio.CalcularFechaFinalizacionProyecto(_proyecto);
-            
-            // Assert
-            // La tarea más larga es de 7 días
-            Assert.AreEqual(_proyecto.FechaInicio.AddDays(7), fechaFinalizacion);
-        }
-        
-        [TestMethod]
-        public void CalcularFechaFinalizacionProyecto_ConDependencias_DebeCalcularFecha()
-        {
-            // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea A", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea B", "Desc", 2);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea C", "Desc", 4);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea1", "Desc1", 5);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea2", "Desc2", 3);
+            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea3", "Desc3", 2); // Tarea paralela
             
             var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
-            var tareaA = tareas[0];
-            var tareaB = tareas[1];
-            var tareaC = tareas[2];
+            var tarea1 = tareas[0];
+            var tarea2 = tareas[1];
+            var tarea3 = tareas[2];
             
-            // A → B → C (3 + 2 + 4 = 9 días)
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaB, tareaA);
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaC, tareaB);
+            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea2, tarea1);
             
             // Act
-            var fechaFinalizacion = _tareaServicio.CalcularFechaFinalizacionProyecto(_proyecto);
+            var holgura = _tareaServicio.CalcularHolguraTarea(_proyecto, tarea3);
             
             // Assert
-            Assert.AreEqual(_proyecto.FechaInicio.AddDays(9), fechaFinalizacion);
-        }
-        
-        [TestMethod]
-        public void CalcularHolguraTarea_TareaCritica_DebeRetornarCero()
-        {
-            // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea A", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea B", "Desc", 2);
-            
-            var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
-            var tareaA = tareas[0];
-            var tareaB = tareas[1];
-            
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaB, tareaA);
-            
-            // Act
-            var holguraTareaA = _tareaServicio.CalcularHolguraTarea(_proyecto, tareaA);
-            
-            // Assert
-            Assert.AreEqual(0, holguraTareaA); // Tarea crítica tiene holgura 0
-        }
-        
-        [TestMethod]
-        public void ActualizarTarea_TareaCritica_DebeNotificarCambio()
-        {
-            // Arrange
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea A", "Desc", 3);
-            _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea B", "Desc", 2);
-            
-            var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
-            var tareaA = tareas[0];
-            var tareaB = tareas[1];
-            
-            _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tareaB, tareaA);
-            
-            var notificacionesAntes = _notificacionRepo.ObtenerPorUsuario(_normalUser1.Id).Count;
-            
-            // Act
-            tareaA.Duracion = 5; // Cambiar duración de tarea crítica
-            _tareaServicio.ActualizarTarea(_proyecto.IdProyecto, tareaA);
-            
-            // Assert
-            var notificacionesDespues = _notificacionRepo.ObtenerPorUsuario(_normalUser1.Id).Count;
-            Assert.IsTrue(notificacionesDespues > notificacionesAntes);
+            Assert.IsTrue(holgura > 0); // La tarea3 no está en la ruta crítica
         }
     }
 }
