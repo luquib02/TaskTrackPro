@@ -1,0 +1,38 @@
+@typeparam TItem
+
+<div class="modal show d-block" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Titulo</h5>
+                <button type="button" class="btn-close" @onclick="Cancelar"></button>
+            </div>
+            <div class="modal-body">
+                <p>@Mensaje</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @onclick="Cancelar">Cancelar</button>
+                <button type="button" class="btn btn-danger" @onclick="Confirmar">@BotonTexto</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop fade show"></div>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = "Confirmar acción";
+    [Parameter] public string Mensaje { get; set; } = "¿Está seguro de que desea realizar esta acción?";
+    [Parameter] public string BotonTexto { get; set; } = "Confirmar";
+    [Parameter] public EventCallback Confirmado { get; set; }
+    [Parameter] public EventCallback Cancelado { get; set; }
+
+    private async Task Confirmar()
+    {
+        await Confirmado.InvokeAsync();
+    }
+
+    private async Task Cancelar()
+    {
+        await Cancelado.InvokeAsync();
+    }
+}

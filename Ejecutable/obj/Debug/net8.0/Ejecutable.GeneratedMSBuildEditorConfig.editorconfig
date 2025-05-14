@@ -46,12 +46,32 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/ModalConfirmacion.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xNb2RhbENvbmZpcm1hY2lvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/ProyectoEditar.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcm95ZWN0b0VkaXRhci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/ProyectoGantt.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcm95ZWN0b0dhbnR0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/Proyectos.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcm95ZWN0b3MucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/ProyectosDetalle.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcm95ZWN0b3NEZXRhbGxlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/SpinnerCarga.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTcGlubmVyQ2FyZ2EucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/Usuarios.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xVc3Vhcmlvcy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Luca/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/Weather.razor]

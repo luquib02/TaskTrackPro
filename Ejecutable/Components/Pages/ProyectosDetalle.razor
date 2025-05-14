@@ -25,9 +25,12 @@ else
             <p class="lead">@proyecto.Descripcion</p>
         </div>
         <div class="col-md-4 text-end">
+            <button class="btn btn-info" @onclick="VerDiagramaGantt">
+                <i class="oi oi-graph"></i> Ver Diagrama de Gantt
+            </button>
             @if (EsAdministrador)
             {
-                <button class="btn btn-warning" @onclick="EditarProyecto">
+                <button class="btn btn-warning ms-2" @onclick="EditarProyecto">
                     <i class="oi oi-pencil"></i> Editar
                 </button>
                 <button class="btn btn-success ms-2" @onclick="() => MostrarModalTarea = true">
@@ -50,6 +53,23 @@ else
                     <p><strong>Días Restantes:</strong> @((fechaFinalizacion - DateTime.Today).Days)</p>
                     <p><strong>Administrador:</strong> @proyecto.Roles.Manager.Nombre @proyecto.Roles.Manager.Apellido</p>
                     <p><strong>Miembros:</strong> @proyecto.Roles.Miembros.Count</p>
+                    <div class="mt-3">
+                        <p><strong>Progreso del Proyecto:</strong></p>
+                        <div class="progress">
+                            @{
+                                var porcentajeProgreso = totalTareas > 0 ? (tareasCompletadas * 100.0 / totalTareas) : 0;
+                            }
+                            <div class="progress-bar bg-success" 
+                                 role="progressbar" 
+                                 style="width: @porcentajeProgreso%"
+                                 aria-valuenow="@porcentajeProgreso" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                @porcentajeProgreso.ToString("F1")%
+                            </div>
+                        </div>
+                        <small class="text-muted">@tareasCompletadas de @totalTareas tareas completadas</small>
+                    </div>
                 </div>
             </div>
         </div>
@@ -160,16 +180,16 @@ else
                                 <td>
                                     @if (tarea.Estado == Tarea.EstadoTarea.PENDIENTE || tarea.Estado == Tarea.EstadoTarea.EN_PROGRESO)
                                     {
-                                        <button class="btn btn-sm btn-success"
+                                        <button class="btn btn-sm btn-success" title="Marcar como completada"
                                                 @onclick="() => MarcarTareaCompletada(tarea)">
-                                            <i class="oi oi-check"></i>
+                                            <i class="oi oi-check"></i> Completar
                                         </button>
                                     }
                                     @if (EsAdministrador)
                                     {
-                                        <button class="btn btn-sm btn-warning ms-1"
-                                                @onclick="() => EditarTareaNavegar(tarea)">
-                                            <i class="oi oi-pencil"></i>
+                                        <button class="btn btn-sm btn-warning ms-1" title="Editar tarea"
+                                                @onclick="() => MostrarModalEditarTarea(tarea)">
+                                            <i class="oi oi-pencil"></i> Editar
                                         </button>
                                     }
                                 </td>
@@ -212,20 +232,71 @@ else
                             <InputDate @bind-Value="nuevaTarea.FechaInicio" class="form-control" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Tarea Previa (Dependencia):</label>
-                            <InputSelect @bind-Value="tareaPreviaSeleccionada" class="form-control">
-                                <option value="0">-- Sin dependencia --</option>
+                            <label class="form-label">Tareas Previas (Dependencias):</label>
+                            <select multiple="multiple" @bind="tareasPreviasSeleccionadas" class="form-select" size="5">
                                 @foreach (var tarea in tareas)
                                 {
                                     <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
                                 }
-                            </InputSelect>
+                            </select>
+                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary"
                                 @onclick="() => MostrarModalTarea = false">Cancelar</button>
                         <button type="submit" class="btn btn-primary">Crear Tarea</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+<!-- Modal para editar tarea -->
+@if (mostrarModalEditarTarea)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Tarea</h5>
+                    <button type="button" class="btn-close" @onclick="() => mostrarModalEditarTarea = false"></button>
+                </div>
+                <EditForm Model="@tareaEditando" OnValidSubmit="EditarTarea">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Título:</label>
+                            <InputText @bind-Value="tareaEditando.Titulo" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción:</label>
+                            <InputTextArea @bind-Value="tareaEditando.Descripcion" class="form-control" rows="3" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Duración (días):</label>
+                            <InputNumber @bind-Value="tareaEditando.Duracion" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Inicio Estimada:</label>
+                            <InputDate @bind-Value="tareaEditando.FechaInicio" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tareas Previas (Dependencias):</label>
+                            <select multiple="multiple" @bind="tareasPreviasEditando" class="form-select" size="5">
+                                @foreach (var tarea in tareas.Where(t => t != tareaEditando.TareaOriginal))
+                                {
+                                    <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                }
+                            </select>
+                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                @onclick="() => mostrarModalEditarTarea = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
                     </div>
                 </EditForm>
             </div>
@@ -245,10 +316,24 @@ else
     private bool MostrarModalTarea = false;
 
     private TareaModel nuevaTarea = new TareaModel();
-    private int tareaPreviaSeleccionada = 0;
+    private TareaEditModel tareaEditando = new TareaEditModel();
+    private int[] tareasPreviasSeleccionadas = Array.Empty<int>();
+    private int[] tareasPreviasEditando = Array.Empty<int>();
+    private int tareasCompletadas = 0;
+    private int totalTareas = 0;
+    private bool mostrarModalEditarTarea = false;
 
     public class TareaModel
     {
+        public string Titulo { get; set; } = "";
+        public string Descripcion { get; set; } = "";
+        public int Duracion { get; set; } = 1;
+        public DateTime FechaInicio { get; set; } = DateTime.Today;
+    }
+
+    public class TareaEditModel
+    {
+        public Tarea? TareaOriginal { get; set; }
         public string Titulo { get; set; } = "";
         public string Descripcion { get; set; } = "";
         public int Duracion { get; set; } = 1;
@@ -275,6 +360,10 @@ else
             tareasCriticas = SistemaServicio.CalcularRutaCritica(IdProyecto);
             fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(IdProyecto);
             EsAdministrador = proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id);
+            
+            // Calcular progreso
+            totalTareas = tareas.Count;
+            tareasCompletadas = tareas.Count(t => t.Estado == Tarea.EstadoTarea.COMPLETADA);
         }
         catch (Exception ex)
         {
@@ -290,16 +379,19 @@ else
             SistemaServicio.CrearTarea(IdProyecto, nuevaTarea.Titulo, nuevaTarea.Descripcion,
                 nuevaTarea.Duracion, nuevaTarea.FechaInicio);
 
-            // Si se seleccionó una tarea previa, agregar la dependencia
-            if (tareaPreviaSeleccionada > 0)
+            // Si se seleccionaron tareas previas, agregar las dependencias
+            if (tareasPreviasSeleccionadas.Any())
             {
                 await CargarProyecto(); // Recargar para obtener la tarea recién creada
                 var nuevaTareaCreada = tareas.Last(); // Obtener la última tarea creada
-                var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaPreviaSeleccionada);
-
-                if (tareaPrevia != null)
+                
+                foreach (var tareaIdHash in tareasPreviasSeleccionadas)
                 {
-                    SistemaServicio.AgregarDependenciaTarea(IdProyecto, nuevaTareaCreada, tareaPrevia);
+                    var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
+                    if (tareaPrevia != null)
+                    {
+                        SistemaServicio.AgregarDependenciaTarea(IdProyecto, nuevaTareaCreada, tareaPrevia);
+                    }
                 }
             }
 
@@ -309,7 +401,7 @@ else
             // Cerrar el modal y limpiar el formulario
             MostrarModalTarea = false;
             nuevaTarea = new TareaModel();
-            tareaPreviaSeleccionada = 0;
+            tareasPreviasSeleccionadas = Array.Empty<int>();
         }
         catch (Exception ex)
         {
@@ -335,10 +427,64 @@ else
         NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/editar");
     }
 
-    private void EditarTareaNavegar(Tarea tarea)
+    private void VerDiagramaGantt()
     {
-        // Por ahora, solo mostramos un mensaje. En una implementación real, navegaríamos a una página de edición
-        Console.WriteLine($"Editar tarea: {tarea.Titulo}");
-        // NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/tareas/{tarea.Id}/editar");
+        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/gantt");
+    }
+
+    private void MostrarModalEditarTarea(Tarea tarea)
+    {
+        tareaEditando = new TareaEditModel
+        {
+            TareaOriginal = tarea,
+            Titulo = tarea.Titulo,
+            Descripcion = tarea.Descripcion,
+            Duracion = tarea.Duracion,
+            FechaInicio = tarea.FechaInicioEstimada
+        };
+        
+        // Convertir dependencias a array de IDs
+        tareasPreviasEditando = tarea.Dependencias.Select(d => d.GetHashCode()).ToArray();
+        mostrarModalEditarTarea = true;
+    }
+
+    private async Task EditarTarea()
+    {
+        try
+        {
+            if (tareaEditando.TareaOriginal == null) return;
+
+            // Actualizar los campos básicos de la tarea
+            tareaEditando.TareaOriginal.Titulo = tareaEditando.Titulo;
+            tareaEditando.TareaOriginal.Descripcion = tareaEditando.Descripcion;
+            tareaEditando.TareaOriginal.Duracion = tareaEditando.Duracion;
+            tareaEditando.TareaOriginal.FechaInicioEstimada = tareaEditando.FechaInicio;
+
+            // Para las dependencias, por ahora solo podemos agregar nuevas
+            // (no podemos eliminarlas sin un método específico en la clase Tarea)
+            foreach (var tareaIdHash in tareasPreviasEditando)
+            {
+                var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
+                if (tareaPrevia != null && !tareaEditando.TareaOriginal.Dependencias.Contains(tareaPrevia))
+                {
+                    tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia);
+                }
+            }
+
+            // Actualizar la tarea
+            SistemaServicio.ActualizarTarea(IdProyecto, tareaEditando.TareaOriginal);
+
+            // Recargar el proyecto
+            await CargarProyecto();
+
+            // Cerrar el modal
+            mostrarModalEditarTarea = false;
+            tareaEditando = new TareaEditModel();
+            tareasPreviasEditando = Array.Empty<int>();
+        }
+        catch (Exception ex)
+        {
+            // Manejar error
+        }
     }
 }
