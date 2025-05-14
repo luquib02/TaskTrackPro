@@ -50,6 +50,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xNb2RhbENvbmZpcm1hY2lvbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/ianma/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/Notificaciones.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOb3RpZmljYWNpb25lcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/ianma/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/ProyectoEditar.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcm95ZWN0b0VkaXRhci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
