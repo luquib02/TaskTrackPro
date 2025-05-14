@@ -10,8 +10,9 @@
         <div class="top-row px-4">
             @if (SistemaServicio.UsuarioLogueado != null)
             {
+                <i class="bi bi-person-circle"></i>
                 <span class="me-3">
-                    Bienvenido, @SistemaServicio.UsuarioLogueado.Nombre @SistemaServicio.UsuarioLogueado.Apellido
+                    @SistemaServicio.UsuarioLogueado.Nombre @SistemaServicio.UsuarioLogueado.Apellido
                 </span>
             }
             <LogoutButton />
