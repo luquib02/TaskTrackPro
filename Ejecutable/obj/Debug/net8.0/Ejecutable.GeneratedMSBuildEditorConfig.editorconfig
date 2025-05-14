@@ -66,6 +66,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcm95ZWN0b3NEZXRhbGxlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/tinch/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/Recursos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZWN1cnNvcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/tinch/RiderProjects/290790_310417_297560/Ejecutable/Components/Pages/SpinnerCarga.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTcGlubmVyQ2FyZ2EucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 

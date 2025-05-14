@@ -122,6 +122,7 @@ else
                             <th>Duración</th>
                             <th>Estado</th>
                             <th>Dependencias</th>
+                            <th>Recursos</th>
                             <th>Es Crítica</th>
                             <th>Acciones</th>
                         </tr>
@@ -162,6 +163,19 @@ else
                                     else
                                     {
                                         <span class="text-muted">Ninguna</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (tarea.RecursosAsignados.Any())
+                                    {
+                                        @foreach (var recurso in tarea.RecursosAsignados)
+                                        {
+                                            <span class="badge bg-info me-1">@recurso.Nombre</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Ninguno</span>
                                     }
                                 </td>
                                 <td>
@@ -241,6 +255,16 @@ else
                             </select>
                             <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label">Recursos Asignados:</label>
+                            <select multiple="multiple" @bind="recursosSeleccionados" class="form-select" size="5">
+                                @foreach (var recurso in recursosDisponibles)
+                                {
+                                    <option value="@recurso.IdRecurso">@recurso.Nombre (@recurso.Tipo)</option>
+                                }
+                            </select>
+                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples recursos</small>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary"
@@ -292,6 +316,16 @@ else
                             </select>
                             <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label">Recursos Asignados:</label>
+                            <select multiple="multiple" @bind="recursosEditando" class="form-select" size="5">
+                                @foreach (var recurso in recursosDisponibles)
+                                {
+                                    <option value="@recurso.IdRecurso">@recurso.Nombre (@recurso.Tipo)</option>
+                                }
+                            </select>
+                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples recursos</small>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary"
@@ -311,6 +345,7 @@ else
     private Proyecto? proyecto = null;
     private List<Tarea> tareas = new();
     private List<Tarea> tareasCriticas = new();
+    private List<Recurso> recursosDisponibles = new();
     private DateTime fechaFinalizacion;
     private bool EsAdministrador = false;
     private bool MostrarModalTarea = false;
@@ -319,6 +354,8 @@ else
     private TareaEditModel tareaEditando = new TareaEditModel();
     private int[] tareasPreviasSeleccionadas = Array.Empty<int>();
     private int[] tareasPreviasEditando = Array.Empty<int>();
+    private int[] recursosSeleccionados = Array.Empty<int>();
+    private int[] recursosEditando = Array.Empty<int>();
     private int tareasCompletadas = 0;
     private int totalTareas = 0;
     private bool mostrarModalEditarTarea = false;
@@ -343,6 +380,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         await CargarProyecto();
+        await CargarRecursos();
     }
 
     private async Task CargarProyecto()
@@ -372,6 +410,19 @@ else
         }
     }
 
+    private async Task CargarRecursos()
+    {
+        try
+        {
+            recursosDisponibles = SistemaServicio.ObtenerTodosLosRecursos();
+        }
+        catch (Exception ex)
+        {
+            // Manejar error
+            recursosDisponibles = new List<Recurso>();
+        }
+    }
+
     private async Task CrearTarea()
     {
         try
@@ -379,12 +430,13 @@ else
             SistemaServicio.CrearTarea(IdProyecto, nuevaTarea.Titulo, nuevaTarea.Descripcion,
                 nuevaTarea.Duracion, nuevaTarea.FechaInicio);
 
+            // Recargar para obtener la tarea recién creada
+            await CargarProyecto();
+            var nuevaTareaCreada = tareas.Last(); // Obtener la última tarea creada
+
             // Si se seleccionaron tareas previas, agregar las dependencias
             if (tareasPreviasSeleccionadas.Any())
             {
-                await CargarProyecto(); // Recargar para obtener la tarea recién creada
-                var nuevaTareaCreada = tareas.Last(); // Obtener la última tarea creada
-                
                 foreach (var tareaIdHash in tareasPreviasSeleccionadas)
                 {
                     var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
@@ -395,6 +447,25 @@ else
                 }
             }
 
+            // Si se seleccionaron recursos, asignarlos a la tarea
+            if (recursosSeleccionados.Any())
+            {
+                var recursosAAsignar = new List<Recurso>();
+                foreach (var recursoId in recursosSeleccionados)
+                {
+                    var recurso = recursosDisponibles.FirstOrDefault(r => r.IdRecurso == recursoId);
+                    if (recurso != null)
+                    {
+                        recursosAAsignar.Add(recurso);
+                    }
+                }
+                
+                if (recursosAAsignar.Any())
+                {
+                    SistemaServicio.AsignarRecursosTarea(IdProyecto, nuevaTareaCreada, recursosAAsignar);
+                }
+            }
+
             // Recargar el proyecto
             await CargarProyecto();
 
@@ -402,6 +473,7 @@ else
             MostrarModalTarea = false;
             nuevaTarea = new TareaModel();
             tareasPreviasSeleccionadas = Array.Empty<int>();
+            recursosSeleccionados = Array.Empty<int>();
         }
         catch (Exception ex)
         {
@@ -445,6 +517,10 @@ else
         
         // Convertir dependencias a array de IDs
         tareasPreviasEditando = tarea.Dependencias.Select(d => d.GetHashCode()).ToArray();
+        
+        // Convertir recursos asignados a array de IDs
+        recursosEditando = tarea.RecursosAsignados.Select(r => r.IdRecurso).ToArray();
+        
         mostrarModalEditarTarea = true;
     }
 
@@ -461,7 +537,6 @@ else
             tareaEditando.TareaOriginal.FechaInicioEstimada = tareaEditando.FechaInicio;
 
             // Para las dependencias, por ahora solo podemos agregar nuevas
-            // (no podemos eliminarlas sin un método específico en la clase Tarea)
             foreach (var tareaIdHash in tareasPreviasEditando)
             {
                 var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
@@ -469,6 +544,32 @@ else
                 {
                     tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia);
                 }
+            }
+
+            // Actualizar recursos asignados
+            // Primero, obtenemos los recursos que hay que desasignar
+            var recursosActuales = tareaEditando.TareaOriginal.RecursosAsignados.ToList();
+            var recursosADesasignar = recursosActuales.Where(r => !recursosEditando.Contains(r.IdRecurso)).ToList();
+            
+            if (recursosADesasignar.Any())
+            {
+                SistemaServicio.DesasignarRecursosTarea(IdProyecto, tareaEditando.TareaOriginal, recursosADesasignar);
+            }
+
+            // Luego, asignamos los nuevos recursos
+            var recursosAAsignar = new List<Recurso>();
+            foreach (var recursoId in recursosEditando)
+            {
+                var recurso = recursosDisponibles.FirstOrDefault(r => r.IdRecurso == recursoId);
+                if (recurso != null && !recursosActuales.Any(r => r.IdRecurso == recursoId))
+                {
+                    recursosAAsignar.Add(recurso);
+                }
+            }
+            
+            if (recursosAAsignar.Any())
+            {
+                SistemaServicio.AsignarRecursosTarea(IdProyecto, tareaEditando.TareaOriginal, recursosAAsignar);
             }
 
             // Actualizar la tarea
@@ -481,6 +582,7 @@ else
             mostrarModalEditarTarea = false;
             tareaEditando = new TareaEditModel();
             tareasPreviasEditando = Array.Empty<int>();
+            recursosEditando = Array.Empty<int>();
         }
         catch (Exception ex)
         {
