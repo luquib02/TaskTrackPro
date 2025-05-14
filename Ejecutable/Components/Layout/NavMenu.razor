@@ -1,6 +1,8 @@
 ﻿@using Logica;
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
+@implements IDisposable
+@rendermode InteractiveServer
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
@@ -49,7 +51,7 @@
                     <span class="oi oi-bell" aria-hidden="true"></span> Notificaciones
                     @if (notificacionesNoLeidas > 0)
                     {
-                        <span class="badge bg-danger ms-1">@notificacionesNoLeidas</span>
+                        <span class="badge bg-danger ms-2">@notificacionesNoLeidas</span>
                     }
                 </NavLink>
             </div>
@@ -59,6 +61,14 @@
                     <span class="oi oi-person" aria-hidden="true"></span> Mi Perfil
                 </NavLink>
             </div>
+            
+            <hr class="my-2 text-white-50" />
+            
+            <div class="nav-item px-3">
+                <button class="nav-link text-start" @onclick="HandleLogout">
+                    <span class="oi oi-account-logout" aria-hidden="true"></span> Cerrar Sesión
+                </button>
+            </div>
         }
     </nav>
 </div>
@@ -67,13 +77,43 @@
     private bool collapseNavMenu = false;
     private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
     private int notificacionesNoLeidas = 0;
+    private System.Threading.Timer? timer;
 
     protected override async Task OnInitializedAsync()
+    {
+        if (SistemaServicio.UsuarioLogueado != null)
+        {
+            ActualizarContadorNotificaciones();
+            
+            // Actualizar el contador cada 30 segundos
+            timer = new System.Threading.Timer(async _ =>
+            {
+                await InvokeAsync(() =>
+                {
+                    ActualizarContadorNotificaciones();
+                    StateHasChanged();
+                });
+            }, null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+        }
+    }
+
+    private void ActualizarContadorNotificaciones()
     {
         if (SistemaServicio.UsuarioLogueado != null)
         {
             notificacionesNoLeidas = SistemaServicio.ObtenerCantidadNotificacionesNoLeidas(
                 SistemaServicio.UsuarioLogueado.Id);
         }
+    }
+
+    private void HandleLogout()
+    {
+        SistemaServicio.Logout();
+        NavigationManager.NavigateTo("/", true);
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
     }
 }

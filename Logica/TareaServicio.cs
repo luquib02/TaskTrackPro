@@ -9,12 +9,12 @@ namespace Logica
         private readonly NotificacionMemoria _notificacionRepo;
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
-        
-        public TareaServicio(ProyectoServicio proyectoServicio, NotificacionMemoria notificacionRepo, 
+        private readonly NotificacionServicio _notificacionServicio;
+        public TareaServicio(ProyectoServicio proyectoServicio, NotificacionServicio notificacionServicio, 
             UsuarioServicio usuarioServicio, ProyectoMemoria proyectoRepo)
         {
             _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
-            _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
+            _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
             _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
         }
@@ -303,20 +303,7 @@ namespace Logica
         
         private void NotificarCambioTareaCritica(Proyecto proyecto, Tarea tarea)
         {
-            string mensaje = $"La tarea crítica '{tarea.Titulo}' en el proyecto '{proyecto.Nombre}' " +
-                           $"ha sido modificada. Esto puede afectar la fecha de entrega del proyecto.";
-                           
-            var notificacion = new Notificacion(mensaje, DateTime.Now);
-            
-            // Notificar al administrador del proyecto
-            _notificacionRepo.Agregar(notificacion, proyecto.Roles.Manager.Id);
-            
-            // Notificar a todos los miembros
-            foreach (var miembro in proyecto.Roles.Miembros)
-            {
-                var notifMiembro = new Notificacion(mensaje, DateTime.Now);
-                _notificacionRepo.Agregar(notifMiembro, miembro.Id);
-            }
+            _notificacionServicio.NotificarCambioTareaCritica(proyecto, tarea, "modificada");
         }
         
         private void ValidarUsuarioLogueado()

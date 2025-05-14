@@ -17,6 +17,7 @@ builder.Services.AddSingleton<NotificacionMemoria>();
 // Registrar el servicio principal como Scoped
 builder.Services.AddScoped<SistemaServicio>();
 
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

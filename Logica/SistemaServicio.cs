@@ -2,6 +2,7 @@ using Dominio;
 using Repositorio;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Logica
 {
@@ -14,6 +15,7 @@ namespace Logica
         private readonly ProyectoServicio _proyectoServicio;
         private readonly RecursoServicio _recursoServicio;
         private readonly TareaServicio _tareaServicio;
+        private readonly NotificacionServicio _notificacionServicio;
         
         // Repositorios
         private readonly UsuarioMemoria _usuarioRepo;
@@ -31,9 +33,10 @@ namespace Logica
             
             // Inicializar servicios
             _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
+            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
             _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
             _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionRepo, _usuarioServicio, _proyectoRepo);
+            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
         }
         
         // Constructor para testing
@@ -46,9 +49,10 @@ namespace Logica
             _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
             
             _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
+            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
             _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
             _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionRepo, _usuarioServicio, _proyectoRepo);
+            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
         }
         
         // Propiedades públicas
@@ -106,6 +110,11 @@ namespace Logica
             return _usuarioServicio.BuscarUsuariosPorNombre(nombre);
         }
         
+        public void CambiarContrasena(int id, string nuevaContrasena)
+        {
+            _usuarioServicio.CambiarContrasena(id, nuevaContrasena);
+        }
+        
         #endregion
         
         #region Gestión de Proyectos
@@ -113,13 +122,34 @@ namespace Logica
         public Proyecto CrearProyecto(string nombre, string descripcion, DateTime fechaInicio,
             DateTime fechaFin, List<Usuario> miembros = null)
         {
-            return _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros);
+            var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros);
+            
+            // Notificar a los miembros sobre el nuevo proyecto
+            if (miembros != null && miembros.Any())
+            {
+                foreach (var miembro in miembros)
+                {
+                    _notificacionServicio.NotificarNuevoMiembroProyecto(proyecto, miembro);
+                }
+            }
+            
+            return proyecto;
         }
         
         public void ActualizarProyecto(int proyectoId, string nombre, string descripcion,
             DateTime fechaInicio, DateTime fechaFin)
         {
+            var proyectoAntes = _proyectoServicio.ObtenerProyecto(proyectoId);
+            var fechaFinAnterior = proyectoAntes.FechaFin;
+            
             _proyectoServicio.ActualizarProyecto(proyectoId, nombre, descripcion, fechaInicio, fechaFin);
+            
+            // Notificar si cambió la fecha de fin
+            if (fechaFin != fechaFinAnterior)
+            {
+                var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+                _notificacionServicio.NotificarCambioFechaProyecto(proyecto, fechaFin, fechaFinAnterior);
+            }
         }
         
         public void EliminarProyecto(int proyectoId)
@@ -145,6 +175,13 @@ namespace Logica
         public void AgregarMiembrosProyecto(int proyectoId, List<Usuario> nuevosmiembros)
         {
             _proyectoServicio.AgregarMiembros(proyectoId, nuevosmiembros);
+            
+            // Notificar a los nuevos miembros
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            foreach (var miembro in nuevosmiembros)
+            {
+                _notificacionServicio.NotificarNuevoMiembroProyecto(proyecto, miembro);
+            }
         }
         
         public void QuitarMiembrosProyecto(int proyectoId, List<Usuario> miembrosAQuitar)
@@ -268,24 +305,50 @@ namespace Logica
         
         #region Notificaciones
         
+        public void CrearNotificacionPersonalizada(Usuario usuario, string mensaje)
+        {
+            _notificacionServicio.NotificarPersonalizada(usuario, mensaje);
+        }
+        
+        public void NotificarRetrasoTarea(int proyectoId, Tarea tarea, int diasRetraso)
+        {
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            _notificacionServicio.NotificarRetrasoTarea(proyecto, tarea, diasRetraso);
+        }
+        
         public List<Notificacion> ObtenerNotificacionesUsuario(int usuarioId)
         {
-            return _usuarioServicio.ObtenerNotificacionesUsuario(usuarioId);
+            return _notificacionServicio.ObtenerNotificacionesUsuario(usuarioId);
         }
         
         public List<Notificacion> ObtenerNotificacionesNoLeidas(int usuarioId)
         {
-            return _usuarioServicio.ObtenerNotificacionesNoLeidas(usuarioId);
+            return _notificacionServicio.ObtenerNotificacionesNoLeidas(usuarioId);
         }
         
         public void MarcarNotificacionComoLeida(int notificacionId)
         {
-            _usuarioServicio.MarcarNotificacionComoLeida(notificacionId);
+            _notificacionServicio.MarcarNotificacionComoLeida(notificacionId);
+        }
+        
+        public void MarcarTodasNotificacionesComoLeidas(int usuarioId)
+        {
+            _notificacionServicio.MarcarTodasComoLeidas(usuarioId);
+        }
+        
+        public void EliminarNotificacion(int notificacionId)
+        {
+            _notificacionServicio.EliminarNotificacion(notificacionId);
+        }
+        
+        public void EliminarTodasLasNotificaciones(int usuarioId)
+        {
+            _notificacionServicio.EliminarTodasLasNotificaciones(usuarioId);
         }
         
         public int ObtenerCantidadNotificacionesNoLeidas(int usuarioId)
         {
-            return _notificacionRepo.ContarNoLeidasPorUsuario(usuarioId);
+            return _notificacionServicio.ObtenerCantidadNotificacionesNoLeidas(usuarioId);
         }
         
         #endregion
@@ -306,7 +369,13 @@ namespace Logica
                 TareasCriticas = rutaCritica.Count,
                 FechaFinalizacionEstimada = fechaFinalizacion,
                 DiasRestantes = (int)(fechaFinalizacion - DateTime.Today).TotalDays,
-                Holgura = proyecto.Holgura
+                Holgura = proyecto.Holgura,
+                TareasCompletadas = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.COMPLETADA),
+                TareasPendientes = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.PENDIENTE),
+                TareasEnProgreso = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.EN_PROGRESO),
+                TareasRetrasadas = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.RETRASADA),
+                CantidadMiembros = proyecto.Roles.Miembros.Count,
+                AdministradorId = proyecto.ObtenerAdministradorId()
             };
         }
         
@@ -328,7 +397,25 @@ namespace Logica
                 }
             }
             
-            return tareasConHolgura;
+            return tareasConHolgura.OrderByDescending(t => t.Holgura).ToList();
+        }
+        
+        public ReporteProyecto GenerarReporteProyecto(int proyectoId)
+        {
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            var estadisticas = ObtenerEstadisticasProyecto(proyectoId);
+            var rutaCritica = CalcularRutaCritica(proyectoId);
+            var tareasConHolgura = ObtenerTareasConHolgura(proyectoId);
+            
+            return new ReporteProyecto
+            {
+                Proyecto = proyecto,
+                Estadisticas = estadisticas,
+                RutaCritica = rutaCritica,
+                TareasConHolgura = tareasConHolgura,
+                FechaGeneracion = DateTime.Now,
+                GeneradoPor = UsuarioLogueado?.ToString() ?? "Sistema"
+            };
         }
         
         #endregion
@@ -341,14 +428,30 @@ namespace Logica
         public string NombreProyecto { get; set; }
         public int TotalTareas { get; set; }
         public int TareasCriticas { get; set; }
+        public int TareasCompletadas { get; set; }
+        public int TareasPendientes { get; set; }
+        public int TareasEnProgreso { get; set; }
+        public int TareasRetrasadas { get; set; }
         public DateTime FechaFinalizacionEstimada { get; set; }
         public int DiasRestantes { get; set; }
         public int Holgura { get; set; }
+        public int CantidadMiembros { get; set; }
+        public int AdministradorId { get; set; }
     }
     
     public class TareaConHolgura
     {
         public Tarea Tarea { get; set; }
         public int Holgura { get; set; }
+    }
+    
+    public class ReporteProyecto
+    {
+        public Proyecto Proyecto { get; set; }
+        public EstadisticasProyecto Estadisticas { get; set; }
+        public List<Tarea> RutaCritica { get; set; }
+        public List<TareaConHolgura> TareasConHolgura { get; set; }
+        public DateTime FechaGeneracion { get; set; }
+        public string GeneradoPor { get; set; }
     }
 }
