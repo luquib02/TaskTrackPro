@@ -174,12 +174,52 @@ namespace Logica
                 
             _notificacionRepo.MarcarComoLeida(notificacionId);
         }
-        
+        public void ActualizarPerfilPropio(string nombre, string apellido, string email)
+        {
+            ValidarUsuarioLogueado();
+    
+            var usuario = _usuarioRepo.ObtenerPorId(_usuarioLogueado.Id);
+            if (usuario == null)
+                throw new InvalidOperationException("Usuario no encontrado.");
+    
+            // Validar si el nuevo email ya existe (excepto si es el mismo usuario)
+            if (email != usuario.Email && _usuarioRepo.ExisteUsuario(email))
+            {
+                throw new InvalidOperationException($"Ya existe un usuario con el email {email}.");
+            }
+    
+            usuario.ModificarNombre(nombre);
+            usuario.ModificarApellido(apellido);
+            usuario.ModificarEmail(email);
+    
+            _usuarioRepo.Actualizar(usuario);
+    
+            // Actualizar el usuario logueado
+            _usuarioLogueado = usuario;
+        }
+
+        public void CambiarContrasenaPropia(string nuevaContrasena)
+        {
+            ValidarUsuarioLogueado();
+            CambiarContrasena(_usuarioLogueado.Id, nuevaContrasena);
+        }
+
+        public Usuario ObtenerPerfilPropio()
+        {
+            ValidarUsuarioLogueado();
+            return ObtenerUsuarioPorId(_usuarioLogueado.Id);
+        }
         // Métodos helper
         private void ValidarPermisoAdministrador()
         {
             if (_usuarioLogueado == null || !_usuarioLogueado.Admin)
                 throw new InvalidOperationException("Debe ser administrador para realizar esta operación.");
         }
+        private void ValidarUsuarioLogueado()
+        {
+            if (_usuarioLogueado == null)
+                throw new InvalidOperationException("Debe estar logueado.");
+        }
+        
     }
 }

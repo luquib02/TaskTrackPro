@@ -114,7 +114,20 @@ namespace Logica
         {
             _usuarioServicio.CambiarContrasena(id, nuevaContrasena);
         }
-        
+        public void ActualizarPerfilPropio(string nombre, string apellido, string email)
+        {
+            _usuarioServicio.ActualizarPerfilPropio(nombre, apellido, email);
+        }
+
+        public void CambiarContrasenaPropia(string nuevaContrasena)
+        {
+            _usuarioServicio.CambiarContrasenaPropia(nuevaContrasena);
+        }
+
+        public Usuario ObtenerPerfilPropio()
+        {
+            return _usuarioServicio.ObtenerPerfilPropio();
+        }
         #endregion
         
         #region Gestión de Proyectos
