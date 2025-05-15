@@ -313,25 +313,21 @@ namespace LogicaTest
         public void ObtenerProyectoConPermiso_ProyectoInexistente_DebeArrojarExcepcion()
         {
             _usuarioServicio.Login("user1@test.com", "User123@");
-        
-            // Intentar obtener proyecto inexistente
+            
             _proyectoServicio.ObtenerProyecto(999);
         }
 
         [TestMethod]
         public void ObtenerProyectosUsuario_UsuarioConProyectosComoMiembro_DebeRetornarProyectos()
         {
-            // Usuario1 crea un proyecto
             _usuarioServicio.Login("user1@test.com", "User123@");
             _proyectoServicio.CrearProyecto("Proyecto 1", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
-        
-            // Usuario2 crea un proyecto y agrega a Usuario1 como miembro
+            
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user2@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto 2", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
             _proyectoServicio.AgregarMiembros(proyecto.IdProyecto, new List<Usuario> { _normalUser1 });
-        
-            // Verificar que Usuario1 puede ver ambos proyectos
+            
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyectos = _proyectoServicio.ObtenerProyectosUsuario();

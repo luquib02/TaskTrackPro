@@ -215,7 +215,6 @@ namespace Logica.Test
         [TestMethod]
     public void CalcularRutaCritica_ProyectoSinTareas_DebeRetornarListaVacia()
     {
-        // Crear un proyecto sin tareas
         var rutaCritica = _tareaServicio.CalcularRutaCritica(_proyecto);
         Assert.AreEqual(0, rutaCritica.Count);
     }
@@ -239,26 +238,21 @@ namespace Logica.Test
         var tarea1 = tareas[0];
         var tarea2 = tareas[1];
         
-        // Crear dependencia tarea2 -> tarea1
         _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea2, tarea1);
         
-        // Intentar crear dependencia tarea1 -> tarea2 (circular)
         _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea1, tarea2);
     }
 
     [TestMethod]
     public void CalcularTiemposMasTardios_TareasSinSucesores_DebeCalcularCorrectamente()
     {
-        // Crear tareas paralelas sin sucesores
         _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea1", "Desc1", 5);
         _tareaServicio.CrearTarea(_proyecto.IdProyecto, "Tarea2", "Desc2", 3);
-
-        // Calcular ruta crítica (indirectamente ejecuta CalcularTiemposMasTardios)
+        
         var rutaCritica = _tareaServicio.CalcularRutaCritica(_proyecto);
         
-        // Verificar que la tarea de mayor duración está en la ruta crítica
         var tareas = _proyectoServicio.ObtenerTareasProyecto(_proyecto.IdProyecto);
-        Assert.IsTrue(rutaCritica.Contains(tareas[0])); // Tarea1 (5 días)
+        Assert.IsTrue(rutaCritica.Contains(tareas[0])); 
     }
     }
 }

@@ -290,10 +290,8 @@ namespace Logica.Test
         [ExpectedException(typeof(InvalidOperationException))]
         public void ValidarUsuarioLogueado_SinUsuario_DebeArrojarExcepcion()
         {
-            // Asegurarse que no hay usuario logueado
             _usuarioServicio.Logout();
-        
-            // Intentar obtener notificaciones sin estar logueado
+            
             _notificacionServicio.ObtenerNotificacionesUsuario(1);
         }
 
@@ -302,8 +300,7 @@ namespace Logica.Test
         public void EliminarNotificacion_NotificacionNoExiste_DebeArrojarExcepcion()
         {
             _usuarioServicio.Login("user1@test.com", "User123@");
-        
-            // Intentar eliminar notificación inexistente
+            
             _notificacionServicio.EliminarNotificacion(999);
         }
 
@@ -312,8 +309,7 @@ namespace Logica.Test
         public void MarcarNotificacionComoLeida_NotificacionNoExiste_DebeArrojarExcepcion()
         {
             _usuarioServicio.Login("user1@test.com", "User123@");
-        
-            // Intentar marcar como leída notificación inexistente
+            
             _notificacionServicio.MarcarNotificacionComoLeida(999);
         }
 
