@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-
 namespace Dominio;
 
 public class Usuario
@@ -13,8 +12,7 @@ public class Usuario
     public string Contrasena { get; private set; }
     
     private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
-
-    // Constructor principal
+    
     public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, 
                    DateTime fechaNacimiento, string contrasena)
     {
@@ -33,14 +31,12 @@ public class Usuario
         Contrasena = contrasena;
         Admin = esAdmin;
     }
-
-    // Constructor sin parámetros para compatibilidad
+    
     public Usuario()
     {
         Admin = false;
     }
-
-    // Métodos para establecer propiedades (mantener compatibilidad)
+    
     public void AgregarId(int id)
     {
         Id = id;
@@ -86,8 +82,7 @@ public class Usuario
     {
         Admin = false;
     }
-
-    // Métodos de modificación
+    
     public void ModificarContrasena(string nuevaContrasena)
     {
         ValidarLongitudContrasena(nuevaContrasena);
@@ -117,8 +112,6 @@ public class Usuario
     {
         Admin = esAdmin;
     }
-
-    // Métodos de notificaciones
     public void AgregarNotificacion(Notificacion notificacion)
     {
         if (notificacion == null)
@@ -142,11 +135,9 @@ public class Usuario
         var notificacion = _notificaciones.FirstOrDefault(n => n.idNotificacion == idNotificacion);
         notificacion?.ActualizarEstado();
     }
-
-    // Métodos de utilidad
+    
     public bool VerificarContrasena(string contrasena)
     {
-        // En producción, aquí se compararía el hash
         return Contrasena == contrasena;
     }
 
@@ -168,8 +159,7 @@ public class Usuario
     {
         return $"{Nombre} {Apellido} ({Email})";
     }
-
-    // Métodos de validación privados
+    
     private void ValidarNombre(string nombre)
     {
         if (string.IsNullOrWhiteSpace(nombre))
