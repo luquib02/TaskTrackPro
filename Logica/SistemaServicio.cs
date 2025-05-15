@@ -128,6 +128,15 @@ namespace Logica
         {
             return _usuarioServicio.ObtenerPerfilPropio();
         }
+        public string GenerarContrasenaAleatoria()
+        {
+            return _usuarioServicio.GenerarContrasenaAleatoria();
+        }
+
+        public string ReiniciarContrasena(int usuarioId)
+        {
+            return _usuarioServicio.ReiniciarContrasena(usuarioId);
+        }
         #endregion
         
         #region Gestión de Proyectos

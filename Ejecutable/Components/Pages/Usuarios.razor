@@ -82,6 +82,10 @@ else
                                                 <i class="oi oi-shield"></i> 
                                                 @(usuario.Admin ? "Quitar Admin" : "Hacer Admin")
                                             </button>
+                                            <button class="btn btn-sm btn-secondary ms-1"
+                                                    @onclick="() => ReiniciarContrasena(usuario)">
+                                                <i class="oi oi-key"></i> Reiniciar Contraseña
+                                            </button>
                                             <button class="btn btn-sm btn-danger ms-1"
                                                     @onclick="() => PrepararEliminarUsuario(usuario)">
                                                 <i class="oi oi-trash"></i> Eliminar
@@ -133,8 +137,18 @@ else
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Contraseña:</label>
-                            <InputText @bind-Value="nuevoUsuario.Contrasena" class="form-control" 
-                                       type="password" required />
+                            <div class="input-group">
+                                <InputText @bind-Value="nuevoUsuario.Contrasena" class="form-control" 
+                                           type="password" required />
+                                <button class="btn btn-outline-secondary" type="button" 
+                                        @onclick="GenerarContrasenaParaNuevoUsuario">
+                                    <i class="oi oi-reload"></i> Generar
+                                </button>
+                            </div>
+                            @if (!string.IsNullOrEmpty(contrasenaGeneradaNuevoUsuario))
+                            {
+                                <small class="text-muted">Contraseña generada: @contrasenaGeneradaNuevoUsuario</small>
+                            }
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Confirmar Contraseña:</label>
@@ -232,6 +246,37 @@ else
     <div class="modal-backdrop fade show"></div>
 }
 
+<!-- Modal para contraseña generada -->
+@if (mostrarModalContrasenaGenerada)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Contraseña Generada</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalContrasena"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Se ha generado una nueva contraseña para el usuario:</p>
+                    <div class="alert alert-info">
+                        <strong>@contrasenaGenerada</strong>
+                    </div>
+                    <p class="text-warning">
+                        <i class="oi oi-warning"></i> Por favor, comparta esta contraseña con el usuario de forma segura. 
+                        No se mostrará nuevamente.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarModalContrasena">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
 @code {
     private List<Usuario> usuarios = new();
     private bool usuariosCargados = false;
@@ -242,10 +287,14 @@ else
     private bool MostrarModalCrearUsuario = false;
     private bool MostrarModalEditarUsuario = false;
     private bool mostrarModalEliminar = false;
+    private bool mostrarModalContrasenaGenerada = false;
 
     private NuevoUsuarioModel nuevoUsuario = new NuevoUsuarioModel();
     private UsuarioEditandoModel usuarioEditando = new UsuarioEditandoModel();
     private Usuario? usuarioAEliminar = null;
+    
+    private string contrasenaGenerada = "";
+    private string contrasenaGeneradaNuevoUsuario = "";
 
     public class NuevoUsuarioModel
     {
@@ -324,6 +373,7 @@ else
             await CargarUsuarios();
             MostrarModalCrearUsuario = false;
             nuevoUsuario = new NuevoUsuarioModel();
+            contrasenaGeneradaNuevoUsuario = "";
             errorMessage = null;
         }
         catch (Exception ex)
@@ -419,5 +469,46 @@ else
     {
         mostrarModalEliminar = false;
         usuarioAEliminar = null;
+    }
+
+    private async Task ReiniciarContrasena(Usuario usuario)
+    {
+        try
+        {
+            contrasenaGenerada = SistemaServicio.ReiniciarContrasena(usuario.Id);
+            mostrarModalContrasenaGenerada = true;
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void CerrarModalContrasena()
+    {
+        mostrarModalContrasenaGenerada = false;
+        contrasenaGenerada = "";
+    }
+
+    private async Task CopiarContrasena()
+    {
+        try
+        {
+            // Nota: En Blazor Server, copiar al portapapeles requiere JavaScript interop
+            // Por ahora solo mostraremos un mensaje
+            errorMessage = "Contraseña lista para copiar: " + contrasenaGenerada;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void GenerarContrasenaParaNuevoUsuario()
+    {
+        contrasenaGeneradaNuevoUsuario = SistemaServicio.GenerarContrasenaAleatoria();
+        nuevoUsuario.Contrasena = contrasenaGeneradaNuevoUsuario;
+        nuevoUsuario.ConfirmarContrasena = contrasenaGeneradaNuevoUsuario;
     }
 }

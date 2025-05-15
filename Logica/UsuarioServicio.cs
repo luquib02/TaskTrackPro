@@ -1,5 +1,6 @@
 using Dominio;
 using Repositorio;
+using System.Text;
 
 namespace Logica
 {
@@ -220,6 +221,54 @@ namespace Logica
             if (_usuarioLogueado == null)
                 throw new InvalidOperationException("Debe estar logueado.");
         }
-        
+        public string GenerarContrasenaAleatoria()
+        {
+            const string letrasMayusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string letrasMinusculas = "abcdefghijklmnopqrstuvwxyz";
+            const string numeros = "0123456789";
+            const string caracteresEspeciales = "@$!.,%*?&";
+    
+            var random = new Random();
+            var contrasena = new StringBuilder();
+    
+            // Asegurar al menos uno de cada tipo
+            contrasena.Append(letrasMayusculas[random.Next(letrasMayusculas.Length)]);
+            contrasena.Append(letrasMinusculas[random.Next(letrasMinusculas.Length)]);
+            contrasena.Append(numeros[random.Next(numeros.Length)]);
+            contrasena.Append(caracteresEspeciales[random.Next(caracteresEspeciales.Length)]);
+    
+            // Completar hasta 12 caracteres
+            const string todosCaracteres = letrasMayusculas + letrasMinusculas + numeros + caracteresEspeciales;
+            for (int i = 4; i < 12; i++)
+            {
+                contrasena.Append(todosCaracteres[random.Next(todosCaracteres.Length)]);
+            }
+    
+            // Mezclar la contraseña
+            var array = contrasena.ToString().ToCharArray();
+            for (int i = array.Length - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (array[i], array[j]) = (array[j], array[i]);
+            }
+    
+            return new string(array);
+        }
+
+        public string ReiniciarContrasena(int usuarioId)
+        {
+            ValidarPermisoAdministrador();
+    
+            var usuario = _usuarioRepo.ObtenerPorId(usuarioId);
+            if (usuario == null)
+                throw new InvalidOperationException("Usuario no encontrado.");
+    
+            var nuevaContrasena = GenerarContrasenaAleatoria();
+    
+            if (!_usuarioRepo.CambiarContrasena(usuarioId, nuevaContrasena))
+                throw new InvalidOperationException("Error al cambiar la contraseña.");
+    
+            return nuevaContrasena;
+        }
     }
 }

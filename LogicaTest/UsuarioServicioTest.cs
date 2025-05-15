@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Dominio;
 using Repositorio;
 using Logica;
+using System.Text.RegularExpressions;
 
 namespace LogicaTest
 {
@@ -322,6 +323,65 @@ namespace LogicaTest
             // Assert
             var notificacionActualizada = _notificacionRepo.ObtenerPorId(notificacion.idNotificacion);
             Assert.IsTrue(notificacionActualizada.Estado);
+        }
+        [TestMethod]
+        public void GenerarContrasenaAleatoria_DebeGenerarContrasenaValida()
+        {
+            // Arrange
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+    
+            // Act
+            var contrasena = _usuarioServicio.GenerarContrasenaAleatoria();
+    
+            // Assert
+            Assert.IsNotNull(contrasena);
+            Assert.IsTrue(contrasena.Length >= 8);
+            // Verificar que cumple con el patrón de validación
+            string patronContrasena = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!.,%*?&])[A-Za-z\d@$!.,%*?&]{8,}$";
+            Assert.IsTrue(Regex.IsMatch(contrasena, patronContrasena));
+        }
+
+        [TestMethod]
+        public void ReiniciarContrasena_ConUsuarioAdminLogueado_DebeReiniciarContrasena()
+        {
+            // Arrange
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+            var usuario = _usuarioServicio.CrearUsuario("Test", "User", "test@test.com",
+                new DateTime(1990, 1, 1), "Test123@");
+    
+            // Act
+            var nuevaContrasena = _usuarioServicio.ReiniciarContrasena(usuario.Id);
+    
+            // Assert
+            Assert.IsNotNull(nuevaContrasena);
+            _usuarioServicio.Logout();
+            var result = _usuarioServicio.Login("test@test.com", nuevaContrasena);
+            Assert.IsNotNull(result);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void ReiniciarContrasena_UsuarioNoAdmin_DebeArrojarExcepcion()
+        {
+            // Arrange
+            var usuario = new Usuario(2, false, "User", "Test", "user@test.com",
+                new DateTime(1990, 1, 1), "User123@");
+            _usuarioRepo.Agregar(usuario);
+            _usuarioServicio.Login("user@test.com", "User123@");
+    
+            // Act
+            _usuarioServicio.ReiniciarContrasena(usuario.Id);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void ReiniciarContrasena_UsuarioInexistente_DebeArrojarExcepcion()
+        {
+            // Arrange
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+    
+            // Act
+            _usuarioServicio.ReiniciarContrasena(999);
         }
     }
 }
