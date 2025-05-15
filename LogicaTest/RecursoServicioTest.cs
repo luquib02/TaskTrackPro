@@ -30,7 +30,6 @@ namespace LogicaTest
             _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
             _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
             
-            // Crear usuarios de prueba
             _adminUser = new Usuario(1, true, "Admin", "Test", "admin@test.com",
                 new DateTime(2000, 1, 1), "Admin123@");
             _normalUser = new Usuario(2, false, "User", "Test", "user@test.com",

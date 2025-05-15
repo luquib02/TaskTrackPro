@@ -82,11 +82,10 @@ namespace Logica.Test
             var tarea1 = tareas[0];
             var tarea2 = tareas[1];
             
-            // Hacer que tarea2 dependa de tarea1
             _tareaServicio.AgregarDependencia(_proyecto.IdProyecto, tarea2, tarea1);
             
 
-            tarea1.Duracion = 10; // Cambiar duración de tarea crítica
+            tarea1.Duracion = 10;
             _tareaServicio.ActualizarTarea(_proyecto.IdProyecto, tarea1);
 
             var notificaciones = _notificacionRepo.ObtenerPorUsuario(_admin.Id);

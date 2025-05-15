@@ -1,7 +1,4 @@
 using Dominio;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Repositorio
 {

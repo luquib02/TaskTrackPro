@@ -55,10 +55,8 @@ namespace Logica
             if (recurso == null)
                 throw new InvalidOperationException("Recurso no encontrado.");
             
-            // Desasignar el recurso de todas las tareas antes de eliminarlo
             DesasignarRecursoDeTodosLosProyectos(recurso);
             
-            // Ahora sí eliminar el recurso
             if (!_recursoRepo.Eliminar(recursoId))
                 throw new InvalidOperationException("No se pudo eliminar el recurso.");
         }
@@ -93,20 +91,16 @@ namespace Logica
             return _recursoRepo.BuscarPorNombre(nombre);
         }
         
-        // Método para desasignar un recurso de todos los proyectos y tareas
         private void DesasignarRecursoDeTodosLosProyectos(Recurso recurso)
         {
-            // Obtener todos los proyectos
             var todosLosProyectos = _proyectoRepo.ObtenerTodos();
             
             foreach (var proyecto in todosLosProyectos)
             {
                 bool proyectoModificado = false;
                 
-                // Revisar todas las tareas del proyecto
                 foreach (var tarea in proyecto.Tareas)
                 {
-                    // Si la tarea tiene asignado este recurso, desasignarlo
                     if (tarea.RecursosAsignados.Contains(recurso))
                     {
                         tarea.DesasignarRecurso(recurso);
@@ -114,7 +108,6 @@ namespace Logica
                     }
                 }
                 
-                // Si se modificó alguna tarea del proyecto, actualizar el proyecto
                 if (proyectoModificado)
                 {
                     _proyectoRepo.Actualizar(proyecto);
@@ -122,7 +115,6 @@ namespace Logica
             }
         }
         
-        // Métodos helper
         private void ValidarUsuarioLogueado()
         {
             if (_usuarioServicio.UsuarioLogueado == null)

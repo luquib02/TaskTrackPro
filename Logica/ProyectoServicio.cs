@@ -74,10 +74,8 @@ namespace Logica
             var usuario = _usuarioServicio.UsuarioLogueado;
             var proyectos = new List<Proyecto>();
             
-            // Proyectos donde es administrador
             proyectos.AddRange(_proyectoRepo.ObtenerPorAdministrador(usuario.Id));
             
-            // Proyectos donde es miembro
             proyectos.AddRange(_proyectoRepo.ObtenerPorMiembro(usuario.Id)
                 .Where(p => !proyectos.Any(proj => proj.IdProyecto == p.IdProyecto)));
             
@@ -94,7 +92,6 @@ namespace Logica
             return _proyectoRepo.ObtenerTodos();
         }
         
-        // Gestión de miembros del proyecto
         public void AgregarMiembros(int proyectoId, List<Usuario> nuevosmiembros)
         {
             ValidarUsuarioLogueado();
@@ -134,7 +131,6 @@ namespace Logica
             _proyectoRepo.Actualizar(proyecto);
         }
         
-        // Gestión de tareas
         public void AgregarTarea(int proyectoId, Tarea tarea)
         {
             ValidarUsuarioLogueado();
@@ -185,7 +181,6 @@ namespace Logica
                 
             var usuario = _usuarioServicio.UsuarioLogueado;
             
-            // Los administradores del sistema pueden ver todo
             if (usuario.Admin)
                 return proyecto;
                 

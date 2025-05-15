@@ -105,11 +105,6 @@ namespace Logica
             return _usuarioServicio.ObtenerUsuarioPorId(id);
         }
         
-        public List<Usuario> BuscarUsuariosPorNombre(string nombre)
-        {
-            return _usuarioServicio.BuscarUsuariosPorNombre(nombre);
-        }
-        
         public void CambiarContrasena(int id, string nuevaContrasena)
         {
             _usuarioServicio.CambiarContrasena(id, nuevaContrasena);
@@ -189,10 +184,6 @@ namespace Logica
             return _proyectoServicio.ObtenerProyectosUsuario();
         }
         
-        public List<Proyecto> ObtenerTodosLosProyectos()
-        {
-            return _proyectoServicio.ObtenerTodosLosProyectos();
-        }
         
         public void AgregarMiembrosProyecto(int proyectoId, List<Usuario> nuevosmiembros)
         {
@@ -275,13 +266,11 @@ namespace Logica
             _tareaServicio.MarcarTareaCompletada(proyectoId, tarea, fechaFinalizacion);
         }
         
-        // Método sobrecargado que acepta tipo de dependencia
         public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo)
         {
             _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, tipo);
         }
         
-        // Método original para mantener compatibilidad (usa FinAInicio por defecto)
         public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia)
         {
             _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, Tarea.TipoDependencia.FinAInicio);
@@ -322,12 +311,6 @@ namespace Logica
         {
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             return _tareaServicio.CalcularHolguraTarea(proyecto, tarea);
-        }
-        
-        public bool EsTareaCritica(int proyectoId, Tarea tarea)
-        {
-            var rutaCritica = CalcularRutaCritica(proyectoId);
-            return rutaCritica.Contains(tarea);
         }
         
         #endregion
@@ -449,8 +432,6 @@ namespace Logica
         
         #endregion
     }
-    
-    // Clases auxiliares para reportes
     public class EstadisticasProyecto
     {
         public int ProyectoId { get; set; }

@@ -8,8 +8,6 @@ namespace Logica
     {
         private readonly UsuarioMemoria _usuarioRepo;
         private readonly NotificacionMemoria _notificacionRepo;
-        
-        // Para implementar el singleton del usuario logueado
         private static Usuario _usuarioLogueado;
         
         public UsuarioServicio(UsuarioMemoria usuarioRepo, NotificacionMemoria notificacionRepo)
@@ -83,14 +81,12 @@ namespace Logica
                 
             if (!_usuarioRepo.Eliminar(id))
                 throw new InvalidOperationException("Usuario no encontrado.");
-                
-            // Eliminar notificaciones del usuario
+            
             _notificacionRepo.EliminarTodasPorUsuario(id);
         }
         
         public void CambiarContrasena(int id, string nuevaContrasena)
         {
-            // Solo un admin o el propio usuario pueden cambiar la contraseña
             if (_usuarioLogueado == null)
                 throw new InvalidOperationException("Debe estar logueado para cambiar una contraseña.");
                 
@@ -120,7 +116,6 @@ namespace Logica
         
         public Usuario ObtenerUsuarioPorId(int id)
         {
-            // Un admin puede ver cualquier usuario, otros solo pueden verse a sí mismos
             if (_usuarioLogueado == null)
                 throw new InvalidOperationException("Debe estar logueado.");
                 
@@ -134,29 +129,6 @@ namespace Logica
         {
             ValidarPermisoAdministrador();
             return _usuarioRepo.BuscarPorNombre(nombre);
-        }
-        
-        // Métodos para notificaciones
-        public List<Notificacion> ObtenerNotificacionesUsuario(int usuarioId)
-        {
-            if (_usuarioLogueado == null)
-                throw new InvalidOperationException("Debe estar logueado.");
-                
-            if (_usuarioLogueado.Id != usuarioId && !_usuarioLogueado.Admin)
-                throw new InvalidOperationException("No tiene permisos para ver estas notificaciones.");
-                
-            return _notificacionRepo.ObtenerPorUsuario(usuarioId);
-        }
-        
-        public List<Notificacion> ObtenerNotificacionesNoLeidas(int usuarioId)
-        {
-            if (_usuarioLogueado == null)
-                throw new InvalidOperationException("Debe estar logueado.");
-                
-            if (_usuarioLogueado.Id != usuarioId && !_usuarioLogueado.Admin)
-                throw new InvalidOperationException("No tiene permisos para ver estas notificaciones.");
-                
-            return _notificacionRepo.ObtenerNoLeidasPorUsuario(usuarioId);
         }
         
         public void MarcarNotificacionComoLeida(int notificacionId)
@@ -182,8 +154,7 @@ namespace Logica
             var usuario = _usuarioRepo.ObtenerPorId(_usuarioLogueado.Id);
             if (usuario == null)
                 throw new InvalidOperationException("Usuario no encontrado.");
-    
-            // Validar si el nuevo email ya existe (excepto si es el mismo usuario)
+            
             if (email != usuario.Email && _usuarioRepo.ExisteUsuario(email))
             {
                 throw new InvalidOperationException($"Ya existe un usuario con el email {email}.");
@@ -194,8 +165,7 @@ namespace Logica
             usuario.ModificarEmail(email);
     
             _usuarioRepo.Actualizar(usuario);
-    
-            // Actualizar el usuario logueado
+            
             _usuarioLogueado = usuario;
         }
 
@@ -210,7 +180,6 @@ namespace Logica
             ValidarUsuarioLogueado();
             return ObtenerUsuarioPorId(_usuarioLogueado.Id);
         }
-        // Métodos helper
         private void ValidarPermisoAdministrador()
         {
             if (_usuarioLogueado == null || !_usuarioLogueado.Admin)
@@ -230,21 +199,18 @@ namespace Logica
     
             var random = new Random();
             var contrasena = new StringBuilder();
-    
-            // Asegurar al menos uno de cada tipo
+            
             contrasena.Append(letrasMayusculas[random.Next(letrasMayusculas.Length)]);
             contrasena.Append(letrasMinusculas[random.Next(letrasMinusculas.Length)]);
             contrasena.Append(numeros[random.Next(numeros.Length)]);
             contrasena.Append(caracteresEspeciales[random.Next(caracteresEspeciales.Length)]);
-    
-            // Completar hasta 12 caracteres
+            
             const string todosCaracteres = letrasMayusculas + letrasMinusculas + numeros + caracteresEspeciales;
             for (int i = 4; i < 12; i++)
             {
                 contrasena.Append(todosCaracteres[random.Next(todosCaracteres.Length)]);
             }
-    
-            // Mezclar la contraseña
+            
             var array = contrasena.ToString().ToCharArray();
             for (int i = array.Length - 1; i > 0; i--)
             {

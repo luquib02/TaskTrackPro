@@ -19,16 +19,13 @@ namespace Logica.Test
         [TestInitialize]
         public void Setup()
         {
-            // Inicializar repositorios
             _usuarioRepo = new UsuarioMemoria(true); // modo test para no crear admin por defecto
             _proyectoRepo = new ProyectoMemoria();
             _recursoRepo = new RecursoMemoria();
             _notificacionRepo = new NotificacionMemoria();
             
-            // Inicializar servicio principal
             _sistemaServicio = new SistemaServicio(_usuarioRepo, _proyectoRepo, _recursoRepo, _notificacionRepo);
             
-            // Crear usuarios de prueba
             _admin = new Usuario(1, true, "Admin", "Test", "admin@test.com",
                 new DateTime(1990, 1, 1), "Admin123@");
             _usuario1 = new Usuario(2, false, "Usuario1", "Test", "user1@test.com",

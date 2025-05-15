@@ -103,8 +103,7 @@ namespace Logica
             var notificacion = _notificacionRepo.ObtenerPorId(notificacionId);
             if (notificacion == null)
                 throw new InvalidOperationException("Notificación no encontrada.");
-                
-            // Verificar que la notificación pertenece al usuario
+            
             var notificacionesUsuario = _notificacionRepo.ObtenerPorUsuario(_usuarioServicio.UsuarioLogueado.Id);
             if (!notificacionesUsuario.Any(n => n.idNotificacion == notificacionId))
                 throw new InvalidOperationException("No tiene permisos para esta notificación.");
@@ -130,8 +129,7 @@ namespace Logica
             var notificacion = _notificacionRepo.ObtenerPorId(notificacionId);
             if (notificacion == null)
                 throw new InvalidOperationException("Notificación no encontrada.");
-                
-            // Verificar permisos
+            
             var notificacionesUsuario = _notificacionRepo.ObtenerPorUsuario(_usuarioServicio.UsuarioLogueado.Id);
             if (!notificacionesUsuario.Any(n => n.idNotificacion == notificacionId) && 
                 !_usuarioServicio.UsuarioLogueado.Admin)
@@ -152,11 +150,9 @@ namespace Logica
         
         private void CrearNotificacionesParaProyecto(Proyecto proyecto, string mensaje)
         {
-            // Notificar al administrador del proyecto
             var notificacionAdmin = new Notificacion(mensaje, DateTime.Now);
             _notificacionRepo.Agregar(notificacionAdmin, proyecto.Roles.Manager.Id);
             
-            // Notificar a todos los miembros (evitando duplicar al administrador)
             foreach (var miembro in proyecto.Roles.Miembros)
             {
                 if (miembro.Id != proyecto.Roles.Manager.Id)
@@ -176,8 +172,6 @@ namespace Logica
         private void ValidarPermisoVista(int usuarioId)
         {
             ValidarUsuarioLogueado();
-            
-            // Un usuario solo puede ver sus propias notificaciones, a menos que sea admin
             if (_usuarioServicio.UsuarioLogueado.Id != usuarioId && !_usuarioServicio.UsuarioLogueado.Admin)
                 throw new InvalidOperationException("No tiene permisos para ver estas notificaciones.");
         }
