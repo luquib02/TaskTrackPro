@@ -1,0 +1,95 @@
+@page "/"
+@layout LoginLayout
+@inject SistemaServicio SistemaServicio
+@inject NavigationManager NavigationManager
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">TaskTrackPro</h3>
+                </div>
+                <div class="card-body">
+                    <h4 class="text-center mb-4">Iniciar Sesión</h4>
+                    <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+                        <div class="form-group mb-3">
+                            <label>Email:</label>
+                            <InputText @bind-Value="loginModel.Email" class="form-control" 
+                                      placeholder="correo@ejemplo.com" />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label>Contraseña:</label>
+                            <InputText type="password" @bind-Value="loginModel.Password" 
+                                      class="form-control" placeholder="••••••••" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="oi oi-account-login"></i> Iniciar Sesión
+                        </button>
+                    </EditForm>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            <i class="oi oi-warning"></i> @errorMessage
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-center">
+                    <small class="text-muted">Sistema de Gestión de Proyectos</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginModel loginModel = new LoginModel();
+    private string errorMessage = "";
+    private bool firstRender = true;
+
+    public class LoginModel
+    {
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            this.firstRender = false;
+            if (SistemaServicio.UsuarioLogueado != null)
+            {
+                NavigationManager.NavigateTo("/home");
+            }
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private void HandleLogin()
+    {
+        errorMessage = "";
+        
+        try
+        {
+            var usuario = SistemaServicio.Login(loginModel.Email, loginModel.Password);
+            StateHasChanged();
+            NavigationManager.NavigateTo("/home");
+        }
+        catch (ArgumentException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Error al iniciar sesión. Por favor, intente nuevamente.";
+        }
+    }
+}

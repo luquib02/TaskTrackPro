@@ -49,3 +49,23 @@ h1:focus {
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
+
+.list-group-item-light {
+    background-color: #f8f9fa;
+    border-left: 4px solid #007bff;
+}
+
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.25em 0.4em;
+}
+
+
+.nav-link button {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    width: 100%;
+}

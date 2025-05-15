@@ -1,0 +1,494 @@
+@page "/usuarios"
+@using Dominio
+@inject SistemaServicio SistemaServicio
+@inject NavigationManager NavigationManager
+
+<PageTitle>Gestión de Usuarios</PageTitle>
+
+@if (!esAdministrador)
+{
+    <div class="alert alert-danger">
+        No tiene permisos para acceder a esta página.
+    </div>
+}
+else
+{
+    <h1>Gestión de Usuarios</h1>
+
+    <div class="mb-3">
+        <button class="btn btn-primary" @onclick="() => MostrarModalCrearUsuario = true">
+            <i class="oi oi-plus"></i> Nuevo Usuario
+        </button>
+    </div>
+
+    @if (!usuariosCargados)
+    {
+        <p><em>Cargando usuarios...</em></p>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5>Lista de Usuarios</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Email</th>
+                                <th>Fecha de Nacimiento</th>
+                                <th>Es Administrador</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var usuario in usuarios)
+                            {
+                                <tr>
+                                    <td>@usuario.Id</td>
+                                    <td>@usuario.Nombre</td>
+                                    <td>@usuario.Apellido</td>
+                                    <td>@usuario.Email</td>
+                                    <td>@usuario.FechaNacimiento.ToShortDateString()</td>
+                                    <td>
+                                        @if (usuario.Admin)
+                                        {
+                                            <span class="badge bg-success">Sí</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (usuario.Id != SistemaServicio.UsuarioLogueado.Id)
+                                        {
+                                            <button class="btn btn-sm btn-warning" 
+                                                    @onclick="() => PrepararEditarUsuario(usuario)">
+                                                <i class="oi oi-pencil"></i> Editar
+                                            </button>
+                                            <button class="btn btn-sm btn-info ms-1"
+                                                    @onclick="() => ToggleAdmin(usuario)">
+                                                <i class="oi oi-shield"></i> 
+                                                @(usuario.Admin ? "Quitar Admin" : "Hacer Admin")
+                                            </button>
+                                            <button class="btn btn-sm btn-secondary ms-1"
+                                                    @onclick="() => ReiniciarContrasena(usuario)">
+                                                <i class="oi oi-key"></i> Reiniciar Contraseña
+                                            </button>
+                                            <button class="btn btn-sm btn-danger ms-1"
+                                                    @onclick="() => PrepararEliminarUsuario(usuario)">
+                                                <i class="oi oi-trash"></i> Eliminar
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Usuario actual</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@if (MostrarModalCrearUsuario)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Usuario</h5>
+                    <button type="button" class="btn-close" @onclick="() => MostrarModalCrearUsuario = false"></button>
+                </div>
+                <EditForm Model="@nuevoUsuario" OnValidSubmit="CrearUsuario">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre:</label>
+                            <InputText @bind-Value="nuevoUsuario.Nombre" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Apellido:</label>
+                            <InputText @bind-Value="nuevoUsuario.Apellido" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email:</label>
+                            <InputText @bind-Value="nuevoUsuario.Email" class="form-control" 
+                                       type="email" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Nacimiento:</label>
+                            <InputDate @bind-Value="nuevoUsuario.FechaNacimiento" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña:</label>
+                            <div class="input-group">
+                                <InputText @bind-Value="nuevoUsuario.Contrasena" class="form-control" 
+                                           type="password" required />
+                                <button class="btn btn-outline-secondary" type="button" 
+                                        @onclick="GenerarContrasenaParaNuevoUsuario">
+                                    <i class="oi oi-reload"></i> Generar
+                                </button>
+                            </div>
+                            @if (!string.IsNullOrEmpty(contrasenaGeneradaNuevoUsuario))
+                            {
+                                <small class="text-muted">Contraseña generada: @contrasenaGeneradaNuevoUsuario</small>
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirmar Contraseña:</label>
+                            <InputText @bind-Value="nuevoUsuario.ConfirmarContrasena" class="form-control" 
+                                       type="password" required />
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <InputCheckbox @bind-Value="nuevoUsuario.EsAdmin" class="form-check-input" />
+                                <label class="form-check-label">
+                                    ¿Es Administrador?
+                                </label>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(modalErrorMessage))
+                        {
+                            <div class="alert alert-danger">@modalErrorMessage</div>
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                @onclick="() => MostrarModalCrearUsuario = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@if (MostrarModalEditarUsuario)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Usuario</h5>
+                    <button type="button" class="btn-close" @onclick="CancelarEditar"></button>
+                </div>
+                <EditForm Model="@usuarioEditando" OnValidSubmit="GuardarUsuario">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre:</label>
+                            <InputText @bind-Value="usuarioEditando.Nombre" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Apellido:</label>
+                            <InputText @bind-Value="usuarioEditando.Apellido" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email:</label>
+                            <InputText @bind-Value="usuarioEditando.Email" class="form-control" 
+                                       type="email" required />
+                        </div>
+                        @if (!string.IsNullOrEmpty(modalErrorMessage))
+                        {
+                            <div class="alert alert-danger">@modalErrorMessage</div>
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                @onclick="CancelarEditar">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@if (mostrarModalEliminar)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Eliminar Usuario</h5>
+                    <button type="button" class="btn-close" @onclick="CancelarEliminar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Está seguro de que desea eliminar al usuario '@usuarioAEliminar?.Nombre @usuarioAEliminar?.Apellido'?</p>
+                    <p>Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CancelarEliminar">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminar">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@if (mostrarModalContrasenaGenerada)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Contraseña Generada</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalContrasena"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Se ha generado una nueva contraseña para el usuario:</p>
+                    <div class="alert alert-info">
+                        <strong>@contrasenaGenerada</strong>
+                    </div>
+                    <p class="text-warning">
+                        <i class="oi oi-warning"></i> Por favor, comparta esta contraseña con el usuario de forma segura. 
+                        No se mostrará nuevamente.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarModalContrasena">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    private List<Usuario> usuarios = new();
+    private bool usuariosCargados = false;
+    private bool esAdministrador = false;
+    private string? errorMessage = null;
+    private string? modalErrorMessage = null;
+
+    private bool MostrarModalCrearUsuario = false;
+    private bool MostrarModalEditarUsuario = false;
+    private bool mostrarModalEliminar = false;
+    private bool mostrarModalContrasenaGenerada = false;
+
+    private NuevoUsuarioModel nuevoUsuario = new NuevoUsuarioModel();
+    private UsuarioEditandoModel usuarioEditando = new UsuarioEditandoModel();
+    private Usuario? usuarioAEliminar = null;
+    
+    private string contrasenaGenerada = "";
+    private string contrasenaGeneradaNuevoUsuario = "";
+
+    public class NuevoUsuarioModel
+    {
+        public string Nombre { get; set; } = "";
+        public string Apellido { get; set; } = "";
+        public string Email { get; set; } = "";
+        public DateTime FechaNacimiento { get; set; } = DateTime.Today.AddYears(-25);
+        public string Contrasena { get; set; } = "";
+        public string ConfirmarContrasena { get; set; } = "";
+        public bool EsAdmin { get; set; } = false;
+    }
+
+    public class UsuarioEditandoModel
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = "";
+        public string Apellido { get; set; } = "";
+        public string Email { get; set; } = "";
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await VerificarPermisos();
+        if (esAdministrador)
+        {
+            await CargarUsuarios();
+        }
+    }
+
+    private async Task VerificarPermisos()
+    {
+        if (SistemaServicio.UsuarioLogueado == null)
+        {
+            NavigationManager.NavigateTo("/");
+            return;
+        }
+
+        esAdministrador = SistemaServicio.UsuarioLogueado.Admin;
+    }
+
+    private async Task CargarUsuarios()
+    {
+        try
+        {
+            usuarios = SistemaServicio.ObtenerTodosLosUsuarios();
+            usuariosCargados = true;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cargar usuarios: {ex.Message}";
+            usuariosCargados = true;
+        }
+    }
+
+    private async Task CrearUsuario()
+    {
+        modalErrorMessage = null;
+
+        if (nuevoUsuario.Contrasena != nuevoUsuario.ConfirmarContrasena)
+        {
+            modalErrorMessage = "Las contraseñas no coinciden.";
+            return;
+        }
+
+        try
+        {
+            SistemaServicio.CrearUsuario(
+                nuevoUsuario.Nombre,
+                nuevoUsuario.Apellido,
+                nuevoUsuario.Email,
+                nuevoUsuario.FechaNacimiento,
+                nuevoUsuario.Contrasena,
+                nuevoUsuario.EsAdmin
+            );
+
+            await CargarUsuarios();
+            MostrarModalCrearUsuario = false;
+            nuevoUsuario = new NuevoUsuarioModel();
+            contrasenaGeneradaNuevoUsuario = "";
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            modalErrorMessage = ex.Message;
+        }
+    }
+
+    private void PrepararEditarUsuario(Usuario usuario)
+    {
+        usuarioEditando = new UsuarioEditandoModel
+        {
+            Id = usuario.Id,
+            Nombre = usuario.Nombre,
+            Apellido = usuario.Apellido,
+            Email = usuario.Email
+        };
+        modalErrorMessage = null;
+        MostrarModalEditarUsuario = true;
+    }
+
+    private async Task GuardarUsuario()
+    {
+        modalErrorMessage = null;
+
+        try
+        {
+            SistemaServicio.ActualizarUsuario(
+                usuarioEditando.Id,
+                usuarioEditando.Nombre,
+                usuarioEditando.Apellido,
+                usuarioEditando.Email
+            );
+
+            await CargarUsuarios();
+            MostrarModalEditarUsuario = false;
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            modalErrorMessage = ex.Message;
+        }
+    }
+
+    private void CancelarEditar()
+    {
+        MostrarModalEditarUsuario = false;
+        usuarioEditando = new UsuarioEditandoModel();
+        modalErrorMessage = null;
+    }
+
+    private async Task ToggleAdmin(Usuario usuario)
+    {
+        try
+        {
+            SistemaServicio.ModificarPermisoAdmin(usuario.Id, !usuario.Admin);
+            await CargarUsuarios();
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void PrepararEliminarUsuario(Usuario usuario)
+    {
+        usuarioAEliminar = usuario;
+        mostrarModalEliminar = true;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (usuarioAEliminar != null)
+        {
+            try
+            {
+                SistemaServicio.EliminarUsuario(usuarioAEliminar.Id);
+                await CargarUsuarios();
+                errorMessage = null;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
+
+        mostrarModalEliminar = false;
+        usuarioAEliminar = null;
+    }
+
+    private void CancelarEliminar()
+    {
+        mostrarModalEliminar = false;
+        usuarioAEliminar = null;
+    }
+
+    private async Task ReiniciarContrasena(Usuario usuario)
+    {
+        try
+        {
+            contrasenaGenerada = SistemaServicio.ReiniciarContrasena(usuario.Id);
+            mostrarModalContrasenaGenerada = true;
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void CerrarModalContrasena()
+    {
+        mostrarModalContrasenaGenerada = false;
+        contrasenaGenerada = "";
+    }
+
+    private void GenerarContrasenaParaNuevoUsuario()
+    {
+        contrasenaGeneradaNuevoUsuario = SistemaServicio.GenerarContrasenaAleatoria();
+        nuevoUsuario.Contrasena = contrasenaGeneradaNuevoUsuario;
+        nuevoUsuario.ConfirmarContrasena = contrasenaGeneradaNuevoUsuario;
+    }
+}

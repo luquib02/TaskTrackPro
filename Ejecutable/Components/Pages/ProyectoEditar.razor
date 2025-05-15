@@ -1,0 +1,477 @@
+@page "/proyectos/{IdProyecto:int}/editar"
+@using Dominio
+@inject SistemaServicio SistemaServicio
+@inject NavigationManager NavigationManager
+
+<PageTitle>Editar Proyecto</PageTitle>
+
+@if (proyecto == null)
+{
+    <p><em>Cargando proyecto...</em></p>
+}
+else
+{
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/proyectos">Proyectos</a></li>
+            <li class="breadcrumb-item"><a href="/proyectos/@IdProyecto">@proyecto.Nombre</a></li>
+            <li class="breadcrumb-item active">Editar</li>
+        </ol>
+    </nav>
+
+    <h1>Editar Proyecto</h1>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">@successMessage</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Información del Proyecto</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@proyectoModel" OnValidSubmit="GuardarProyecto">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Proyecto:</label>
+                            <InputText @bind-Value="proyectoModel.Nombre" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción:</label>
+                            <InputTextArea @bind-Value="proyectoModel.Descripcion" class="form-control"
+                                           rows="4" required maxlength="400" />
+                            <small class="text-muted">@proyectoModel.Descripcion.Length/400 caracteres</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Inicio:</label>
+                            <InputDate @bind-Value="proyectoModel.FechaInicio" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Fin:</label>
+                            <InputDate @bind-Value="proyectoModel.FechaFin" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="oi oi-check"></i> Guardar Cambios
+                        </button>
+                        <button type="button" class="btn btn-secondary ms-2" @onclick="CancelarEdicion">
+                            <i class="oi oi-x"></i> Cancelar
+                        </button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Administrador del Proyecto</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Administrador Actual:</strong> @proyecto.Roles.Manager.Nombre @proyecto.Roles.Manager.Apellido
+                    </div>
+                    @if (SistemaServicio.UsuarioLogueado.Admin)
+                    {
+                        <button class="btn btn-warning" @onclick="() => mostrarModalCambiarAdmin = true">
+                            <i class="oi oi-person"></i> Cambiar Administrador
+                        </button>
+                        <small class="text-muted d-block mt-2">
+                            Solo los administradores del sistema pueden cambiar el administrador del proyecto.
+                        </small>
+                    }
+                    else
+                    {
+                        <small class="text-muted">
+                            Solo los administradores del sistema pueden cambiar el administrador del proyecto.
+                        </small>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Miembros del Proyecto</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Miembros actuales:</h6>
+                    @if (!miembrosActuales.Any())
+                    {
+                        <p class="text-muted">No hay miembros adicionales en este proyecto.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group mb-3">
+                            @foreach (var miembro in miembrosActuales)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>
+                                        @miembro.Nombre @miembro.Apellido
+                                        <small class="text-muted">(@miembro.Email)</small>
+                                    </span>
+                                    <button class="btn btn-sm btn-danger" @onclick="() => QuitarMiembro(miembro)">
+                                        <i class="oi oi-x"></i> Quitar
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    <hr />
+
+                    <h6>Agregar nuevos miembros:</h6>
+                    @if (!usuariosDisponibles.Any())
+                    {
+                        <p class="text-muted">No hay usuarios disponibles para agregar.</p>
+                    }
+                    else
+                    {
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" placeholder="Buscar usuarios..."
+                                   @bind="busquedaUsuario" @bind:event="oninput" />
+                            <span class="input-group-text">
+                                <i class="oi oi-magnifying-glass"></i>
+                            </span>
+                        </div>
+
+                        <div class="list-group" style="max-height: 300px; overflow-y: auto;">
+                            @foreach (var usuario in usuariosFiltrados)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div>@usuario.Nombre @usuario.Apellido</div>
+                                        <small class="text-muted">@usuario.Email</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-success" @onclick="() => AgregarMiembro(usuario)">
+                                        <i class="oi oi-plus"></i> Agregar
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal para cambiar administrador -->
+@if (mostrarModalCambiarAdmin)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cambiar Administrador del Proyecto</h5>
+                    <button type="button" class="btn-close" @onclick="() => mostrarModalCambiarAdmin = false"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Seleccione el nuevo administrador del proyecto:</p>
+                    
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" placeholder="Buscar usuarios..."
+                               @bind="busquedaAdmin" @bind:event="oninput" />
+                        <span class="input-group-text">
+                            <i class="oi oi-magnifying-glass"></i>
+                        </span>
+                    </div>
+
+                    <div class="list-group" style="max-height: 400px; overflow-y: auto;">
+                        @foreach (var usuario in usuariosFiltradosAdmin)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center
+                                 @(usuario.Id == proyecto.Roles.Manager.Id ? "bg-light" : "")"
+                                 style="cursor: pointer;"
+                                 @onclick="() => SeleccionarNuevoAdmin(usuario)">
+                                <div>
+                                    <div>
+                                        @usuario.Nombre @usuario.Apellido
+                                        @if (usuario.Admin)
+                                        {
+                                            <span class="badge bg-primary ms-2">Admin Sistema</span>
+                                        }
+                                        @if (usuario.Id == proyecto.Roles.Manager.Id)
+                                        {
+                                            <span class="badge bg-success ms-2">Admin Actual</span>
+                                        }
+                                    </div>
+                                    <small class="text-muted">@usuario.Email</small>
+                                </div>
+                                <div>
+                                    @if (usuario.Id == nuevoAdminSeleccionado?.Id)
+                                    {
+                                        <i class="oi oi-check text-success"></i>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (nuevoAdminSeleccionado != null)
+                    {
+                        <div class="alert alert-info mt-3">
+                            <strong>Nuevo administrador seleccionado:</strong> 
+                            @nuevoAdminSeleccionado.Nombre @nuevoAdminSeleccionado.Apellido
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" 
+                            @onclick="() => mostrarModalCambiarAdmin = false">Cancelar</button>
+                    <button type="button" class="btn btn-primary" 
+                            @onclick="ConfirmarCambioAdmin"
+                            disabled="@(nuevoAdminSeleccionado == null || nuevoAdminSeleccionado.Id == proyecto.Roles.Manager.Id)">
+                        Confirmar Cambio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    [Parameter] public int IdProyecto { get; set; }
+
+    private Proyecto? proyecto = null;
+    private List<Usuario> miembrosActuales = new();
+    private List<Usuario> usuariosDisponibles = new();
+    private List<Usuario> usuariosFiltrados = new();
+    private List<Usuario> todosUsuarios = new();
+    private List<Usuario> usuariosFiltradosAdmin = new();
+    private string busquedaUsuario = "";
+    private string busquedaAdmin = "";
+    private string errorMessage = "";
+    private string successMessage = "";
+    private bool mostrarModalCambiarAdmin = false;
+    private Usuario? nuevoAdminSeleccionado = null;
+
+    private ProyectoModel proyectoModel = new ProyectoModel();
+
+    public class ProyectoModel
+    {
+        public string Nombre { get; set; } = "";
+        public string Descripcion { get; set; } = "";
+        public DateTime FechaInicio { get; set; }
+        public DateTime FechaFin { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            if (SistemaServicio.UsuarioLogueado == null)
+            {
+                NavigationManager.NavigateTo("/");
+                return;
+            }
+
+            proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
+
+            // Verificar que el usuario sea administrador del proyecto o administrador del sistema
+            if (!proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id) && 
+                !SistemaServicio.UsuarioLogueado.Admin)
+            {
+                NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
+                return;
+            }
+
+            // Cargar datos del proyecto en el modelo
+            proyectoModel.Nombre = proyecto.Nombre;
+            proyectoModel.Descripcion = proyecto.Descripcion;
+            proyectoModel.FechaInicio = proyecto.FechaInicio;
+            proyectoModel.FechaFin = proyecto.FechaFin;
+
+            // Cargar miembros actuales (excluyendo al administrador)
+            miembrosActuales = proyecto.Roles.Miembros
+                .Where(m => m.Id != proyecto.Roles.Manager.Id)
+                .ToList();
+
+            // Cargar todos los usuarios para el modal de cambio de admin
+            todosUsuarios = SistemaServicio.ObtenerTodosLosUsuarios();
+            usuariosFiltradosAdmin = todosUsuarios;
+
+            // Cargar usuarios disponibles (todos los usuarios menos los que ya están en el proyecto)
+            var idsEnProyecto = proyecto.Roles.Miembros.Select(m => m.Id).ToList();
+
+            usuariosDisponibles = todosUsuarios
+                .Where(u => !idsEnProyecto.Contains(u.Id))
+                .ToList();
+
+            usuariosFiltrados = usuariosDisponibles;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cargar datos: {ex.Message}";
+        }
+    }
+
+    private async Task GuardarProyecto()
+    {
+        try
+        {
+            errorMessage = "";
+            successMessage = "";
+
+            SistemaServicio.ActualizarProyecto(IdProyecto,
+                proyectoModel.Nombre,
+                proyectoModel.Descripcion,
+                proyectoModel.FechaInicio,
+                proyectoModel.FechaFin);
+
+            successMessage = "Proyecto actualizado correctamente.";
+            await Task.Delay(1500); // Mostrar el mensaje de éxito por un momento
+            NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al guardar proyecto: {ex.Message}";
+        }
+    }
+
+    private async Task AgregarMiembro(Usuario usuario)
+    {
+        try
+        {
+            errorMessage = "";
+            successMessage = "";
+
+            SistemaServicio.AgregarMiembrosProyecto(IdProyecto, new List<Usuario> { usuario });
+
+            successMessage = $"{usuario.Nombre} {usuario.Apellido} agregado al proyecto.";
+            await CargarDatos(); // Recargar los datos
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al agregar miembro: {ex.Message}";
+        }
+    }
+
+    private async Task QuitarMiembro(Usuario usuario)
+    {
+        try
+        {
+            errorMessage = "";
+            successMessage = "";
+
+            SistemaServicio.QuitarMiembrosProyecto(IdProyecto, new List<Usuario> { usuario });
+
+            successMessage = $"{usuario.Nombre} {usuario.Apellido} removido del proyecto.";
+            await CargarDatos(); // Recargar los datos
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al quitar miembro: {ex.Message}";
+        }
+    }
+
+    private void SeleccionarNuevoAdmin(Usuario usuario)
+    {
+        nuevoAdminSeleccionado = usuario;
+    }
+
+    private async Task ConfirmarCambioAdmin()
+    {
+        if (nuevoAdminSeleccionado == null || nuevoAdminSeleccionado.Id == proyecto.Roles.Manager.Id)
+            return;
+
+        try
+        {
+            errorMessage = "";
+            successMessage = "";
+
+            SistemaServicio.CambiarAdministradorProyecto(IdProyecto, nuevoAdminSeleccionado);
+
+            successMessage = $"El administrador del proyecto ha sido cambiado a {nuevoAdminSeleccionado.Nombre} {nuevoAdminSeleccionado.Apellido}.";
+            mostrarModalCambiarAdmin = false;
+            nuevoAdminSeleccionado = null;
+            
+            if (proyecto.Roles.Manager.Id == SistemaServicio.UsuarioLogueado.Id && 
+                nuevoAdminSeleccionado.Id != SistemaServicio.UsuarioLogueado.Id &&
+                !SistemaServicio.UsuarioLogueado.Admin)
+            {
+                await Task.Delay(2000);
+                NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
+            }
+            else
+            {
+                await CargarDatos();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cambiar administrador: {ex.Message}";
+        }
+    }
+
+    private void CancelarEdicion()
+    {
+        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
+    }
+
+    private string busquedaUsuarioAnterior = "";
+    private string busquedaAdminAnterior = "";
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (busquedaUsuario != busquedaUsuarioAnterior)
+        {
+            busquedaUsuarioAnterior = busquedaUsuario;
+            FiltrarUsuarios();
+            StateHasChanged();
+        }
+
+        if (busquedaAdmin != busquedaAdminAnterior)
+        {
+            busquedaAdminAnterior = busquedaAdmin;
+            FiltrarUsuariosAdmin();
+            StateHasChanged();
+        }
+    }
+
+    private void FiltrarUsuarios()
+    {
+        if (string.IsNullOrWhiteSpace(busquedaUsuario))
+        {
+            usuariosFiltrados = usuariosDisponibles;
+        }
+        else
+        {
+            var busquedaLower = busquedaUsuario.ToLower();
+            usuariosFiltrados = usuariosDisponibles
+                .Where(u => u.Nombre.ToLower().Contains(busquedaLower) ||
+                            u.Apellido.ToLower().Contains(busquedaLower) ||
+                            u.Email.ToLower().Contains(busquedaLower))
+                .ToList();
+        }
+    }
+
+    private void FiltrarUsuariosAdmin()
+    {
+        if (string.IsNullOrWhiteSpace(busquedaAdmin))
+        {
+            usuariosFiltradosAdmin = todosUsuarios;
+        }
+        else
+        {
+            var busquedaLower = busquedaAdmin.ToLower();
+            usuariosFiltradosAdmin = todosUsuarios
+                .Where(u => u.Nombre.ToLower().Contains(busquedaLower) ||
+                            u.Apellido.ToLower().Contains(busquedaLower) ||
+                            u.Email.ToLower().Contains(busquedaLower))
+                .ToList();
+        }
+    }
+}

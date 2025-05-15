@@ -1,0 +1,187 @@
+@page "/perfil"
+@using Dominio
+@inject SistemaServicio SistemaServicio
+
+<PageTitle>Mi Perfil</PageTitle>
+
+<h1>Mi Perfil</h1>
+
+@if (usuario == null)
+{
+    <p><em>Cargando...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información Personal</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@perfilModel" OnValidSubmit="ActualizarPerfil">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre:</label>
+                            <InputText @bind-Value="perfilModel.Nombre" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Apellido:</label>
+                            <InputText @bind-Value="perfilModel.Apellido" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email:</label>
+                            <InputText @bind-Value="perfilModel.Email" class="form-control" type="email" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Nacimiento:</label>
+                            <input type="date" value="@usuario.FechaNacimiento.ToString("yyyy-MM-dd")"
+                                   class="form-control" disabled />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rol:</label>
+                            <input type="text" value="@(usuario.Admin ? "Administrador" : "Usuario")"
+                                   class="form-control" disabled />
+                        </div>
+                        @if (!string.IsNullOrEmpty(mensajePerfil))
+                        {
+                            <div class="alert @(errorPerfil ? "alert-danger" : "alert-success")">
+                                @mensajePerfil
+                            </div>
+                        }
+                        <button type="submit" class="btn btn-primary">Actualizar Perfil</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Cambiar Contraseña</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@contrasenaModel" OnValidSubmit="CambiarContrasena">
+                        <div class="mb-3">
+                            <label class="form-label">Nueva Contraseña:</label>
+                            <InputText @bind-Value="contrasenaModel.NuevaContrasena"
+                                       class="form-control" type="password" required />
+                            <small class="form-text text-muted">
+                                La contraseña debe cumplir con los siguientes requisitos:
+                            </small>
+                            <ul class="small text-muted">
+                                <li>Mínimo 8 caracteres</li>
+                                <li>Al menos una letra mayúscula (A-Z)</li>
+                                <li>Al menos una letra minúscula (a-z)</li>
+                                <li>Al menos un número (0-9)</li>
+                                <li>Al menos un carácter especial ($!.,%*?&)</li>
+                            </ul>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirmar Contraseña:</label>
+                            <InputText @bind-Value="contrasenaModel.ConfirmarContrasena"
+                                       class="form-control" type="password" required />
+                        </div>
+                        @if (!string.IsNullOrEmpty(mensajeContrasena))
+                        {
+                            <div class="alert @(errorContrasena ? "alert-danger" : "alert-success")">
+                                @mensajeContrasena
+                            </div>
+                        }
+                        <button type="submit" class="btn btn-primary">Cambiar Contraseña</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private Usuario? usuario;
+    private PerfilModel perfilModel = new PerfilModel();
+    private ContrasenaModel contrasenaModel = new ContrasenaModel();
+
+    private string mensajePerfil = "";
+    private bool errorPerfil = false;
+
+    private string mensajeContrasena = "";
+    private bool errorContrasena = false;
+
+    public class PerfilModel
+    {
+        public string Nombre { get; set; } = "";
+        public string Apellido { get; set; } = "";
+        public string Email { get; set; } = "";
+    }
+
+    public class ContrasenaModel
+    {
+        public string NuevaContrasena { get; set; } = "";
+        public string ConfirmarContrasena { get; set; } = "";
+    }
+
+    protected override void OnInitialized()
+    {
+        usuario = SistemaServicio.ObtenerPerfilPropio();
+        perfilModel = new PerfilModel
+        {
+            Nombre = usuario.Nombre,
+            Apellido = usuario.Apellido,
+            Email = usuario.Email
+        };
+    }
+
+    private async Task ActualizarPerfil()
+    {
+        mensajePerfil = "";
+        errorPerfil = false;
+
+        try
+        {
+            SistemaServicio.ActualizarPerfilPropio(
+                perfilModel.Nombre,
+                perfilModel.Apellido,
+                perfilModel.Email
+            );
+
+            mensajePerfil = "Perfil actualizado correctamente.";
+            errorPerfil = false;
+
+            // Recargar los datos del usuario
+            usuario = SistemaServicio.ObtenerPerfilPropio();
+        }
+        catch (Exception ex)
+        {
+            mensajePerfil = ex.Message;
+            errorPerfil = true;
+        }
+    }
+
+    private async Task CambiarContrasena()
+    {
+        mensajeContrasena = "";
+        errorContrasena = false;
+
+        if (contrasenaModel.NuevaContrasena != contrasenaModel.ConfirmarContrasena)
+        {
+            mensajeContrasena = "Las contraseñas no coinciden.";
+            errorContrasena = true;
+            return;
+        }
+
+        try
+        {
+            SistemaServicio.CambiarContrasenaPropia(contrasenaModel.NuevaContrasena);
+            
+            mensajeContrasena = "Contraseña actualizada correctamente.";
+            errorContrasena = false;
+            
+            // Limpiar los campos
+            contrasenaModel = new ContrasenaModel();
+        }
+        catch (Exception ex)
+        {
+            mensajeContrasena = ex.Message;
+            errorContrasena = true;
+        }
+    }
+}

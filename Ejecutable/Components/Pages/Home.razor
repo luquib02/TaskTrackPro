@@ -1,7 +1,29 @@
-﻿@page "/"
+﻿@page "/home"
+@inject SistemaServicio SesionLogica
+@inject NavigationManager NavigationManager
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+@if (SesionLogica.UsuarioLogueado != null)
+{
+    <h1>Bienvenido, @SesionLogica.UsuarioLogueado.Nombre!</h1>
+    <p>Email: @SesionLogica.UsuarioLogueado.Email</p>
+}
+else
+{
+    <h1>Hello, world!</h1>
+    <p>Welcome to your new app.</p>
+}
 
-Welcome to your new app.
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        
+        // Solo redirigir si NO hay usuario logueado
+        if (SesionLogica.UsuarioLogueado == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+}

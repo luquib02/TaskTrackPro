@@ -1,0 +1,341 @@
+@page "/recursos"
+@using Dominio
+@inject SistemaServicio SistemaServicio
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<h3>Gestión de Recursos</h3>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (successMessage != null)
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+@if (isAdmin)
+{
+    <div class="row mb-3">
+        <div class="col">
+            <button class="btn btn-primary" @onclick="ShowCreateModal">
+                <i class="bi bi-plus-circle"></i> Nuevo Recurso
+            </button>
+        </div>
+    </div>
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="text" class="form-control" placeholder="Buscar por nombre..." @bind="searchTerm" @bind:event="oninput" />
+            <button class="btn btn-outline-secondary" type="button" @onclick="SearchResources">
+                <i class="bi bi-search"></i> Buscar
+            </button>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <select class="form-select" @onchange="FilterByType">
+            <option value="">Todos los tipos</option>
+            @foreach (var tipo in Enum.GetValues<TipoRecurso>())
+            {
+                <option value="@tipo">@tipo</option>
+            }
+        </select>
+    </div>
+</div>
+
+@if (recursos == null)
+{
+    <p><em>Cargando recursos...</em></p>
+}
+else if (recursos.Count == 0)
+{
+    <p>No se encontraron recursos.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Tipo</th>
+                @if (isAdmin)
+                {
+                    <th>Acciones</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recurso in recursos)
+            {
+                <tr>
+                    <td>@recurso.IdRecurso</td>
+                    <td>@recurso.Nombre</td>
+                    <td>@recurso.Descripcion</td>
+                    <td>
+                        <span class="badge @GetBadgeClass(recurso.Tipo)">@recurso.Tipo</span>
+                    </td>
+                    @if (isAdmin)
+                    {
+                        <td>
+                            <button class="btn btn-sm btn-warning" @onclick="() => ShowEditModal(recurso)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" @onclick="() => ConfirmDelete(recurso)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (showModal)
+{
+    <div class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@modalTitle</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <EditForm Model="@editingRecurso" OnValidSubmit="@SaveRecurso">
+                    <DataAnnotationsValidator />
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre</label>
+                            <InputText id="nombre" class="form-control" @bind-Value="editingRecurso.Nombre" />
+                            <ValidationMessage For="@(() => editingRecurso.Nombre)" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción</label>
+                            <InputTextArea id="descripcion" class="form-control" @bind-Value="editingRecurso.Descripcion" rows="3" />
+                            <ValidationMessage For="@(() => editingRecurso.Descripcion)" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="tipo" class="form-label">Tipo</label>
+                            <InputSelect id="tipo" class="form-select" @bind-Value="editingRecurso.Tipo">
+                                @foreach (var tipo in Enum.GetValues<TipoRecurso>())
+                                {
+                                    <option value="@tipo">@tipo</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => editingRecurso.Tipo)" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Recurso>? recursos;
+    private bool isAdmin = false;
+    private string? errorMessage;
+    private string? successMessage;
+    private string searchTerm = "";
+    
+    private bool showModal = false;
+    private string modalTitle = "";
+    private Recurso editingRecurso = new Recurso();
+    private bool isEdit = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            ClearMessages();
+            
+            var usuarioLogueado = SistemaServicio.UsuarioLogueado;
+            if (usuarioLogueado == null)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+            
+            isAdmin = usuarioLogueado.Admin;
+            
+            await LoadResources();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cargar los recursos: {ex.Message}";
+        }
+    }
+
+    private async Task LoadResources()
+    {
+        try
+        {
+            recursos = SistemaServicio.ObtenerTodosLosRecursos();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cargar los recursos: {ex.Message}";
+        }
+    }
+
+    private void ShowCreateModal()
+    {
+        ClearMessages();
+        modalTitle = "Crear Nuevo Recurso";
+        editingRecurso = new Recurso();
+        isEdit = false;
+        showModal = true;
+    }
+
+    private void ShowEditModal(Recurso recurso)
+    {
+        ClearMessages();
+        modalTitle = "Editar Recurso";
+        try
+        {
+            var recursoActual = SistemaServicio.ObtenerRecurso(recurso.IdRecurso);
+            editingRecurso = new Recurso
+            {
+                IdRecurso = recursoActual.IdRecurso,
+                Nombre = recursoActual.Nombre,
+                Descripcion = recursoActual.Descripcion,
+                Tipo = recursoActual.Tipo
+            };
+            isEdit = true;
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cargar el recurso: {ex.Message}";
+        }
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+        editingRecurso = new Recurso();
+    }
+
+    private async Task SaveRecurso()
+    {
+        try
+        {
+            ClearMessages();
+            
+            if (isEdit)
+            {
+                SistemaServicio.ActualizarRecurso(editingRecurso.IdRecurso, editingRecurso.Nombre, 
+                    editingRecurso.Descripcion, editingRecurso.Tipo);
+                successMessage = "Recurso actualizado exitosamente.";
+            }
+            else
+            {
+                SistemaServicio.CrearRecurso(editingRecurso.Nombre, editingRecurso.Descripcion, 
+                    editingRecurso.Tipo);
+                successMessage = "Recurso creado exitosamente.";
+            }
+            
+            CloseModal();
+            await LoadResources();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al guardar el recurso: {ex.Message}";
+        }
+    }
+
+    private async Task ConfirmDelete(Recurso recurso)
+    {
+        var confirm = await JSRuntime.InvokeAsync<bool>("confirm", 
+            $"¿Está seguro que desea eliminar el recurso '{recurso.Nombre}'?");
+        
+        if (confirm)
+        {
+            await DeleteRecurso(recurso.IdRecurso);
+        }
+    }
+
+    private async Task DeleteRecurso(int id)
+    {
+        try
+        {
+            ClearMessages();
+            SistemaServicio.EliminarRecurso(id);
+            successMessage = "Recurso eliminado exitosamente.";
+            await LoadResources();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el recurso: {ex.Message}";
+        }
+    }
+
+    private void SearchResources()
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            LoadResources();
+        }
+        else
+        {
+            try
+            {
+                recursos = SistemaServicio.BuscarRecursosPorNombre(searchTerm);
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"Error al buscar recursos: {ex.Message}";
+            }
+        }
+    }
+
+    private void FilterByType(ChangeEventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(e.Value?.ToString()))
+            {
+                LoadResources();
+            }
+            else if (Enum.TryParse<TipoRecurso>(e.Value.ToString(), out var tipo))
+            {
+                recursos = SistemaServicio.ObtenerRecursosPorTipo(tipo);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al filtrar recursos: {ex.Message}";
+        }
+    }
+
+    private string GetBadgeClass(TipoRecurso tipo)
+    {
+        return tipo switch
+        {
+            TipoRecurso.HUMANO => "bg-primary",
+            TipoRecurso.SOFTWARE => "bg-success",
+            TipoRecurso.INFRAESTRUCTURA => "bg-warning text-dark",
+            TipoRecurso.OTRO => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private void ClearMessages()
+    {
+        errorMessage = null;
+        successMessage = null;
+    }
+}

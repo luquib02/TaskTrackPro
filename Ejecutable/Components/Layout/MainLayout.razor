@@ -1,5 +1,6 @@
 ﻿@inherits LayoutComponentBase
-
+@inject SistemaServicio SistemaServicio
+@inject NavigationManager NavigationManager
 <div class="page">
     <div class="sidebar">
         <NavMenu/>
@@ -7,9 +8,14 @@
 
     <main>
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            @if (SistemaServicio.UsuarioLogueado != null)
+            {
+                <i class="bi bi-person-circle"></i>
+                <span class="me-3">
+                    @SistemaServicio.UsuarioLogueado.Nombre @SistemaServicio.UsuarioLogueado.Apellido
+                </span>
+            }
         </div>
-
         <article class="content px-4">
             @Body
         </article>
@@ -21,3 +27,17 @@
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // Verify user authentication asynchronously
+        if (SistemaServicio.UsuarioLogueado == null)
+        {
+            // Use async navigation method
+            await InvokeAsync(() => NavigationManager.NavigateTo("/", true));
+        }
+        await base.OnInitializedAsync();
+    }
+
+}
