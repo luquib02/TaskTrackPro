@@ -144,11 +144,7 @@ public class Proyecto
     {
         return Roles?.Manager?.Id ?? 0;
     }
-
-    public List<int> ObtenerMiembrosIds()
-    {
-        return Roles?.Miembros?.Select(m => m.Id).ToList() ?? new List<int>();
-    }
+    
 
     public bool EsAdministrador(int usuarioId)
     {

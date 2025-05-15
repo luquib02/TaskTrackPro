@@ -5,7 +5,7 @@ namespace DominioTest;
 
 [TestClass]
 [TestSubject(typeof(Roles))]
-public class RolTest
+public class RolesTest
 {
     private Roles rol;
     private static Usuario usuario0;

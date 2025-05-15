@@ -288,27 +288,4 @@
         mostrarModalEliminar = false;
         proyectoAEliminar = null;
     }
-
-    private async Task EliminarProyecto(int proyectoId)
-    {
-        if (await ConfirmarEliminar())
-        {
-            try
-            {
-                SistemaServicio.EliminarProyecto(proyectoId);
-                await CargarProyectos();
-            }
-            catch (Exception ex)
-            {
-                errorMessage = $"Error al eliminar proyecto: {ex.Message}";
-            }
-        }
-    }
-
-    private async Task<bool> ConfirmarEliminar()
-    {
-        // En una implementación real, aquí se mostraría un diálogo de confirmación
-        // Por ahora, retornamos true
-        return await Task.FromResult(true);
-    }
 }

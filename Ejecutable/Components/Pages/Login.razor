@@ -2,7 +2,6 @@
 @layout LoginLayout
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
-@rendermode InteractiveServer
 
 <div class="container mt-5">
     <div class="row justify-content-center">
@@ -62,7 +61,6 @@
         if (firstRender)
         {
             this.firstRender = false;
-            // Verificar si el usuario ya está autenticado
             if (SistemaServicio.UsuarioLogueado != null)
             {
                 NavigationManager.NavigateTo("/home");

@@ -11,62 +11,25 @@
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Clase.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Proyecto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Proyecto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Rol.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Roles.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/NotificacionTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/NotificacionTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/ProyectoTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/ProyectoTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/RecursoTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/RecursoTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/RolTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/RolTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/UsuarioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/UsuarioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/LogoutButton.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Layout/LogoutButton.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DominioTest/RolTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/RolesTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/LogoutButton.razor" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/MainLayout.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Layout/MainLayout.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Counter.razor" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/MiPerfil.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/MiPerfil.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ModalConfirmacion.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ModalConfirmacion.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Notificaciones.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Notificaciones.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoGantt.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoGantt.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Proyectos.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Proyectos.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Recursos.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Recursos.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Usuarios.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Usuarios.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Weather.razor" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/NotificacionServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/NotificacionServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/ProyectoServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/ProyectoServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/RecursoServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/RecursoServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/SistemaServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/SistemaServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/TareaServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/TareaServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/NotificacionMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/NotificacionMemoria.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/RecursoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/RecursoMemoria.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/RepositorioTests/NotificacionMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/NotificacionMemoriaTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/RepositorioTests/ProyectoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/ProyectoMemoriaTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -90,12 +53,12 @@
     &quot;assignee&quot;: &quot;luquib02&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/IngSoft-DA1/290790_310417_297560.git&quot;,
-    &quot;accountId&quot;: &quot;5ed988c4-442e-4c18-86ad-536e05a717ad&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/IngSoft-DA1/290790_310417_297560.git",
+    "accountId": "1449a018-c10c-426f-9794-2cd4cec4e3ce"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///AIAssistantSnippet." root0="SKIP_HIGHLIGHTING" />
@@ -126,7 +89,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     ".NET Launch Settings Profile.Ejecutable: IIS Express.executor": "Run",
-    ".NET Launch Settings Profile.Ejecutable: http.executor": "Run",
+    ".NET Launch Settings Profile.Ejecutable: http.executor": "Debug",
     ".NET Launch Settings Profile.Ejecutable: https.executor": "Debug",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -215,6 +178,7 @@
       <workItem from="1747093456221" duration="91000" />
       <workItem from="1747093572608" duration="967000" />
       <workItem from="1747244205820" duration="7013000" />
+      <workItem from="1747315106132" duration="3113000" />
     </task>
     <servers />
   </component>

@@ -1,12 +1,9 @@
-﻿@using Logica;
-@inject SistemaServicio SistemaServicio
+﻿@inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
-@implements IDisposable
-@rendermode InteractiveServer
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">TaskTrackPro</a>
+        <a class="navbar-brand">TaskTrackPro</a>
         <button title="Navigation menu" class="navbar-toggler">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -110,10 +107,5 @@
     {
         SistemaServicio.Logout();
         NavigationManager.NavigateTo("/", true);
-    }
-
-    public void Dispose()
-    {
-        timer?.Dispose();
     }
 }
