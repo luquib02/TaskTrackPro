@@ -69,9 +69,15 @@ else
                             <InputText @bind-Value="contrasenaModel.NuevaContrasena"
                                        class="form-control" type="password" required />
                             <small class="form-text text-muted">
-                                La contraseña debe tener al menos 8 caracteres, incluir mayúsculas,
-                                minúsculas, números y caracteres especiales.
+                                La contraseña debe cumplir con los siguientes requisitos:
                             </small>
+                            <ul class="small text-muted">
+                                <li>Mínimo 8 caracteres</li>
+                                <li>Al menos una letra mayúscula (A-Z)</li>
+                                <li>Al menos una letra minúscula (a-z)</li>
+                                <li>Al menos un número (0-9)</li>
+                                <li>Al menos un carácter especial ($!.,%*?&)</li>
+                            </ul>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Confirmar Contraseña:</label>
@@ -168,10 +174,10 @@ else
         try
         {
             SistemaServicio.CambiarContrasenaPropia(contrasenaModel.NuevaContrasena);
-
+            
             mensajeContrasena = "Contraseña actualizada correctamente.";
             errorContrasena = false;
-
+            
             // Limpiar los campos
             contrasenaModel = new ContrasenaModel();
         }
@@ -181,4 +187,5 @@ else
             errorContrasena = true;
         }
     }
+}
 }

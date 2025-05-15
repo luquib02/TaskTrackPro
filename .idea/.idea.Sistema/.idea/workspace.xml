@@ -10,13 +10,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Usuarios.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Usuarios.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/MiPerfil.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/MiPerfil.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/SistemaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/SistemaServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/UsuarioServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/UsuarioServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
