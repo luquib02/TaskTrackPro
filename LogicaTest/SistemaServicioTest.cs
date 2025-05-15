@@ -280,7 +280,7 @@ namespace Logica.Test
             
             
             var notificaciones = _sistemaServicio.ObtenerNotificacionesUsuario(_admin.Id);
-            Assert.IsTrue(notificaciones.Any(n => n.Mensaje.Contains("tarea crítica")));
+            Assert.IsTrue(notificaciones.Any(n => n.Mensaje.Contains("ha sido retrasada")));
         }
         
         #endregion
