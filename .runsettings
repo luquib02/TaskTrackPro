@@ -10,6 +10,8 @@
 <DataCollector friendlyName="XPlat Code Coverage">
 <Configuration>
 <ExcludeByFile>**/*Migrations/*.cs,**/Program.cs,**/*DbContext.cs,**/*Context.cs</ExcludeByFile>
+<ExcludeByAttribute>*.Test*</ExcludeByAttribute>
+<ExcludeByFile>**/*Test*.cs,**/*.Tests.cs</ExcludeByFile>
 <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
 </Configuration>
 </DataCollector>
