@@ -337,7 +337,6 @@ namespace LogicaTest
         [TestMethod]
         public void ReiniciarContrasena_ConUsuarioAdminLogueado_DebeReiniciarContrasena()
         {
-            
             _usuarioServicio.Login("admin@test.com", "Admin123@");
             var usuario = _usuarioServicio.CrearUsuario("Test", "User", "test@test.com",
                 new DateTime(1990, 1, 1), "Test123@");
@@ -375,6 +374,39 @@ namespace LogicaTest
     
             
             _usuarioServicio.ReiniciarContrasena(999);
+        }
+        [TestMethod]
+        public void ActualizarPerfilPropio_ConUsuarioLogueado_DebeActualizarPerfil()
+        {
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+        
+            _usuarioServicio.ActualizarPerfilPropio("NuevoNombre", "NuevoApellido", "admin@test.com");
+            
+            var usuario = _usuarioServicio.ObtenerPerfilPropio();
+            Assert.AreEqual("NuevoNombre", usuario.Nombre);
+            Assert.AreEqual("NuevoApellido", usuario.Apellido);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void ActualizarPerfilPropio_EmailYaExistente_DebeArrojarExcepcion()
+        {
+            var user = _usuarioServicio.CrearUsuario("Test", "User", "test@test.com", 
+                new DateTime(1990, 1, 1), "Test123@");
+        
+            _usuarioServicio.Logout();
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+            
+            _usuarioServicio.ActualizarPerfilPropio("Admin", "Test", "test@test.com");
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void ObtenerPerfilPropio_SinUsuarioLogueado_DebeArrojarExcepcion()
+        {
+            _usuarioServicio.Logout();
+        
+            _usuarioServicio.ObtenerPerfilPropio();
         }
     }
 }

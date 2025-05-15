@@ -298,5 +298,32 @@ namespace LogicaTest
             Assert.IsFalse(tarea1.RecursosAsignados.Contains(recurso));
             Assert.IsFalse(tarea2.RecursosAsignados.Contains(recurso));
         }
+        [TestMethod]
+        public void DesasignarRecursoDeTodosLosProyectos_RecursoAsignadoAMultiplesProyectos_DebeDesasignar()
+        {
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+            var recurso = _recursoServicio.CrearRecurso("Recurso Test", "Desc", TipoRecurso.SOFTWARE);
+        
+            // Crear dos proyectos con tareas y asignar el recurso a ambos
+            var proyecto1 = _proyectoServicio.CrearProyecto("Proyecto1", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
+            var tarea1 = new Tarea { Titulo = "Tarea1", Duracion = 5 };
+            _proyectoServicio.AgregarTarea(proyecto1.IdProyecto, tarea1);
+            tarea1.AsignarRecurso(recurso);
+        
+            var proyecto2 = _proyectoServicio.CrearProyecto("Proyecto2", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
+            var tarea2 = new Tarea { Titulo = "Tarea2", Duracion = 3 };
+            _proyectoServicio.AgregarTarea(proyecto2.IdProyecto, tarea2);
+            tarea2.AsignarRecurso(recurso);
+        
+            // Eliminar el recurso (invoca DesasignarRecursoDeTodosLosProyectos)
+            _recursoServicio.EliminarRecurso(recurso.IdRecurso);
+        
+            // Verificar que el recurso fue desasignado de ambas tareas
+            var tareas1 = _proyectoServicio.ObtenerTareasProyecto(proyecto1.IdProyecto);
+            var tareas2 = _proyectoServicio.ObtenerTareasProyecto(proyecto2.IdProyecto);
+        
+            Assert.AreEqual(0, tareas1[0].RecursosAsignados.Count);
+            Assert.AreEqual(0, tareas2[0].RecursosAsignados.Count);
+        }
     }
 }

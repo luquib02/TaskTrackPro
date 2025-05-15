@@ -286,5 +286,48 @@ namespace Logica.Test
             var notificaciones = _notificacionServicio.ObtenerNotificacionesUsuario(_usuario1.Id);
             Assert.AreEqual(0, notificaciones.Count);
         }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void ValidarUsuarioLogueado_SinUsuario_DebeArrojarExcepcion()
+        {
+            // Asegurarse que no hay usuario logueado
+            _usuarioServicio.Logout();
+        
+            // Intentar obtener notificaciones sin estar logueado
+            _notificacionServicio.ObtenerNotificacionesUsuario(1);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void EliminarNotificacion_NotificacionNoExiste_DebeArrojarExcepcion()
+        {
+            _usuarioServicio.Login("user1@test.com", "User123@");
+        
+            // Intentar eliminar notificación inexistente
+            _notificacionServicio.EliminarNotificacion(999);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void MarcarNotificacionComoLeida_NotificacionNoExiste_DebeArrojarExcepcion()
+        {
+            _usuarioServicio.Login("user1@test.com", "User123@");
+        
+            // Intentar marcar como leída notificación inexistente
+            _notificacionServicio.MarcarNotificacionComoLeida(999);
+        }
+
+        [TestMethod]
+        public void EliminarNotificacion_UsuarioAdminEliminarDeOtroUsuario_DebeEliminar()
+        {
+            _usuarioServicio.Login("admin@test.com", "Admin123@");
+            _notificacionServicio.NotificarPersonalizada(_usuario1, "Notificación prueba");
+        
+            var notificaciones = _notificacionRepo.ObtenerPorUsuario(_usuario1.Id);
+            _notificacionServicio.EliminarNotificacion(notificaciones[0].idNotificacion);
+        
+            var notificacionesActualizadas = _notificacionRepo.ObtenerPorUsuario(_usuario1.Id);
+            Assert.AreEqual(0, notificacionesActualizadas.Count);
+        }
     }
 }
