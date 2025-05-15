@@ -9,6 +9,9 @@
     <ItemGroup>
       <ProjectReference Include="..\Logica\Logica.csproj" />
       <ProjectReference Include="..\Repositorio\Repositorio.csproj" />
+        <Content Update="wwwroot\*">        
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>    
+        </Content>
     </ItemGroup>
 
 </Project>
