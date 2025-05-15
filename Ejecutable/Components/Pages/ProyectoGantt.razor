@@ -185,18 +185,39 @@ else
                                         <!-- Líneas de dependencia -->
                                         @foreach (var dependencia in tarea.Dependencias)
                                         {
+                                            var tipoDep = tarea.ObtenerTipoDependencia(dependencia);
                                             var inicioDep = ObtenerFechaInicioTarea(dependencia);
-                                            var finDep = inicioDep.AddDays(dependencia.Duracion);
-                                            var diasDesdeDep = (finDep - proyecto.FechaInicio).Days;
                                             
-                                            <svg class="gantt-dependency" 
-                                                 style="position: absolute; left: @((diasDesdeDep * escalaPixeles))px; top: 0; width: @(((diasDesdeInicio - diasDesdeDep) * escalaPixeles))px; height: 40px;">
-                                                <path d="M 0 20 L @(((diasDesdeInicio - diasDesdeDep) * escalaPixeles)) 20"
-                                                      stroke="@(esCritica ? "#dc3545" : "#6c757d")" 
-                                                      stroke-width="2" 
-                                                      fill="none"
-                                                      marker-end="url(#arrowhead-@(esCritica ? "critica" : "normal"))" />
-                                            </svg>
+                                            if (tipoDep == Tarea.TipoDependencia.FinAInicio)
+                                            {
+                                                // FS: Línea desde el fin de la dependencia hasta el inicio de esta tarea
+                                                var finDep = inicioDep.AddDays(dependencia.Duracion);
+                                                var diasDesdeDep = (finDep - proyecto.FechaInicio).Days;
+                                                
+                                                <svg class="gantt-dependency" 
+                                                     style="position: absolute; left: @((diasDesdeDep * escalaPixeles))px; top: 0; width: @(((diasDesdeInicio - diasDesdeDep) * escalaPixeles))px; height: 40px;">
+                                                    <path d="M 0 20 L @(((diasDesdeInicio - diasDesdeDep) * escalaPixeles)) 20"
+                                                          stroke="@(esCritica ? "#dc3545" : "#6c757d")" 
+                                                          stroke-width="2" 
+                                                          fill="none"
+                                                          marker-end="url(#arrowhead-@(esCritica ? "critica" : "normal"))" />
+                                                </svg>
+                                            }
+                                            else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
+                                            {
+                                                // SS: Línea desde el inicio de la dependencia hasta el inicio de esta tarea
+                                                var diasDesdeDepInicio = (inicioDep - proyecto.FechaInicio).Days;
+                                                
+                                                <svg class="gantt-dependency" 
+                                                     style="position: absolute; left: @((diasDesdeDepInicio * escalaPixeles))px; top: 0; width: @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles))px; height: 40px;">
+                                                    <path d="M 0 10 Q 0 20 10 20 L @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles - 10)) 20 Q @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles)) 20 @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles)) 30"
+                                                          stroke="@(esCritica ? "#dc3545" : "#28a745")" 
+                                                          stroke-width="2" 
+                                                          fill="none"
+                                                          stroke-dasharray="4 2"
+                                                          marker-end="url(#arrowhead-ss-@(esCritica ? "critica" : "normal"))" />
+                                                </svg>
+                                            }
                                         }
                                     </div>
                                 </div>
@@ -222,16 +243,25 @@ else
                                             refX="10" refY="3.5" orient="auto">
                                         <polygon points="0 0, 10 3.5, 0 7" fill="#6c757d" />
                                     </marker>
+                                    <marker id="arrowhead-ss-critica" markerWidth="10" markerHeight="7" 
+                                            refX="10" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#dc3545" />
+                                    </marker>
+                                    <marker id="arrowhead-ss-normal" markerWidth="10" markerHeight="7" 
+                                            refX="10" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#28a745" />
+                                    </marker>
                                 </defs>
                             </svg>
                         </div>
                     }
                 </div>
                 <div class="card-footer">
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center flex-wrap">
                         <span class="badge bg-danger me-2">Tarea Crítica</span>
                         <span class="badge bg-secondary me-2">Tarea Normal</span>
-                        <span class="text-muted">Las flechas indican dependencias entre tareas</span>
+                        <span class="me-2"><strong>→</strong> Dependencia Fin a Inicio (FS)</span>
+                        <span class="me-2"><strong style="color: #28a745;">- - →</strong> Dependencia Inicio a Inicio (SS)</span>
                     </div>
                 </div>
             </div>
@@ -498,15 +528,29 @@ else
             return proyecto.FechaInicio;
         }
 
-        // Calcular la fecha de inicio basada en las dependencias
+        // Calcular la fecha de inicio basada en las dependencias y sus tipos
         var fechaMaxima = proyecto.FechaInicio;
         foreach (var dependencia in tarea.Dependencias)
         {
+            var tipoDep = tarea.ObtenerTipoDependencia(dependencia);
             var inicioDep = ObtenerFechaInicioTarea(dependencia);
-            var finDep = inicioDep.AddDays(dependencia.Duracion);
-            if (finDep > fechaMaxima)
+            
+            if (tipoDep == Tarea.TipoDependencia.FinAInicio)
             {
-                fechaMaxima = finDep;
+                // FS: Esta tarea inicia después de que termine la dependencia
+                var finDep = inicioDep.AddDays(dependencia.Duracion);
+                if (finDep > fechaMaxima)
+                {
+                    fechaMaxima = finDep;
+                }
+            }
+            else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
+            {
+                // SS: Esta tarea puede iniciar al mismo tiempo que la dependencia
+                if (inicioDep > fechaMaxima)
+                {
+                    fechaMaxima = inicioDep;
+                }
             }
         }
         

@@ -253,9 +253,16 @@ namespace Logica
             _tareaServicio.MarcarTareaCompletada(proyectoId, tarea, fechaFinalizacion);
         }
         
+        // Método sobrecargado que acepta tipo de dependencia
+        public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo)
+        {
+            _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, tipo);
+        }
+        
+        // Método original para mantener compatibilidad (usa FinAInicio por defecto)
         public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia)
         {
-            _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia);
+            _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, Tarea.TipoDependencia.FinAInicio);
         }
         
         public void AsignarRecursosTarea(int proyectoId, Tarea tarea, List<Recurso> recursos)

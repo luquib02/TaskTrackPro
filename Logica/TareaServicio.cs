@@ -128,7 +128,7 @@ namespace Logica
             RecalcularFechasProyecto(proyectoId);
         }
         
-        public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia)
+        public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo = Tarea.TipoDependencia.FinAInicio)
         {
             ValidarUsuarioLogueado();
             
@@ -144,7 +144,7 @@ namespace Logica
             if (CreaDependenciaCircular(tarea, tareaPrevia))
                 throw new InvalidOperationException("Se detectó una dependencia circular.");
                 
-            tarea.AgregarDependencia(tareaPrevia);
+            tarea.AgregarDependencia(tareaPrevia, tipo);
             _proyectoRepo.Actualizar(proyecto);
             RecalcularFechasProyecto(proyectoId);
         }
@@ -277,15 +277,26 @@ namespace Logica
                     // Verificar si todas las dependencias ya fueron procesadas
                     if (tarea.Dependencias.All(d => procesadas.Contains(d)))
                     {
-                        int maxFinDependencias = 0;
-                        if (tarea.Dependencias.Any())
+                        int earlyStart = 0;
+                        
+                        foreach (var dependencia in tarea.Dependencias)
                         {
-                            maxFinDependencias = tarea.Dependencias
-                                .Max(d => tareasInfo[d].EarlyFinish);
+                            var tipoDependencia = tarea.ObtenerTipoDependencia(dependencia);
+                            
+                            if (tipoDependencia == Tarea.TipoDependencia.FinAInicio)
+                            {
+                                // FS: El inicio de esta tarea es después del fin de la dependencia
+                                earlyStart = Math.Max(earlyStart, tareasInfo[dependencia].EarlyFinish);
+                            }
+                            else if (tipoDependencia == Tarea.TipoDependencia.InicioAInicio)
+                            {
+                                // SS: El inicio de esta tarea puede ser simultáneo con el inicio de la dependencia
+                                earlyStart = Math.Max(earlyStart, tareasInfo[dependencia].EarlyStart);
+                            }
                         }
                         
-                        tareasInfo[tarea].EarlyStart = maxFinDependencias;
-                        tareasInfo[tarea].EarlyFinish = maxFinDependencias + tarea.Duracion;
+                        tareasInfo[tarea].EarlyStart = earlyStart;
+                        tareasInfo[tarea].EarlyFinish = earlyStart + tarea.Duracion;
                         
                         procesadas.Add(tarea);
                         cambio = true;
@@ -329,9 +340,26 @@ namespace Logica
                     {
                         if (sucesores.Any())
                         {
-                            // El LateFinish es el mínimo LateStart de los sucesores
-                            tareasInfo[tarea].LateFinish = sucesores
-                                .Min(s => tareasInfo[s].LateStart);
+                            int lateFinish = tiempoFinalizacionProyecto;
+                            
+                            foreach (var sucesor in sucesores)
+                            {
+                                var tipoDependencia = sucesor.ObtenerTipoDependencia(tarea);
+                                
+                                if (tipoDependencia == Tarea.TipoDependencia.FinAInicio)
+                                {
+                                    // FS: El fin de esta tarea debe ser antes del inicio del sucesor
+                                    lateFinish = Math.Min(lateFinish, tareasInfo[sucesor].LateStart);
+                                }
+                                else if (tipoDependencia == Tarea.TipoDependencia.InicioAInicio)
+                                {
+                                    // SS: El inicio de esta tarea debe ser antes o al mismo tiempo que el inicio del sucesor
+                                    // Por lo tanto, el fin tardío es el inicio tardío del sucesor + duración de esta tarea
+                                    lateFinish = Math.Min(lateFinish, tareasInfo[sucesor].LateStart + tarea.Duracion);
+                                }
+                            }
+                            
+                            tareasInfo[tarea].LateFinish = lateFinish;
                         }
                         else if (!tareasSinSucesores.Contains(tarea))
                         {

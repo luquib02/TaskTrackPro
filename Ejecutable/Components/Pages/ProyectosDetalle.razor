@@ -158,7 +158,18 @@ else
                                 <td>
                                     @if (tarea.Dependencias.Any())
                                     {
-                                        @string.Join(", ", tarea.Dependencias.Select(d => d.Titulo))
+                                        <ul class="list-unstyled mb-0">
+                                            @foreach (var dep in tarea.Dependencias)
+                                            {
+                                                var tipo = tarea.ObtenerTipoDependencia(dep);
+                                                <li>
+                                                    @dep.Titulo
+                                                    <span class="badge @(tipo == Tarea.TipoDependencia.FinAInicio ? "bg-info" : "bg-warning")">
+                                                        @(tipo == Tarea.TipoDependencia.FinAInicio ? "FS" : "SS")
+                                                    </span>
+                                                </li>
+                                            }
+                                        </ul>
                                     }
                                     else
                                     {
@@ -247,13 +258,51 @@ else
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Tareas Previas (Dependencias):</label>
-                            <select multiple="multiple" @bind="tareasPreviasSeleccionadas" class="form-select" size="5">
-                                @foreach (var tarea in tareas)
-                                {
-                                    <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
-                                }
-                            </select>
-                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <select @onchange="OnTareaPreviaSeleccionada" class="form-select">
+                                        <option value="">-- Seleccione una tarea --</option>
+                                        @foreach (var tarea in tareas)
+                                        {
+                                            <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select @bind="tipoDependenciaNueva" class="form-select">
+                                        <option value="@Tarea.TipoDependencia.FinAInicio">Fin a Inicio (FS)</option>
+                                        <option value="@Tarea.TipoDependencia.InicioAInicio">Inicio a Inicio (SS)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-primary mt-2" @onclick="AgregarDependenciaALista">
+                                <i class="oi oi-plus"></i> Agregar Dependencia
+                            </button>
+                            
+                            @if (dependenciasSeleccionadas.Any())
+                            {
+                                <div class="mt-3">
+                                    <h6>Dependencias seleccionadas:</h6>
+                                    <ul class="list-group">
+                                        @foreach (var dep in dependenciasSeleccionadas)
+                                        {
+                                            var tarea = tareas.FirstOrDefault(t => t.GetHashCode() == dep.TareaPredecedoraId);
+                                            if (tarea != null)
+                                            {
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <span>
+                                                        @tarea.Titulo - 
+                                                        @(dep.Tipo == Tarea.TipoDependencia.FinAInicio ? "Fin a Inicio (FS)" : "Inicio a Inicio (SS)")
+                                                    </span>
+                                                    <button type="button" class="btn btn-sm btn-danger" @onclick="() => QuitarDependencia(dep)">
+                                                        <i class="oi oi-x"></i>
+                                                    </button>
+                                                </li>
+                                            }
+                                        }
+                                    </ul>
+                                </div>
+                            }
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Recursos Asignados:</label>
@@ -350,15 +399,26 @@ else
     private bool EsAdministrador = false;
     private bool MostrarModalTarea = false;
 
+    // Variables del modelo
     private TareaModel nuevaTarea = new TareaModel();
     private TareaEditModel tareaEditando = new TareaEditModel();
-    private int[] tareasPreviasSeleccionadas = Array.Empty<int>();
-    private int[] tareasPreviasEditando = Array.Empty<int>();
+    private List<DependenciaModel> dependenciasSeleccionadas = new List<DependenciaModel>();
+    private List<DependenciaModel> dependenciasEditando = new List<DependenciaModel>();
+    private int tareaSeleccionadaTemp = 0;
+    private Tarea.TipoDependencia tipoDependenciaNueva = Tarea.TipoDependencia.FinAInicio;
     private int[] recursosSeleccionados = Array.Empty<int>();
     private int[] recursosEditando = Array.Empty<int>();
     private int tareasCompletadas = 0;
     private int totalTareas = 0;
     private bool mostrarModalEditarTarea = false;
+    private int[] tareasPreviasEditando = Array.Empty<int>();
+
+    // Clase para manejar dependencias en la UI
+    public class DependenciaModel
+    {
+        public int TareaPredecedoraId { get; set; }
+        public Tarea.TipoDependencia Tipo { get; set; }
+    }
 
     public class TareaModel
     {
@@ -423,6 +483,42 @@ else
         }
     }
 
+    private void OnTareaPreviaSeleccionada(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int tareaId))
+        {
+            tareaSeleccionadaTemp = tareaId;
+        }
+    }
+    
+    private void AgregarDependenciaALista()
+    {
+        if (tareaSeleccionadaTemp > 0)
+        {
+            var existente = dependenciasSeleccionadas.FirstOrDefault(d => d.TareaPredecedoraId == tareaSeleccionadaTemp);
+            if (existente != null)
+            {
+                existente.Tipo = tipoDependenciaNueva;
+            }
+            else
+            {
+                dependenciasSeleccionadas.Add(new DependenciaModel
+                {
+                    TareaPredecedoraId = tareaSeleccionadaTemp,
+                    Tipo = tipoDependenciaNueva
+                });
+            }
+            
+            tareaSeleccionadaTemp = 0;
+            tipoDependenciaNueva = Tarea.TipoDependencia.FinAInicio;
+        }
+    }
+    
+    private void QuitarDependencia(DependenciaModel dep)
+    {
+        dependenciasSeleccionadas.Remove(dep);
+    }
+
     private async Task CrearTarea()
     {
         try
@@ -434,15 +530,15 @@ else
             await CargarProyecto();
             var nuevaTareaCreada = tareas.Last(); // Obtener la última tarea creada
 
-            // Si se seleccionaron tareas previas, agregar las dependencias
-            if (tareasPreviasSeleccionadas.Any())
+            // Si se seleccionaron tareas previas, agregar las dependencias con sus tipos
+            if (dependenciasSeleccionadas.Any())
             {
-                foreach (var tareaIdHash in tareasPreviasSeleccionadas)
+                foreach (var dep in dependenciasSeleccionadas)
                 {
-                    var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
+                    var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == dep.TareaPredecedoraId);
                     if (tareaPrevia != null)
                     {
-                        SistemaServicio.AgregarDependenciaTarea(IdProyecto, nuevaTareaCreada, tareaPrevia);
+                        SistemaServicio.AgregarDependenciaTarea(IdProyecto, nuevaTareaCreada, tareaPrevia, dep.Tipo);
                     }
                 }
             }
@@ -472,7 +568,7 @@ else
             // Cerrar el modal y limpiar el formulario
             MostrarModalTarea = false;
             nuevaTarea = new TareaModel();
-            tareasPreviasSeleccionadas = Array.Empty<int>();
+            dependenciasSeleccionadas.Clear();
             recursosSeleccionados = Array.Empty<int>();
         }
         catch (Exception ex)

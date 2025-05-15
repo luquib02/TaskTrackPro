@@ -10,12 +10,21 @@ public class Tarea
         RETRASADA,
         CANCELADA
     }
+    
+    public enum TipoDependencia
+    {
+        FinAInicio = 0,    // FS - La tarea B no puede empezar hasta que termine la tarea A (por defecto)
+        InicioAInicio = 1  // SS - La tarea B puede empezar cuando empiece la tarea A
+    }
+    
     private string _titulo;
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
     private readonly List<Recurso> _recursosAsignados = new List<Recurso>();
     private readonly List<Tarea> _dependencias = new List<Tarea>();
+    private readonly Dictionary<Tarea, TipoDependencia> _tiposDependencias = new Dictionary<Tarea, TipoDependencia>();
+    
     public string Titulo
     {
         get => _titulo;
@@ -28,6 +37,7 @@ public class Tarea
             _titulo = value;
         }
     }
+    
     public string Descripcion
     {
         get => _descripcion;
@@ -40,6 +50,7 @@ public class Tarea
             _descripcion = value;
         }
     }
+    
     public int Duracion
     {
         get => _duracion;
@@ -52,6 +63,7 @@ public class Tarea
             _duracion = value;
         }
     }
+    
     public EstadoTarea Estado { get; private set; }
     
     public DateTime FechaInicioEstimada
@@ -61,19 +73,47 @@ public class Tarea
     }
     
     public IReadOnlyCollection<Tarea> Dependencias => _dependencias.AsReadOnly();
-        
-    public void AgregarDependencia(Tarea tareaPrevia)
+    
+    public void AgregarDependencia(Tarea tareaPrevia, TipoDependencia tipo = TipoDependencia.FinAInicio)
     {
         if (tareaPrevia == null)
         {
             throw new ArgumentException("La tarea dependiente no puede ser nula");
         }
-            
+        
         if (!_dependencias.Contains(tareaPrevia))
         {
             _dependencias.Add(tareaPrevia);
+            _tiposDependencias[tareaPrevia] = tipo;
+        }
+        else
+        {
+            // Si ya existe, actualizar el tipo
+            _tiposDependencias[tareaPrevia] = tipo;
         }
     }
+    
+    public TipoDependencia ObtenerTipoDependencia(Tarea tareaPrevia)
+    {
+        return _tiposDependencias.ContainsKey(tareaPrevia) 
+            ? _tiposDependencias[tareaPrevia] 
+            : TipoDependencia.FinAInicio;
+    }
+    
+    public void QuitarDependencia(Tarea tareaPrevia)
+    {
+        if (tareaPrevia == null)
+        {
+            throw new ArgumentException("La tarea dependiente no puede ser nula");
+        }
+        
+        if (_dependencias.Contains(tareaPrevia))
+        {
+            _dependencias.Remove(tareaPrevia);
+            _tiposDependencias.Remove(tareaPrevia);
+        }
+    }
+    
     public void actualizarEstado(EstadoTarea nuevoEstado)
     {
         Estado = nuevoEstado;
@@ -96,6 +136,7 @@ public class Tarea
             _recursosAsignados.Add(recurso);
         }
     }
+    
     public void DesasignarRecurso(Recurso recurso)
     {
         if (recurso == null)
@@ -109,5 +150,3 @@ public class Tarea
         }
     }
 }
-    
-    
