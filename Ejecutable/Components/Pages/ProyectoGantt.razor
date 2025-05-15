@@ -44,7 +44,6 @@ else
     </div>
 
     <div class="row">
-        <!-- Panel de Estado -->
         <div class="col-md-4 mb-4">
             <div class="card">
                 <div class="card-header bg-primary text-white">
@@ -133,8 +132,7 @@ else
                 </div>
             </div>
         </div>
-
-        <!-- Diagrama de Gantt -->
+        
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
@@ -148,7 +146,6 @@ else
                     else
                     {
                         <div class="gantt-container">
-                            <!-- Header con días/semanas -->
                             <div class="gantt-header">
                                 <div class="gantt-task-list-header"></div>
                                 <div class="gantt-timeline-header">
@@ -158,8 +155,7 @@ else
                                     }
                                 </div>
                             </div>
-
-                            <!-- Tareas -->
+                            
                             @foreach (var tarea in tareasOrdenadas)
                             {
                                 var esCritica = tareasCriticas.Contains(tarea);
@@ -176,8 +172,6 @@ else
                                              style="left: @((diasDesdeInicio * escalaPixeles))px; width: @((tarea.Duracion * escalaPixeles))px;">
                                             <span class="gantt-bar-label">@tarea.Duracion d</span>
                                         </div>
-                                        
-                                        <!-- Líneas de dependencia -->
                                         @foreach (var dependencia in tarea.Dependencias)
                                         {
                                             var tipoDep = tarea.ObtenerTipoDependencia(dependencia);
@@ -185,7 +179,6 @@ else
                                             
                                             if (tipoDep == Tarea.TipoDependencia.FinAInicio)
                                             {
-                                                // FS: Línea desde el fin de la dependencia hasta el inicio de esta tarea
                                                 var finDep = inicioDep.AddDays(dependencia.Duracion);
                                                 var diasDesdeDep = (finDep - proyecto.FechaInicio).Days;
                                                 
@@ -200,7 +193,6 @@ else
                                             }
                                             else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
                                             {
-                                                // SS: Línea desde el inicio de la dependencia hasta el inicio de esta tarea
                                                 var diasDesdeDepInicio = (inicioDep - proyecto.FechaInicio).Days;
                                                 
                                                 <svg class="gantt-dependency" 
@@ -441,12 +433,11 @@ else
     private List<Tarea> tareasOrdenadas = new();
     private DateTime fechaFinalizacion;
     private int diasTotales = 0;
-    private double escalaPixeles = 16; // píxeles por día
+    private double escalaPixeles = 16;
     private int tareaSeleccionadaId = 0;
-
-    // Niveles de zoom predefinidos
+    
     private readonly double[] nivelesZoom = { 8, 12, 16, 24, 32 };
-    private int nivelZoomActual = 2; // Comienza en 16px por día
+    private int nivelZoomActual = 2;
 
     protected override async Task OnInitializedAsync()
     {
@@ -471,7 +462,6 @@ else
             tareasNoClickas = tareas.Where(t => !tareasCriticas.Contains(t)).ToList();
             diasTotales = (int)(fechaFinalizacion - proyecto.FechaInicio).TotalDays;
             
-            // Ordenar tareas topológicamente para mostrarlas en orden correcto
             tareasOrdenadas = OrdenarTareasTopologicamente(tareas);
         }
         catch (Exception ex)
@@ -506,8 +496,6 @@ else
 
     private void ImprimirDiagrama()
     {
-        // Esta función activará la ventana de impresión del navegador
-        // En una implementación real, se podría usar JavaScript interop
         NavigationManager.NavigateTo($"javascript:window.print();", forceLoad: true);
     }
 
@@ -522,8 +510,7 @@ else
         {
             return proyecto.FechaInicio;
         }
-
-        // Calcular la fecha de inicio basada en las dependencias y sus tipos
+        
         var fechaMaxima = proyecto.FechaInicio;
         foreach (var dependencia in tarea.Dependencias)
         {
@@ -532,7 +519,6 @@ else
             
             if (tipoDep == Tarea.TipoDependencia.FinAInicio)
             {
-                // FS: Esta tarea inicia después de que termine la dependencia
                 var finDep = inicioDep.AddDays(dependencia.Duracion);
                 if (finDep > fechaMaxima)
                 {
@@ -541,7 +527,6 @@ else
             }
             else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
             {
-                // SS: Esta tarea puede iniciar al mismo tiempo que la dependencia
                 if (inicioDep > fechaMaxima)
                 {
                     fechaMaxima = inicioDep;
@@ -561,7 +546,7 @@ else
         void VisitarTarea(Tarea tarea)
         {
             if (enProceso.Contains(tarea))
-                return; // Evitar ciclos
+                return;
 
             if (visitadas.Contains(tarea))
                 return;

@@ -1,4 +1,5 @@
 @page "/proyectos/{IdProyecto:int}"
+@using System.Runtime.InteropServices
 @using Dominio
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
@@ -464,8 +465,7 @@ else
         }
         catch (Exception ex)
         {
-            // En producción, manejar el error apropiadamente
-            NavigationManager.NavigateTo("/proyectos");
+            throw new ApplicationException("Se ha producido un error en la aplicación al intentar cargar los proyectos.");
         }
     }
 
@@ -477,8 +477,7 @@ else
         }
         catch (Exception ex)
         {
-            // Manejar error
-            recursosDisponibles = new List<Recurso>();
+            throw new ApplicationException("Se ha producido un error en la aplicación al intentar cargar los recursos.");
         }
     }
 
@@ -524,12 +523,10 @@ else
         {
             SistemaServicio.CrearTarea(IdProyecto, nuevaTarea.Titulo, nuevaTarea.Descripcion,
                 nuevaTarea.Duracion, nuevaTarea.FechaInicio);
-
-            // Recargar para obtener la tarea recién creada
+            
             await CargarProyecto();
-            var nuevaTareaCreada = tareas.Last(); // Obtener la última tarea creada
-
-            // Si se seleccionaron tareas previas, agregar las dependencias con sus tipos
+            var nuevaTareaCreada = tareas.Last();
+            
             if (dependenciasSeleccionadas.Any())
             {
                 foreach (var dep in dependenciasSeleccionadas)
@@ -541,8 +538,6 @@ else
                     }
                 }
             }
-
-            // Si se seleccionaron recursos, asignarlos a la tarea
             if (recursosSeleccionados.Any())
             {
                 var recursosAAsignar = new List<Recurso>();
@@ -572,7 +567,7 @@ else
         }
         catch (Exception ex)
         {
-            // Manejar error
+            throw new ApplicationException("Se ha producido un error en la aplicación al intentar crear una tarea.");
         }
     }
 
@@ -585,7 +580,7 @@ else
         }
         catch (Exception ex)
         {
-            // Manejar error
+            throw new ApplicationException("Se ha producido un error en la aplicación al intentar marcar la tarea como marcada.");
         }
     }
 
@@ -610,10 +605,8 @@ else
             FechaInicio = tarea.FechaInicioEstimada
         };
         
-        // Convertir dependencias a array de IDs
         tareasPreviasEditando = tarea.Dependencias.Select(d => d.GetHashCode()).ToArray();
         
-        // Convertir recursos asignados a array de IDs
         recursosEditando = tarea.RecursosAsignados.Select(r => r.IdRecurso).ToArray();
         
         mostrarModalEditarTarea = true;
@@ -625,13 +618,11 @@ else
         {
             if (tareaEditando.TareaOriginal == null) return;
 
-            // Actualizar los campos básicos de la tarea
             tareaEditando.TareaOriginal.Titulo = tareaEditando.Titulo;
             tareaEditando.TareaOriginal.Descripcion = tareaEditando.Descripcion;
             tareaEditando.TareaOriginal.Duracion = tareaEditando.Duracion;
             tareaEditando.TareaOriginal.FechaInicioEstimada = tareaEditando.FechaInicio;
-
-            // Para las dependencias, por ahora solo podemos agregar nuevas
+            
             foreach (var tareaIdHash in tareasPreviasEditando)
             {
                 var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
@@ -640,9 +631,6 @@ else
                     tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia);
                 }
             }
-
-            // Actualizar recursos asignados
-            // Primero, obtenemos los recursos que hay que desasignar
             var recursosActuales = tareaEditando.TareaOriginal.RecursosAsignados.ToList();
             var recursosADesasignar = recursosActuales.Where(r => !recursosEditando.Contains(r.IdRecurso)).ToList();
             
@@ -650,8 +638,7 @@ else
             {
                 SistemaServicio.DesasignarRecursosTarea(IdProyecto, tareaEditando.TareaOriginal, recursosADesasignar);
             }
-
-            // Luego, asignamos los nuevos recursos
+            
             var recursosAAsignar = new List<Recurso>();
             foreach (var recursoId in recursosEditando)
             {
@@ -666,14 +653,11 @@ else
             {
                 SistemaServicio.AsignarRecursosTarea(IdProyecto, tareaEditando.TareaOriginal, recursosAAsignar);
             }
-
-            // Actualizar la tarea
+            
             SistemaServicio.ActualizarTarea(IdProyecto, tareaEditando.TareaOriginal);
-
-            // Recargar el proyecto
+            
             await CargarProyecto();
 
-            // Cerrar el modal
             mostrarModalEditarTarea = false;
             tareaEditando = new TareaEditModel();
             tareasPreviasEditando = Array.Empty<int>();
@@ -681,7 +665,7 @@ else
         }
         catch (Exception ex)
         {
-            // Manejar error
+            throw new ApplicationException("Se ha producido un error en la aplicación al editar la tarea.");
         }
     }
 }

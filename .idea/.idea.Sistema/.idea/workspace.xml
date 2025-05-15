@@ -9,28 +9,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Proyecto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Proyecto.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Rol.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Roles.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/RolTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/RolesTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/LogoutButton.razor" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/MainLayout.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Layout/MainLayout.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/MiPerfil.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/MiPerfil.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Notificaciones.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Notificaciones.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoGantt.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoGantt.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Usuarios.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Usuarios.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
-    </list>
+    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -178,7 +157,7 @@
       <workItem from="1747093456221" duration="91000" />
       <workItem from="1747093572608" duration="967000" />
       <workItem from="1747244205820" duration="7013000" />
-      <workItem from="1747315106132" duration="3113000" />
+      <workItem from="1747315106132" duration="3768000" />
     </task>
     <servers />
   </component>

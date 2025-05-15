@@ -104,7 +104,6 @@ else
     }
 }
 
-<!-- Modal para crear usuario -->
 @if (MostrarModalCrearUsuario)
 {
     <div class="modal show d-block" tabindex="-1">
@@ -178,7 +177,6 @@ else
     <div class="modal-backdrop fade show"></div>
 }
 
-<!-- Modal para editar usuario -->
 @if (MostrarModalEditarUsuario)
 {
     <div class="modal show d-block" tabindex="-1">
@@ -220,7 +218,6 @@ else
     <div class="modal-backdrop fade show"></div>
 }
 
-<!-- Modal para confirmar eliminación -->
 @if (mostrarModalEliminar)
 {
     <div class="modal show d-block" tabindex="-1">
@@ -244,7 +241,6 @@ else
     <div class="modal-backdrop fade show"></div>
 }
 
-<!-- Modal para contraseña generada -->
 @if (mostrarModalContrasenaGenerada)
 {
     <div class="modal show d-block" tabindex="-1">
@@ -487,20 +483,6 @@ else
     {
         mostrarModalContrasenaGenerada = false;
         contrasenaGenerada = "";
-    }
-
-    private async Task CopiarContrasena()
-    {
-        try
-        {
-            // Nota: En Blazor Server, copiar al portapapeles requiere JavaScript interop
-            // Por ahora solo mostraremos un mensaje
-            errorMessage = "Contraseña lista para copiar: " + contrasenaGenerada;
-        }
-        catch (Exception ex)
-        {
-            errorMessage = ex.Message;
-        }
     }
 
     private void GenerarContrasenaParaNuevoUsuario()

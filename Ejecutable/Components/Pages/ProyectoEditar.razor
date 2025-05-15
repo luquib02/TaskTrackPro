@@ -398,17 +398,16 @@ else
             mostrarModalCambiarAdmin = false;
             nuevoAdminSeleccionado = null;
             
-            // Si el usuario actual ya no es administrador del proyecto, redirigir
             if (proyecto.Roles.Manager.Id == SistemaServicio.UsuarioLogueado.Id && 
                 nuevoAdminSeleccionado.Id != SistemaServicio.UsuarioLogueado.Id &&
                 !SistemaServicio.UsuarioLogueado.Admin)
             {
-                await Task.Delay(2000); // Dar tiempo para ver el mensaje
+                await Task.Delay(2000);
                 NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
             }
             else
             {
-                await CargarDatos(); // Recargar los datos
+                await CargarDatos();
             }
         }
         catch (Exception ex)

@@ -102,7 +102,6 @@ else
     </table>
 }
 
-<!-- Modal para crear/editar recurso -->
 @if (showModal)
 {
     <div class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);" tabindex="-1">
@@ -164,7 +163,6 @@ else
         {
             ClearMessages();
             
-            // Verificar si el usuario está logueado y es admin
             var usuarioLogueado = SistemaServicio.UsuarioLogueado;
             if (usuarioLogueado == null)
             {
@@ -174,7 +172,6 @@ else
             
             isAdmin = usuarioLogueado.Admin;
             
-            // Cargar todos los recursos usando el método existente
             await LoadResources();
         }
         catch (Exception ex)
