@@ -63,11 +63,6 @@ namespace Repositorio
             return _recursos.Remove(recurso);
         }
 
-        public bool ExisteRecurso(int id)
-        {
-            return _recursos.Any(r => r.IdRecurso == id);
-        }
-
         public List<Recurso> BuscarPorNombre(string nombre)
         {
             if (string.IsNullOrEmpty(nombre))

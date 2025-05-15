@@ -50,7 +50,6 @@ namespace Logica.Test
         [TestMethod]
         public void NotificarCambioTareaCritica_ConDatosValidos_DebeCrearNotificaciones()
         {
-            
             var tarea = new Tarea
             {
                 Titulo = "Tarea Crítica",
@@ -59,9 +58,7 @@ namespace Logica.Test
             };
             string tipoModificacion = "modificada";
             
-            
             _notificacionServicio.NotificarCambioTareaCritica(_proyecto, tarea, tipoModificacion);
-            
             
             var notificacionesAdmin = _notificacionRepo.ObtenerPorUsuario(_admin.Id);
             var notificacionesUsuario1 = _notificacionRepo.ObtenerPorUsuario(_usuario1.Id);
@@ -103,7 +100,6 @@ namespace Logica.Test
         [TestMethod]
         public void NotificarRetrasoTarea_ConDatosValidos_DebeCrearNotificaciones()
         {
-            
             var tarea = new Tarea
             {
                 Titulo = "Tarea Retrasada",
@@ -131,7 +127,7 @@ namespace Logica.Test
         [TestMethod]
         public void NotificarCambioFechaProyecto_ConRetraso_DebeNotificarCorrectamente()
         {
-            
+           
             var fechaAnterior = DateTime.Today.AddDays(30);
             var nuevaFecha = DateTime.Today.AddDays(35);
             _notificacionServicio.NotificarCambioFechaProyecto(_proyecto, nuevaFecha, fechaAnterior);

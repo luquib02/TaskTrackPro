@@ -80,23 +80,5 @@ namespace Repositorio
             proyecto.agregarTarea(tarea);
             return true;
         }
-
-        public bool QuitarTareaDeProyecto(int proyectoId, Tarea tarea)
-        {
-            var proyecto = ObtenerPorId(proyectoId);
-            
-            if (proyecto == null)
-            {
-                return false;
-            }
-            
-            proyecto.quitarTarea(tarea);
-            return true;
-        }
-
-        public bool ExisteProyecto(int id)
-        {
-            return _proyectos.Any(p => p.IdProyecto == id);
-        }
     }
 }

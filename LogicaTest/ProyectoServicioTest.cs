@@ -42,18 +42,15 @@ namespace LogicaTest
         [TestMethod]
         public void CrearProyecto_ConUsuarioLogueado_DebeCrearProyecto()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             string nombre = "Proyecto Test";
             string descripcion = "Descripción del proyecto";
             DateTime fechaInicio = DateTime.Today;
             DateTime fechaFin = DateTime.Today.AddDays(30);
             
-            // Act
             var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, 
                 fechaFin, new List<Usuario> { _normalUser2 });
             
-            // Assert
             Assert.IsNotNull(proyecto);
             Assert.AreEqual(nombre, proyecto.Nombre);
             Assert.AreEqual(descripcion, proyecto.Descripcion);
@@ -63,7 +60,6 @@ namespace LogicaTest
         [TestMethod]
         public void ActualizarProyecto_ConPermisoAdmin_DebeActualizarProyecto()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Original", "Descripción original",
                 DateTime.Today, DateTime.Today.AddDays(30));
@@ -73,11 +69,9 @@ namespace LogicaTest
             DateTime nuevaFechaInicio = DateTime.Today.AddDays(1);
             DateTime nuevaFechaFin = DateTime.Today.AddDays(40);
             
-            // Act
             _proyectoServicio.ActualizarProyecto(proyecto.IdProyecto, nuevoNombre, nuevaDescripcion,
                 nuevaFechaInicio, nuevaFechaFin);
             
-            // Assert
             var proyectoActualizado = _proyectoRepo.ObtenerPorId(proyecto.IdProyecto);
             Assert.AreEqual(nuevoNombre, proyectoActualizado.Nombre);
             Assert.AreEqual(nuevaDescripcion, proyectoActualizado.Descripcion);
@@ -89,7 +83,6 @@ namespace LogicaTest
         [ExpectedException(typeof(InvalidOperationException))]
         public void ActualizarProyecto_SinPermiso_DebeArrojarExcepcion()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30));
@@ -97,7 +90,6 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user2@test.com", "User123@");
             
-            // Act
             _proyectoServicio.ActualizarProyecto(proyecto.IdProyecto, "Nuevo nombre", "Nueva desc",
                 DateTime.Today, DateTime.Today.AddDays(30));
         }
@@ -105,22 +97,18 @@ namespace LogicaTest
         [TestMethod]
         public void EliminarProyecto_ConPermiso_DebeEliminarProyecto()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30));
             
-            // Act
             _proyectoServicio.EliminarProyecto(proyecto.IdProyecto);
             
-            // Assert
             Assert.IsNull(_proyectoRepo.ObtenerPorId(proyecto.IdProyecto));
         }
         
         [TestMethod]
         public void ObtenerProyecto_ConPermisoLectura_DebeRetornarProyecto()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30), new List<Usuario> { _normalUser2 });
@@ -128,10 +116,8 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user2@test.com", "User123@");
             
-            // Act
             var proyectoObtenido = _proyectoServicio.ObtenerProyecto(proyecto.IdProyecto);
             
-            // Assert
             Assert.IsNotNull(proyectoObtenido);
             Assert.AreEqual(proyecto.IdProyecto, proyectoObtenido.IdProyecto);
         }
@@ -140,7 +126,6 @@ namespace LogicaTest
         [ExpectedException(typeof(InvalidOperationException))]
         public void ObtenerProyecto_SinPermiso_DebeArrojarExcepcion()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30));
@@ -152,14 +137,12 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user3@test.com", "User123@");
             
-            // Act
             _proyectoServicio.ObtenerProyecto(proyecto.IdProyecto);
         }
         
         [TestMethod]
         public void ObtenerProyectosUsuario_DebeRetornarProyectosDelUsuario()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto1 = _proyectoServicio.CrearProyecto("Proyecto 1", "Desc",
                 DateTime.Today, DateTime.Today.AddDays(30));
@@ -174,10 +157,9 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user1@test.com", "User123@");
             
-            // Act
             var proyectos = _proyectoServicio.ObtenerProyectosUsuario();
             
-            // Assert
+            
             Assert.AreEqual(3, proyectos.Count);
             Assert.IsTrue(proyectos.Any(p => p.IdProyecto == proyecto1.IdProyecto));
             Assert.IsTrue(proyectos.Any(p => p.IdProyecto == proyecto2.IdProyecto));
@@ -187,7 +169,6 @@ namespace LogicaTest
         [TestMethod]
         public void ObtenerTodosLosProyectos_ConAdmin_DebeRetornarTodos()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             _proyectoServicio.CrearProyecto("Proyecto 1", "Desc", DateTime.Today, DateTime.Today.AddDays(30));
             
@@ -198,10 +179,8 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             _usuarioServicio.Login("admin@test.com", "Admin123@");
             
-            // Act
             var proyectos = _proyectoServicio.ObtenerTodosLosProyectos();
             
-            // Assert
             Assert.AreEqual(2, proyectos.Count);
         }
         
@@ -209,25 +188,20 @@ namespace LogicaTest
         [ExpectedException(typeof(InvalidOperationException))]
         public void ObtenerTodosLosProyectos_SinAdmin_DebeArrojarExcepcion()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             
-            // Act
             _proyectoServicio.ObtenerTodosLosProyectos();
         }
         
         [TestMethod]
         public void AgregarMiembros_ConPermiso_DebeAgregarMiembros()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30));
-                
-            // Act
+            
             _proyectoServicio.AgregarMiembros(proyecto.IdProyecto, new List<Usuario> { _normalUser2 });
             
-            // Assert
             var proyectoActualizado = _proyectoRepo.ObtenerPorId(proyecto.IdProyecto);
             Assert.IsTrue(proyectoActualizado.Roles.Miembros.Any(m => m.Id == _normalUser2.Id));
         }
@@ -235,15 +209,12 @@ namespace LogicaTest
         [TestMethod]
         public void QuitarMiembros_ConPermiso_DebeQuitarMiembros()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30), new List<Usuario> { _normalUser2 });
-                
-            // Act
+            
             _proyectoServicio.QuitarMiembros(proyecto.IdProyecto, new List<Usuario> { _normalUser2 });
             
-            // Assert
             var proyectoActualizado = _proyectoRepo.ObtenerPorId(proyecto.IdProyecto);
             Assert.IsFalse(proyectoActualizado.Roles.Miembros.Any(m => m.Id == _normalUser2.Id));
         }
@@ -251,15 +222,12 @@ namespace LogicaTest
         [TestMethod]
         public void CambiarAdministrador_ConPermiso_DebeCambiarAdministrador()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30), new List<Usuario> { _normalUser2 });
-                
-            // Act
+            
             _proyectoServicio.CambiarAdministrador(proyecto.IdProyecto, _normalUser2);
             
-            // Assert
             var proyectoActualizado = _proyectoRepo.ObtenerPorId(proyecto.IdProyecto);
             Assert.AreEqual(_normalUser2.Id, proyectoActualizado.Roles.Manager.Id);
         }
@@ -267,7 +235,6 @@ namespace LogicaTest
         [TestMethod]
         public void AgregarTarea_ConPermiso_DebeAgregarTarea()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30));
@@ -280,10 +247,8 @@ namespace LogicaTest
                 FechaInicioEstimada = DateTime.Today
             };
             
-            // Act
             _proyectoServicio.AgregarTarea(proyecto.IdProyecto, tarea);
             
-            // Assert
             var proyectoActualizado = _proyectoRepo.ObtenerPorId(proyecto.IdProyecto);
             Assert.AreEqual(1, proyectoActualizado.Tareas.Count);
             Assert.AreEqual("Tarea Test", proyectoActualizado.Tareas[0].Titulo);
@@ -292,7 +257,6 @@ namespace LogicaTest
         [TestMethod]
         public void QuitarTarea_ConPermiso_DebeQuitarTarea()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30));
@@ -307,10 +271,8 @@ namespace LogicaTest
             
             _proyectoServicio.AgregarTarea(proyecto.IdProyecto, tarea);
             
-            // Act
             _proyectoServicio.QuitarTarea(proyecto.IdProyecto, tarea);
             
-            // Assert
             var proyectoActualizado = _proyectoRepo.ObtenerPorId(proyecto.IdProyecto);
             Assert.AreEqual(0, proyectoActualizado.Tareas.Count);
         }
@@ -318,7 +280,6 @@ namespace LogicaTest
         [TestMethod]
         public void ObtenerTareasProyecto_ConPermisoLectura_DebeRetornarTareas()
         {
-            // Arrange
             _usuarioServicio.Login("user1@test.com", "User123@");
             var proyecto = _proyectoServicio.CrearProyecto("Proyecto Test", "Descripción",
                 DateTime.Today, DateTime.Today.AddDays(30), new List<Usuario> { _normalUser2 });
@@ -342,10 +303,10 @@ namespace LogicaTest
             _usuarioServicio.Logout();
             _usuarioServicio.Login("user2@test.com", "User123@");
             
-            // Act
+            
             var tareas = _proyectoServicio.ObtenerTareasProyecto(proyecto.IdProyecto);
             
-            // Assert
+            
             Assert.AreEqual(2, tareas.Count);
         }
     }
