@@ -1,7 +1,4 @@
 using Dominio;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Repositorio
 {
@@ -16,7 +13,6 @@ namespace Repositorio
 
         public Proyecto Agregar(Proyecto proyecto)
         {
-            // Asignamos el siguiente ID
             int nuevoId = _proyectos.Count > 0 
                 ? _proyectos.Max(p => p.IdProyecto) + 1 
                 : 1;

@@ -30,13 +30,15 @@
 </div>
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        // Verificar si el usuario está autenticado
+        // Verify user authentication asynchronously
         if (SistemaServicio.UsuarioLogueado == null)
         {
-            NavigationManager.NavigateTo("/");
+            // Use async navigation method
+            await InvokeAsync(() => NavigationManager.NavigateTo("/", true));
         }
-        base.OnInitialized();
+        await base.OnInitializedAsync();
     }
+
 }

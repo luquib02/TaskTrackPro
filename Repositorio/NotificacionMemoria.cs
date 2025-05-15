@@ -8,7 +8,7 @@ namespace Repositorio
     public class NotificacionMemoria
     {
         private List<Notificacion> _notificaciones;
-        private Dictionary<int, List<int>> _notificacionesPorUsuario; // usuarioId -> List<notificacionId>
+        private Dictionary<int, List<int>> _notificacionesPorUsuario; 
 
         public NotificacionMemoria()
         {
@@ -18,15 +18,12 @@ namespace Repositorio
 
         public Notificacion Agregar(Notificacion notificacion, int usuarioId)
         {
-            // Asignar ID
             int nuevoId = _notificaciones.Count > 0 
                 ? _notificaciones.Max(n => n.idNotificacion) + 1 
                 : 1;
             
             notificacion.idNotificacion = nuevoId;
             _notificaciones.Add(notificacion);
-            
-            // Asociar con usuario
             if (!_notificacionesPorUsuario.ContainsKey(usuarioId))
             {
                 _notificacionesPorUsuario[usuarioId] = new List<int>();
@@ -85,10 +82,8 @@ namespace Repositorio
                 return false;
             }
             
-            // Eliminar de la lista general
             _notificaciones.Remove(notificacion);
             
-            // Eliminar de las asociaciones con usuarios
             foreach (var kvp in _notificacionesPorUsuario)
             {
                 kvp.Value.Remove(notificacionId);

@@ -127,10 +127,6 @@ else
                                     <strong>@tareaSeleccionada.Titulo</strong><br />
                                     Holgura: <strong>@holgura días</strong><br />
                                     <small>Esta tarea puede demorarse hasta @holgura días sin afectar la fecha final del proyecto.</small><br />
-                                    <small class="text-muted">
-                                        Inicio estimado: @inicioTarea.ToShortDateString()<br />
-                                        Fin estimado: @inicioTarea.AddDays(tareaSeleccionada.Duracion).ToShortDateString()
-                                    </small>
                                 </div>
                             }
                         }

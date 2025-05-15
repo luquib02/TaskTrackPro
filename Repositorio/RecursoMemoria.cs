@@ -1,8 +1,5 @@
 using Dominio;
 
-using System.Collections.Generic;
-using System.Linq;
-
 namespace Repositorio
 {
     public class RecursoMemoria
@@ -16,7 +13,6 @@ namespace Repositorio
 
         public Recurso Agregar(Recurso recurso)
         {
-            // Asignamos el siguiente ID
             int nuevoId = _recursos.Count > 0 
                 ? _recursos.Max(r => r.IdRecurso) + 1 
                 : 1;

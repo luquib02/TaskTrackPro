@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Dominio;
 using Repositorio;
 using Logica;

@@ -15,7 +15,6 @@ public class RolTest
     [TestInitialize]
     public static void InicializarUsuarios()
     {
-        // Inicializar usuario0
         usuario0 = new Usuario();
         usuario0.AgregarId(23);
         usuario0.DarAdmin();
@@ -24,8 +23,7 @@ public class RolTest
         usuario0.AgregarEmail("ana@example.com");
         usuario0.AgregarFechaNacimiento(new DateTime(2000, 1, 1));
         usuario0.AgregarContrasena("ZXryt345@");
-
-        // Inicializar usuario1
+        
         usuario1 = new Usuario();
         usuario1.AgregarId(1);
         usuario1.AgregarNombre("Juan");
@@ -45,10 +43,10 @@ public class RolTest
     [TestMethod]
     public void Rol_AsignarUsuario_UsuarioValido()
     {
-        // Act
+        
         rol.AgregarMiembro(usuarios);
 
-        // Assert
+        
         Assert.AreEqual(usuario1, rol.BuscarMiembroPorId(1), "El usuario no se asignó correctamente al rol.");
     }
     
@@ -56,23 +54,20 @@ public class RolTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Rol_AsignarUsuario_Nulo_LanzaExcepcion()
     {
-        // Act
+        
         rol.AgregarMiembro(null);
     }
 
     [TestMethod]
     public void Rol_PrevenirUsuariosDuplicados()
     {
-        // Act
-        rol.AgregarMiembro(usuarios);
-        rol.AgregarMiembro(usuarios); // Adding the same user again
         
-        // Assert
-        // Verificar que no se agregó el mismo usuario más de una vez
+        rol.AgregarMiembro(usuarios);
+        rol.AgregarMiembro(usuarios);
+        
         Assert.AreEqual(1, rol.Miembros.Count(m => usuarios.Any(u => u.Id == m.Id)), 
             "El usuario duplicado no fue prevenido correctamente.");
         
-        // Verificar que la lista total tiene solo un elemento
         Assert.AreEqual(1, rol.Miembros.Count, 
             "La lista de miembros debería tener exactamente un usuario.");
 

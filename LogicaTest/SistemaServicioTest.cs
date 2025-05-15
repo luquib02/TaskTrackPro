@@ -1,9 +1,5 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Dominio;
 using Repositorio;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Logica.Test
 {

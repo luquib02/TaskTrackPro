@@ -187,7 +187,6 @@ else
     {
         try
         {
-            // Usar el método ObtenerTodosLosRecursos() existente
             recursos = SistemaServicio.ObtenerTodosLosRecursos();
         }
         catch (Exception ex)
@@ -209,8 +208,6 @@ else
     {
         ClearMessages();
         modalTitle = "Editar Recurso";
-        
-        // Usar el método ObtenerRecurso() existente
         try
         {
             var recursoActual = SistemaServicio.ObtenerRecurso(recurso.IdRecurso);
@@ -244,14 +241,12 @@ else
             
             if (isEdit)
             {
-                // Usar el método ActualizarRecurso() existente
                 SistemaServicio.ActualizarRecurso(editingRecurso.IdRecurso, editingRecurso.Nombre, 
                     editingRecurso.Descripcion, editingRecurso.Tipo);
                 successMessage = "Recurso actualizado exitosamente.";
             }
             else
             {
-                // Usar el método CrearRecurso() existente
                 SistemaServicio.CrearRecurso(editingRecurso.Nombre, editingRecurso.Descripcion, 
                     editingRecurso.Tipo);
                 successMessage = "Recurso creado exitosamente.";
@@ -282,7 +277,6 @@ else
         try
         {
             ClearMessages();
-            // Usar el método EliminarRecurso() existente
             SistemaServicio.EliminarRecurso(id);
             successMessage = "Recurso eliminado exitosamente.";
             await LoadResources();
@@ -297,14 +291,12 @@ else
     {
         if (string.IsNullOrWhiteSpace(searchTerm))
         {
-            // Si no hay término de búsqueda, cargar todos los recursos
             LoadResources();
         }
         else
         {
             try
             {
-                // Usar el método BuscarRecursosPorNombre() existente
                 recursos = SistemaServicio.BuscarRecursosPorNombre(searchTerm);
             }
             catch (Exception ex)
@@ -320,12 +312,10 @@ else
         {
             if (string.IsNullOrEmpty(e.Value?.ToString()))
             {
-                // Si no hay tipo seleccionado, cargar todos los recursos
                 LoadResources();
             }
             else if (Enum.TryParse<TipoRecurso>(e.Value.ToString(), out var tipo))
             {
-                // Usar el método ObtenerRecursosPorTipo() existente
                 recursos = SistemaServicio.ObtenerRecursosPorTipo(tipo);
             }
         }

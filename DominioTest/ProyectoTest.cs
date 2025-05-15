@@ -1,5 +1,4 @@
 using Dominio;
-using System.Collections.Generic;
 using JetBrains.Annotations;
 
 namespace DominioTest;
@@ -8,10 +7,8 @@ namespace DominioTest;
 [TestSubject(typeof(Proyecto))]
 public class ProyectoTest
 {
-    // Instancia de proyecto para realizar las pruebas
     private Proyecto p = new Proyecto();
     
-    // Test para idProyecto
     [TestMethod]
     public void SetYGetIdProyecto_DeberiaEstablecerYRecuperarCorrectamente()
     {
@@ -20,7 +17,6 @@ public class ProyectoTest
         Assert.AreEqual(aSetear, p.IdProyecto, "El ID del proyecto no se estableció o recuperó correctamente.");
     }
 
-    // Test para nombre
     [TestMethod]
     public void SetYGetNombre_DeberiaEstablecerYRecuperarCorrectamente()
     {
@@ -85,8 +81,7 @@ public class ProyectoTest
         p.ModificarFechaInicio(new DateTime(2023, 1, 1)); 
         p.ModificarFechaFin(new DateTime(2022, 12, 31)); // FechaFin < FechaInicio
     }
-
-    // Test para holgura
+    
     [TestMethod]
     public void SetYGetHolgura_DeberiaEstablecerYRecuperarCorrectamente()
     {
