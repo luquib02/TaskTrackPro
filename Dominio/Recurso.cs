@@ -8,6 +8,8 @@ public class Recurso
     private string _nombre;
     private string _descripcion;
     private TipoRecurso _tipo;
+    private int cantidad;
+    private DateTime fechaVencimiento;
     public int IdRecurso { get; set; }
     public string Nombre
     {

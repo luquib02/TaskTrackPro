@@ -5,7 +5,6 @@ namespace DominioTest;
     public class RecursoTest
     {
         private Recurso recurso;
-        private Tarea tarea;
         
         [TestInitialize]
         public void Inicializar()
@@ -15,13 +14,6 @@ namespace DominioTest;
                 Nombre = "Programador Senior",
                 Descripcion = "Desarrollador con experiencia en .NET",
                 Tipo = TipoRecurso.HUMANO
-            };
-            tarea = new Tarea
-            {
-                Titulo = "Implementar login",
-                Descripcion = "Crear sistema de autenticación",
-                Duracion = 3,
-                FechaInicioEstimada = DateTime.Now.AddDays(1)
             };
         }
         [TestMethod]
@@ -51,5 +43,14 @@ namespace DominioTest;
             recurso.Tipo = nuevoTipo;
             
             Assert.AreEqual(nuevoTipo, recurso.Tipo, "El tipo no se estableció correctamente");
+        }
+
+        [TestMethod]
+        public void Recruso_EstablecerFechaVencimientoYCantidadVaLido()
+        {
+            TipoRecurso nuevoTipo = TipoRecurso.HUMANO;
+            recurso.Tipo = nuevoTipo;
+            recurso.fechaVencimiento = new DateTime(2026, 12, 25);
+            recurso.cantidad = 2;
         }
     }
