@@ -8,8 +8,8 @@ public class Recurso
     private string _nombre;
     private string _descripcion;
     private TipoRecurso _tipo;
-    private int cantidad;
-    private DateTime fechaVencimiento;
+    private int _cantidad;
+    private DateTime _fechaVencimiento;
     public int IdRecurso { get; set; }
     public string Nombre
     {
@@ -34,6 +34,48 @@ public class Recurso
     {
         get => _tipo;
         set { _tipo = value; }
+    }
+
+    public int Cantidad
+    {
+        get => _cantidad;
+        set
+        {
+            asignarCantidad(value);
+        }
+    }
+
+    public DateTime FechaVencimiento
+    {
+        get => _fechaVencimiento;
+        set
+        {
+            asignarFechaVencimiento(value);
+        }
+    }
+
+    private void asignarCantidad(int cantidad)
+    {
+        if (cantidad > 0)
+        {
+            _cantidad = cantidad;
+        }
+        else
+        {
+            throw new ArgumentException("Cantidad de recurso no válida");
+        }
+    }
+
+    private void asignarFechaVencimiento(DateTime fecha)
+    {
+        if (fecha > DateTime.Now && fecha != null)
+        {
+            _fechaVencimiento = fecha;
+        }
+        else
+        {
+            throw new ArgumentException("Fecha de vencimiento inválida, o el recurso expiró.");
+        }
     }
 }
 

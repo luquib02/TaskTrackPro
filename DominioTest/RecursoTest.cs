@@ -50,7 +50,7 @@ namespace DominioTest;
         {
             TipoRecurso nuevoTipo = TipoRecurso.HUMANO;
             recurso.Tipo = nuevoTipo;
-            recurso.fechaVencimiento = new DateTime(2026, 12, 25);
-            recurso.cantidad = 2;
+            recurso.FechaVencimiento = new DateTime(2026, 12, 25);
+            recurso.Cantidad = 2;
         }
     }
