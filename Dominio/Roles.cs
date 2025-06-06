@@ -2,6 +2,7 @@ namespace Dominio;
 
 public class Roles
 {
+    public int Id { get; set; }
     private List<Usuario> _miembros;
     private Usuario _projectManager;
     
@@ -11,6 +12,15 @@ public class Roles
         _miembros = new List<Usuario>();
     }
 
+    public Roles()
+    { 
+        _miembros = new List<Usuario>();
+    }
+    
+    public virtual Usuario ManagerNavegacion { get; set; }
+    public virtual ICollection<Usuario> MiembrosNavegacion { get; set; } = new List<Usuario>();
+    public virtual Proyecto Proyecto { get; set; }
+    
     public Usuario Manager
     {
         get => _projectManager;

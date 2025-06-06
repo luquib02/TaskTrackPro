@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices.ComTypes;
+
 namespace Dominio;
 
 public class Tarea
@@ -16,13 +18,15 @@ public class Tarea
         FinAInicio = 0,    // FS - La tarea B no puede empezar hasta que termine la tarea A (por defecto)
         InicioAInicio = 1  // SS - La tarea B puede empezar cuando empiece la tarea A
     }
-    
+
+    private int _id;
+    public int ProyectoId { get; set; }
     private string _titulo;
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
-    private readonly List<Recurso> _recursosAsignados = new List<Recurso>();
-    private readonly List<Tarea> _dependencias = new List<Tarea>();
+    private List<Recurso> _recursosAsignados = new List<Recurso>();
+    private List<Tarea> _dependencias = new List<Tarea>();
     private readonly Dictionary<Tarea, TipoDependencia> _tiposDependencias = new Dictionary<Tarea, TipoDependencia>();
     
     public string Titulo
@@ -36,6 +40,16 @@ public class Tarea
             }
             _titulo = value;
         }
+    }
+
+    public virtual ICollection<Recurso> RecursosAsignadosNavegacion { get; set; } = new List<Recurso>();
+    public virtual ICollection<Tarea> DependenciasNavegacion { get; set; } = new List<Tarea>();
+    public virtual Proyecto Proyecto { get; set; }
+    
+    public int Id
+    {
+        get => _id;
+        set => _id = value;
     }
     
     public string Descripcion

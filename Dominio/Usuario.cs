@@ -11,7 +11,7 @@ public class Usuario
     public bool Admin { get; private set; }
     public string Contrasena { get; private set; }
     
-    private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
+    private List<Notificacion> _notificaciones = new List<Notificacion>();
     
     public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, 
                    DateTime fechaNacimiento, string contrasena)
@@ -123,6 +123,12 @@ public class Usuario
     public List<Notificacion> ObtenerNotificaciones()
     {
         return _notificaciones.ToList();
+    }
+
+    public List<Notificacion> Notificaciones
+    {
+        get { return _notificaciones; }
+        set { _notificaciones = value; }
     }
 
     public List<Notificacion> ObtenerNotificacionesNoLeidas()

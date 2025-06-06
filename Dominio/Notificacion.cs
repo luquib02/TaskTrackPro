@@ -5,17 +5,22 @@ namespace Dominio;
 public class Notificacion
 {
     public int idNotificacion { get; set; }
+    public int idUsuario { get; set; }
     private string? _mensaje;
-    private bool _estado;        //false = no leido
+    private bool _estado;     //false = no leido
     private DateTime _fecha;
 
+    public Notificacion()
+    {
+        _estado = false;
+    }
     public Notificacion(string mensaje, DateTime fecha)
     {
         EstablecerMensaje(mensaje);
         Estado = false;
         EstablecerFecha(fecha);
     }
-    
+    public virtual Usuario Usuario { get; set; } // carga usuario cuando lo necesita la EF
     public string Mensaje
     {
         get => _mensaje;

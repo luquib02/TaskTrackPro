@@ -1,5 +1,6 @@
 using Ejecutable.Components;
 using Logica;
+using Microsoft.EntityFrameworkCore;
 using Repositorio;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,7 +17,8 @@ builder.Services.AddSingleton<NotificacionMemoria>();
 
 // Registrar el servicio principal como Scoped
 builder.Services.AddScoped<SistemaServicio>();
-
+// Base de datos
+builder.Services.AddDbContext<SqlContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
