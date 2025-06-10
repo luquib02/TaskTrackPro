@@ -132,17 +132,12 @@ namespace Repositorio.Migrations
                     b.Property<int>("ManagerId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ManagerId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("ProyectoId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ManagerId");
-
-                    b.HasIndex("ManagerId1");
 
                     b.HasIndex("ProyectoId")
                         .IsUnique();
@@ -300,16 +295,10 @@ namespace Repositorio.Migrations
 
             modelBuilder.Entity("Dominio.Roles", b =>
                 {
-                    b.HasOne("Dominio.Usuario", "ManagerNavegacion")
+                    b.HasOne("Dominio.Usuario", "Manager")
                         .WithMany()
                         .HasForeignKey("ManagerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Dominio.Usuario", "Manager")
-                        .WithMany()
-                        .HasForeignKey("ManagerId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Dominio.Proyecto", "Proyecto")
@@ -319,8 +308,6 @@ namespace Repositorio.Migrations
                         .IsRequired();
 
                     b.Navigation("Manager");
-
-                    b.Navigation("ManagerNavegacion");
 
                     b.Navigation("Proyecto");
                 });
@@ -348,7 +335,7 @@ namespace Repositorio.Migrations
                     b.HasOne("Dominio.Usuario", null)
                         .WithMany()
                         .HasForeignKey("MiembrosNavegacionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Dominio.Roles", null)

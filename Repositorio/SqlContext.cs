@@ -14,8 +14,7 @@ namespace Repositorio
 
         public SqlContext(DbContextOptions<SqlContext> options) : base(options)
         {
-            // Comentar durante migraciones
-            // this.Database.Migrate();
+            this.Database.Migrate();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -30,10 +29,20 @@ namespace Repositorio
                 entity.Property(u => u.Contrasena).IsRequired().HasMaxLength(255);
                 entity.Property(u => u.Admin).IsRequired();
                 entity.Property(u => u.FechaNacimiento).IsRequired();
+            });
+
+            // Configuración de Notificacion
+            modelBuilder.Entity<Notificacion>(entity =>
+            {
+                entity.HasKey(n => n.idNotificacion);
+                entity.Property(n => n.Mensaje).IsRequired().HasMaxLength(1000);
+                entity.Property(n => n.Estado).IsRequired();
+                entity.Property(n => n.Fecha).IsRequired();
+                entity.Property(n => n.idUsuario).IsRequired();
                 
-                // Configurar la propiedad de navegación para Notificaciones
-                entity.HasMany(u => u.Notificaciones)
-                    .WithOne(n => n.Usuario)
+                // Relación Usuario → Notificaciones (1:0..*)
+                entity.HasOne(n => n.Usuario)
+                    .WithMany(u => u.Notificaciones)
                     .HasForeignKey(n => n.idUsuario)
                     .OnDelete(DeleteBehavior.Cascade);
             });
@@ -47,41 +56,47 @@ namespace Repositorio
                 entity.Property(p => p.FechaInicio).IsRequired();
                 entity.Property(p => p.FechaFin).IsRequired();
                 entity.Property(p => p.Holgura).IsRequired();
-                
-                // Relación uno-a-uno con Roles
+
+                // Relación 1:1 con Roles
                 entity.HasOne(p => p.Roles)
-                      .WithOne(r => r.Proyecto)
-                      .HasForeignKey<Roles>("ProyectoId")
-                      .IsRequired();
-                
-                // Relación uno-a-muchos con Tareas
+                    .WithOne(r => r.Proyecto)
+                    .HasForeignKey<Roles>("ProyectoId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                // Relación 1:0..* con Tareas
                 entity.HasMany(p => p.Tareas)
-                      .WithOne(t => t.Proyecto)
-                      .HasForeignKey(t => t.ProyectoId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                    .WithOne(t => t.Proyecto)
+                    .HasForeignKey(t => t.ProyectoId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
-            // Configuración de Roles
+            // Configuración de Roles (SIMPLIFICADA SIN CASCADAS MÚLTIPLES)
             modelBuilder.Entity<Roles>(entity =>
             {
                 entity.HasKey(r => r.Id);
                 
-                // Configurar la clave foránea shadow para Proyecto
-                entity.Property<int>("ProyectoId");
-                
-                // Configurar la clave foránea shadow para Manager
-                entity.Property<int>("ManagerId");
-    
-                // Relación con Manager
-                entity.HasOne(r => r.ManagerNavegacion)
-                    .WithMany()
-                    .HasForeignKey("ManagerId")
-                    .OnDelete(DeleteBehavior.Restrict);
-    
-                // Relación muchos-a-muchos con Miembros
+                // Relación con Manager (1:1) - SIN CASCADE para evitar conflictos
+                entity.HasOne(r => r.Manager)
+                    .WithMany() // Un usuario puede ser manager de múltiples roles
+                    .OnDelete(DeleteBehavior.Restrict); // No eliminar usuario si es manager
+
+                // Relación muchos-a-muchos con Miembros - CONFIGURACIÓN MANUAL PARA EVITAR CICLOS
                 entity.HasMany(r => r.MiembrosNavegacion)
                     .WithMany()
-                    .UsingEntity("RolesMiembros");
+                    .UsingEntity<Dictionary<string, object>>(
+                        "RolesMiembros",
+                        // Relación hacia Usuario (miembro) - RESTRICT
+                        j => j.HasOne<Usuario>()
+                              .WithMany()
+                              .HasForeignKey("MiembrosNavegacionId")
+                              .OnDelete(DeleteBehavior.Restrict), // No eliminar usuario si es miembro
+                        // Relación hacia Roles - CASCADE
+                        j => j.HasOne<Roles>()
+                              .WithMany()
+                              .HasForeignKey("RolesId")
+                              .OnDelete(DeleteBehavior.Cascade), // Si se elimina rol, eliminar relación
+                        // Configuración de la tabla intermedia
+                        j => j.HasKey("MiembrosNavegacionId", "RolesId"));
             });
 
             // Configuración de Tarea
@@ -98,29 +113,42 @@ namespace Repositorio
                 entity.Property(t => t.Estado)
                       .HasConversion<string>()
                       .IsRequired();
-    
-                // Relación con Proyecto ya configurada desde Proyecto
-    
+
                 // Relación muchos-a-muchos con Recursos
                 entity.HasMany(t => t.RecursosAsignadosNavegacion)
                     .WithMany()
-                    .UsingEntity("TareaRecursos");
-    
+                    .UsingEntity<Dictionary<string, object>>(
+                        "TareaRecursos",
+                        j => j.HasOne<Recurso>()
+                              .WithMany()
+                              .HasForeignKey("RecursosAsignadosNavegacionIdRecurso")
+                              .OnDelete(DeleteBehavior.Cascade),
+                        j => j.HasOne<Tarea>()
+                              .WithMany()
+                              .HasForeignKey("TareaId")
+                              .OnDelete(DeleteBehavior.Cascade),
+                        j => j.HasKey("RecursosAsignadosNavegacionIdRecurso", "TareaId"));
+
                 // Relación muchos-a-muchos con Dependencias (auto-referencial)
-                // Usamos solo DependenciasNavegacion que es la propiedad de navegación de EF
                 entity.HasMany(t => t.DependenciasNavegacion)
                     .WithMany()
                     .UsingEntity<Dictionary<string, object>>(
                         "TareaDependencias",
-                        j => j.HasOne<Tarea>().WithMany().HasForeignKey("DependenciaId").OnDelete(DeleteBehavior.Restrict),
-                        j => j.HasOne<Tarea>().WithMany().HasForeignKey("TareaId").OnDelete(DeleteBehavior.Restrict),
+                        j => j.HasOne<Tarea>()
+                              .WithMany()
+                              .HasForeignKey("DependenciaId")
+                              .OnDelete(DeleteBehavior.Restrict), // No eliminar tareas en cascada
+                        j => j.HasOne<Tarea>()
+                              .WithMany()
+                              .HasForeignKey("TareaId")
+                              .OnDelete(DeleteBehavior.Restrict), // No eliminar tareas en cascada
                         j =>
                         {
                             j.HasKey("TareaId", "DependenciaId");
-                            j.Property<int>("TipoDependencia");
+                            j.Property<int>("TipoDependencia"); // Para almacenar el tipo de dependencia
                         });
                 
-                // Ignorar la propiedad Dependencias ya que es de solo lectura y manejada por lógica de negocio
+                // Ignorar la propiedad Dependencias (es de solo lectura)
                 entity.Ignore(t => t.Dependencias);
             });
 
@@ -137,18 +165,6 @@ namespace Repositorio
                 entity.Property(r => r.Tipo)
                       .HasConversion<string>()
                       .IsRequired();
-            });
-
-            // Configuración de Notificacion
-            modelBuilder.Entity<Notificacion>(entity =>
-            {
-                entity.HasKey(n => n.idNotificacion);
-                entity.Property(n => n.Mensaje).IsRequired().HasMaxLength(1000);
-                entity.Property(n => n.Estado).IsRequired();
-                entity.Property(n => n.Fecha).IsRequired();
-                entity.Property(n => n.idUsuario).IsRequired();
-                
-                // La relación con Usuario ya está configurada desde Usuario
             });
 
             base.OnModelCreating(modelBuilder);

@@ -13,6 +13,12 @@ public class Proyecto
     private Roles _roles;
     private List<Tarea> _tareas = new List<Tarea>();
     
+    // Propiedad de navegación para EF Core
+    public virtual Roles Roles 
+    { 
+        get => _roles; 
+        set => _roles = value ?? throw new ArgumentException("Los roles no pueden ser nulos.");
+    }
     
     public string Nombre
     {
@@ -25,12 +31,6 @@ public class Proyecto
             }
             _nombre = value;
         } 
-    }
-
-    public Roles Roles
-    {
-        get => _roles;
-        set => _roles = value ?? throw new ArgumentException("Los roles no pueden ser nulos.");
     }
     
     public string Descripcion
@@ -62,6 +62,7 @@ public class Proyecto
             _fechaInicio = value;
         }
     }
+    
     public DateTime FechaFin
     {
         get => _fechaFin;
@@ -78,6 +79,7 @@ public class Proyecto
             _fechaFin = value;
         }
     }
+    
     public int Holgura
     {
         get => _holgura;
@@ -97,7 +99,7 @@ public class Proyecto
         private set => _tareas = value ?? throw new ArgumentException("No puede establecerse tareas vacias.");
     }
     
-    
+    // Métodos para gestionar tareas
     public void agregarTarea(Tarea tarea)
     {
         if (tarea == null)
@@ -115,6 +117,8 @@ public class Proyecto
         }
         Tareas.Remove(tarea);
     }
+    
+    // Métodos para modificar propiedades del proyecto
     public void ModificarNombre(string nombre)
     {
         Nombre = nombre;
@@ -140,11 +144,11 @@ public class Proyecto
         Holgura += holgura;
     }
 
+    // Métodos que utilizan Roles (manteniendo compatibilidad)
     public int ObtenerAdministradorId()
     {
         return Roles?.Manager?.Id ?? 0;
     }
-    
 
     public bool EsAdministrador(int usuarioId)
     {
