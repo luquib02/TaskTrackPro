@@ -25,8 +25,6 @@ public class Tarea
     private string _descripcion;
     private int _duracion;
     private DateTime _fechaInicioEstimada;
-    private List<Recurso> _recursosAsignados = new List<Recurso>();
-    private List<Tarea> _dependencias = new List<Tarea>();
     private readonly Dictionary<Tarea, TipoDependencia> _tiposDependencias = new Dictionary<Tarea, TipoDependencia>();
     
     public string Titulo
@@ -42,6 +40,7 @@ public class Tarea
         }
     }
 
+    // Propiedades de navegación para EF Core
     public virtual ICollection<Recurso> RecursosAsignadosNavegacion { get; set; } = new List<Recurso>();
     public virtual ICollection<Tarea> DependenciasNavegacion { get; set; } = new List<Tarea>();
     public virtual Proyecto Proyecto { get; set; }
@@ -86,7 +85,33 @@ public class Tarea
         set { _fechaInicioEstimada = value; }
     }
     
-    public IReadOnlyCollection<Tarea> Dependencias => _dependencias.AsReadOnly();
+    // Propiedad sincronizada para Dependencias
+    public IReadOnlyCollection<Tarea> Dependencias
+    {
+        get
+        {
+            // Sincronizar con la colección de navegación de EF si existe
+            if (DependenciasNavegacion?.Any() == true)
+            {
+                return DependenciasNavegacion.ToList().AsReadOnly();
+            }
+            return new List<Tarea>().AsReadOnly();
+        }
+    }
+    
+    // Propiedad sincronizada para RecursosAsignados
+    public List<Recurso> RecursosAsignados
+    {
+        get
+        {
+            // Sincronizar con la colección de navegación de EF si existe
+            if (RecursosAsignadosNavegacion?.Any() == true)
+            {
+                return RecursosAsignadosNavegacion.ToList();
+            }
+            return new List<Recurso>();
+        }
+    }
     
     public void AgregarDependencia(Tarea tareaPrevia, TipoDependencia tipo = TipoDependencia.FinAInicio)
     {
@@ -95,9 +120,9 @@ public class Tarea
             throw new ArgumentException("La tarea dependiente no puede ser nula");
         }
         
-        if (!_dependencias.Contains(tareaPrevia))
+        if (!DependenciasNavegacion.Contains(tareaPrevia))
         {
-            _dependencias.Add(tareaPrevia);
+            DependenciasNavegacion.Add(tareaPrevia);
             _tiposDependencias[tareaPrevia] = tipo;
         }
         else
@@ -121,9 +146,9 @@ public class Tarea
             throw new ArgumentException("La tarea dependiente no puede ser nula");
         }
         
-        if (_dependencias.Contains(tareaPrevia))
+        if (DependenciasNavegacion.Contains(tareaPrevia))
         {
-            _dependencias.Remove(tareaPrevia);
+            DependenciasNavegacion.Remove(tareaPrevia);
             _tiposDependencias.Remove(tareaPrevia);
         }
     }
@@ -133,11 +158,6 @@ public class Tarea
         Estado = nuevoEstado;
     }
 
-    public List<Recurso> RecursosAsignados
-    {
-        get => _recursosAsignados;
-    }
-
     public void AsignarRecurso(Recurso recurso)
     {
         if (recurso == null)
@@ -145,9 +165,9 @@ public class Tarea
             throw new ArgumentException("El recurso no puede ser nulo");
         }
             
-        if (!_recursosAsignados.Contains(recurso))
+        if (!RecursosAsignadosNavegacion.Contains(recurso))
         {
-            _recursosAsignados.Add(recurso);
+            RecursosAsignadosNavegacion.Add(recurso);
         }
     }
     
@@ -158,9 +178,9 @@ public class Tarea
             throw new ArgumentException("El recurso no puede ser nulo");
         }
             
-        if (_recursosAsignados.Contains(recurso))
+        if (RecursosAsignadosNavegacion.Contains(recurso))
         {
-            _recursosAsignados.Remove(recurso);
+            RecursosAsignadosNavegacion.Remove(recurso);
         }
     }
 }

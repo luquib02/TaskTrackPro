@@ -27,11 +27,11 @@ namespace Repositorio
                 .Include(p => p.Roles)
                     .ThenInclude(r => r.Manager)
                 .Include(p => p.Roles)
-                    .ThenInclude(r => r.Miembros)
+                    .ThenInclude(r => r.MiembrosNavegacion)
                 .Include(p => p.Tareas)
-                    .ThenInclude(t => t.RecursosAsignados)
+                    .ThenInclude(t => t.RecursosAsignadosNavegacion)
                 .Include(p => p.Tareas)
-                    .ThenInclude(t => t.Dependencias)
+                    .ThenInclude(t => t.DependenciasNavegacion)  // ✅ Usar DependenciasNavegacion
                 .FirstOrDefault(p => p.IdProyecto == id);
         }
 
@@ -41,7 +41,7 @@ namespace Repositorio
                 .Include(p => p.Roles)
                     .ThenInclude(r => r.Manager)
                 .Include(p => p.Roles)
-                    .ThenInclude(r => r.Miembros)
+                    .ThenInclude(r => r.MiembrosNavegacion)
                 .Include(p => p.Tareas)
                 .ToList();
         }
@@ -52,7 +52,7 @@ namespace Repositorio
                 .Include(p => p.Roles)
                     .ThenInclude(r => r.Manager)
                 .Include(p => p.Roles)
-                    .ThenInclude(r => r.Miembros)
+                    .ThenInclude(r => r.MiembrosNavegacion)
                 .Include(p => p.Tareas)
                 .Where(p => p.Roles.Manager.Id == administradorId)
                 .ToList();
@@ -64,9 +64,9 @@ namespace Repositorio
                 .Include(p => p.Roles)
                     .ThenInclude(r => r.Manager)
                 .Include(p => p.Roles)
-                    .ThenInclude(r => r.Miembros)
+                    .ThenInclude(r => r.MiembrosNavegacion)
                 .Include(p => p.Tareas)
-                .Where(p => p.Roles.Miembros.Any(miembro => miembro.Id == miembroId))
+                .Where(p => p.Roles.MiembrosNavegacion.Any(miembro => miembro.Id == miembroId))
                 .ToList();
         }
 
@@ -78,7 +78,7 @@ namespace Repositorio
                     .Include(p => p.Roles)
                         .ThenInclude(r => r.Manager)
                     .Include(p => p.Roles)
-                        .ThenInclude(r => r.Miembros)
+                        .ThenInclude(r => r.MiembrosNavegacion)
                     .Include(p => p.Tareas)
                     .FirstOrDefault(p => p.IdProyecto == proyectoActualizado.IdProyecto);
                 
@@ -103,10 +103,10 @@ namespace Repositorio
                         proyectoExistente.Roles.Manager = proyectoActualizado.Roles.Manager;
                         
                         // Actualizar miembros
-                        proyectoExistente.Roles.Miembros.Clear();
-                        foreach (var miembro in proyectoActualizado.Roles.Miembros)
+                        proyectoExistente.Roles.MiembrosNavegacion.Clear();
+                        foreach (var miembro in proyectoActualizado.Roles.MiembrosNavegacion)
                         {
-                            proyectoExistente.Roles.Miembros.Add(miembro);
+                            proyectoExistente.Roles.MiembrosNavegacion.Add(miembro);
                         }
                     }
                 }
@@ -137,7 +137,7 @@ namespace Repositorio
                 var proyecto = _contexto.Proyectos
                     .Include(p => p.Roles)
                     .Include(p => p.Tareas)
-                        .ThenInclude(t => t.RecursosAsignados)
+                        .ThenInclude(t => t.RecursosAsignadosNavegacion)
                     .FirstOrDefault(p => p.IdProyecto == id);
                 
                 if (proyecto == null)

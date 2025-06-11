@@ -14,7 +14,10 @@ namespace Repositorio
 
         public SqlContext(DbContextOptions<SqlContext> options) : base(options)
         {
-            this.Database.Migrate();
+            if (!Database.IsInMemory())
+            {
+                Database.Migrate(); //Ejecutara las migracione al crear la BD
+            }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -30,7 +33,7 @@ namespace Repositorio
                 entity.Property(u => u.Admin).IsRequired();
                 entity.Property(u => u.FechaNacimiento).IsRequired();
             });
-
+        
             // Configuración de Notificacion
             modelBuilder.Entity<Notificacion>(entity =>
             {
@@ -46,7 +49,7 @@ namespace Repositorio
                     .HasForeignKey(n => n.idUsuario)
                     .OnDelete(DeleteBehavior.Cascade);
             });
-
+        
             // Configuración de Proyecto
             modelBuilder.Entity<Proyecto>(entity =>
             {
@@ -56,32 +59,32 @@ namespace Repositorio
                 entity.Property(p => p.FechaInicio).IsRequired();
                 entity.Property(p => p.FechaFin).IsRequired();
                 entity.Property(p => p.Holgura).IsRequired();
-
+        
                 // Relación 1:1 con Roles
                 entity.HasOne(p => p.Roles)
                     .WithOne(r => r.Proyecto)
                     .HasForeignKey<Roles>("ProyectoId")
                     .OnDelete(DeleteBehavior.Cascade);
-
+        
                 // Relación 1:0..* con Tareas
                 entity.HasMany(p => p.Tareas)
                     .WithOne(t => t.Proyecto)
                     .HasForeignKey(t => t.ProyectoId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
-
+        
             // Configuración de Roles (SIMPLIFICADA SIN CASCADAS MÚLTIPLES)
             modelBuilder.Entity<Roles>(entity =>
             {
                 entity.HasKey(r => r.Id);
-    
+        
                 // ✅ RELACIÓN CON MANAGER - SIMPLE Y CLARA
                 entity.HasOne(r => r.Manager)
                     .WithMany() // Un usuario puede ser manager de múltiples roles
                     .HasForeignKey("ManagerId") // EF creará automáticamente esta columna
                     .OnDelete(DeleteBehavior.Restrict) // No eliminar usuario si es manager
                     .IsRequired(); // Manager es obligatorio
-    
+        
                 // Relación muchos-a-muchos con Miembros - SIN CAMBIOS
                 entity.HasMany(r => r.MiembrosNavegacion)
                     .WithMany()
@@ -97,7 +100,7 @@ namespace Repositorio
                             .OnDelete(DeleteBehavior.Cascade),
                         j => j.HasKey("MiembrosNavegacionId", "RolesId"));
             });
-
+        
             // Configuración de Tarea
             modelBuilder.Entity<Tarea>(entity =>
             {
@@ -112,7 +115,7 @@ namespace Repositorio
                 entity.Property(t => t.Estado)
                       .HasConversion<string>()
                       .IsRequired();
-
+        
                 // Relación muchos-a-muchos con Recursos
                 entity.HasMany(t => t.RecursosAsignadosNavegacion)
                     .WithMany()
@@ -127,7 +130,7 @@ namespace Repositorio
                               .HasForeignKey("TareaId")
                               .OnDelete(DeleteBehavior.Cascade),
                         j => j.HasKey("RecursosAsignadosNavegacionIdRecurso", "TareaId"));
-
+        
                 // Relación muchos-a-muchos con Dependencias (auto-referencial)
                 entity.HasMany(t => t.DependenciasNavegacion)
                     .WithMany()
@@ -150,7 +153,7 @@ namespace Repositorio
                 // Ignorar la propiedad Dependencias (es de solo lectura)
                 entity.Ignore(t => t.Dependencias);
             });
-
+        
             // Configuración de Recurso
             modelBuilder.Entity<Recurso>(entity =>
             {
@@ -165,7 +168,7 @@ namespace Repositorio
                       .HasConversion<string>()
                       .IsRequired();
             });
-
+        
             base.OnModelCreating(modelBuilder);
         }
     }
