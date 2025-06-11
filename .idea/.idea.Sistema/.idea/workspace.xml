@@ -16,15 +16,42 @@
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoGantt.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoGantt.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Proyectos.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Proyectos.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Program.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250605234943_PrimeraMigracion.Designer.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250605234943_PrimeraMigracion.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250606013740_SegundaMigracion.Designer.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250606013740_SegundaMigracion.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/SqlContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/Migrations/SqlContextModelSnapshot.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/NotificacionServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/NotificacionServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/ProyectoServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/ProyectoServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/RecursoServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/RecursoServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/SistemaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/SistemaServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/TareaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/TareaServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/UsuarioServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/UsuarioServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/NotificacionServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/NotificacionServicioTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/ProyectoServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/ProyectoServicioTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/RecursoServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/RecursoServicioTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/SistemaServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/SistemaServicioTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/TareaServicioTest.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250607181319_Migracion.Designer.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250607181319_Migracion.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250607184032_MigracionFinal.Designer.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250607184032_MigracionFinal.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/SqlContextModelSnapshot.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/NotificacionMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/NotificacionMemoria.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/RecursoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/RecursoMemoria.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Repositorio/SqlContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/SqlContext.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/NotificacionMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/NotificacionMemoriaTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/ProyectoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/ProyectoMemoriaTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -57,6 +84,9 @@
 }</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/a0b45f29f34f594814a7b1fbc25fe5ef3c18257956ed4f4fbfa68717db58/DbContext.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/bd1d5c50194fea68ff3559c160230b0ab50f5acf4ce3061bffd6d62958e2182/ExceptionDispatchInfo.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/ce37be1a06b16c6faa02038d2cc477dd3bca5b217ceeb41c5f2ad45c1bf9/ServiceProvider.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/cedc89f1f55d668853fe9e44314d4494d7fe7bc611a558bbfadc64769f883/SqlServerDatabaseCreator.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/App.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
@@ -67,6 +97,14 @@
     <setting file="file://$PROJECT_DIR$/Logica/TareaServicio.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/RepositorioTest/Class1.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
@@ -84,10 +122,11 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     ".NET Launch Settings Profile.Ejecutable: IIS Express.executor": "Run",
-    ".NET Launch Settings Profile.Ejecutable: http.executor": "Debug",
+    ".NET Launch Settings Profile.Ejecutable: http.executor": "Run",
     ".NET Launch Settings Profile.Ejecutable: https.executor": "Debug",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
+    "XThreadsFramesViewSplitterKey": "0.49844238",
     "cae3a02e-9ea8-46de-be29-153be76ea9cf.executor": "Debug",
     "git-widget-placeholder": "develop-basededatos-prueba",
     "ignore.virus.scanning.warn.message": "true",

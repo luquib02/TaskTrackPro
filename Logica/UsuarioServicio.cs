@@ -4,16 +4,21 @@ using System.Text;
 
 namespace Logica
 {
+    /*
+     * TODO: Refactorizar código redundante.
+     * osea, por que necesita CrearUsuario devolver un usuario?
+     * medio que no tiene sentido desde un diseño standpoint
+     */
     public class UsuarioServicio
     {
         private readonly UsuarioMemoria _usuarioRepo;
         private readonly NotificacionMemoria _notificacionRepo;
         private static Usuario _usuarioLogueado;
         
-        public UsuarioServicio(UsuarioMemoria usuarioRepo, NotificacionMemoria notificacionRepo)
+        public UsuarioServicio(SqlContext context)
         {
-            _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
-            _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
+            _usuarioRepo = new UsuarioMemoria(context);
+            _notificacionRepo = new NotificacionMemoria(context);
         }
         
         public Usuario UsuarioLogueado => _usuarioLogueado;

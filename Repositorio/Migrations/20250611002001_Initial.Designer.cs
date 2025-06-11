@@ -12,8 +12,8 @@ using Repositorio;
 namespace Repositorio.Migrations
 {
     [DbContext(typeof(SqlContext))]
-    [Migration("20250607181319_Migracion")]
-    partial class Migracion
+    [Migration("20250611002001_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -20,13 +20,13 @@ namespace Logica
             public int Holgura { get; set; }    
         }
         
-        public TareaServicio(ProyectoServicio proyectoServicio, NotificacionServicio notificacionServicio, 
-            UsuarioServicio usuarioServicio, ProyectoMemoria proyectoRepo)
+        public TareaServicio(SqlContext context, ProyectoServicio proyectoServicio, 
+            NotificacionServicio notificacionServicio, UsuarioServicio usuarioServicio)
         {
-            _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
-            _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
-            _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
-            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _proyectoServicio = proyectoServicio;
+            _notificacionServicio = notificacionServicio;
+            _usuarioServicio = usuarioServicio;
+            _proyectoRepo = new ProyectoMemoria(context);
         }
         
         public void CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 

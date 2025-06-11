@@ -1,15 +1,33 @@
 @page "/proyectos/{IdProyecto:int}/editar"
 @using Dominio
+@using System.ComponentModel.DataAnnotations
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
 
 <PageTitle>Editar Proyecto</PageTitle>
 
-@if (proyecto == null)
+@if (cargando)
 {
-    <p><em>Cargando proyecto...</em></p>
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Cargando proyecto...</span>
+        </div>
+    </div>
 }
-else
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        <h4 class="alert-heading">Error</h4>
+        <p>@errorMessage</p>
+        <hr>
+        <p class="mb-0">
+            <a href="/proyectos" class="btn btn-primary">
+                <i class="oi oi-arrow-left"></i> Volver a Proyectos
+            </a>
+        </p>
+    </div>
+}
+else if (proyecto != null)
 {
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -21,14 +39,20 @@ else
 
     <h1>Editar Proyecto</h1>
 
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="alert alert-danger">@errorMessage</div>
-    }
-
     @if (!string.IsNullOrEmpty(successMessage))
     {
-        <div class="alert alert-success">@successMessage</div>
+        <div class="alert alert-success alert-dismissible fade show">
+            @successMessage
+            <button type="button" class="btn-close" @onclick="() => successMessage = null"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorOperacion))
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @errorOperacion
+            <button type="button" class="btn-close" @onclick="() => errorOperacion = null"></button>
+        </div>
     }
 
     <div class="row">
@@ -39,30 +63,47 @@ else
                 </div>
                 <div class="card-body">
                     <EditForm Model="@proyectoModel" OnValidSubmit="GuardarProyecto">
+                        <DataAnnotationsValidator />
+                        
+                        @if (!string.IsNullOrEmpty(errorFormulario))
+                        {
+                            <div class="alert alert-danger">@errorFormulario</div>
+                        }
+                        
                         <div class="mb-3">
-                            <label class="form-label">Nombre del Proyecto:</label>
-                            <InputText @bind-Value="proyectoModel.Nombre" class="form-control" required />
+                            <label class="form-label">Nombre del Proyecto <span class="text-danger">*</span>:</label>
+                            <InputText @bind-Value="proyectoModel.Nombre" class="form-control" />
+                            <ValidationMessage For="@(() => proyectoModel.Nombre)" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Descripción:</label>
+                            <label class="form-label">Descripción <span class="text-danger">*</span>:</label>
                             <InputTextArea @bind-Value="proyectoModel.Descripcion" class="form-control"
-                                           rows="4" required maxlength="400" />
-                            <small class="text-muted">@proyectoModel.Descripcion.Length/400 caracteres</small>
+                                           rows="4" maxlength="400" />
+                            <ValidationMessage For="@(() => proyectoModel.Descripcion)" />
+                            <small class="text-muted">@(proyectoModel.Descripcion?.Length ?? 0)/400 caracteres</small>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Fecha de Inicio:</label>
+                            <label class="form-label">Fecha de Inicio <span class="text-danger">*</span>:</label>
                             <InputDate @bind-Value="proyectoModel.FechaInicio" class="form-control" />
+                            <ValidationMessage For="@(() => proyectoModel.FechaInicio)" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Fecha de Fin:</label>
+                            <label class="form-label">Fecha de Fin <span class="text-danger">*</span>:</label>
                             <InputDate @bind-Value="proyectoModel.FechaFin" class="form-control" />
+                            <ValidationMessage For="@(() => proyectoModel.FechaFin)" />
                         </div>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="oi oi-check"></i> Guardar Cambios
-                        </button>
-                        <button type="button" class="btn btn-secondary ms-2" @onclick="CancelarEdicion">
-                            <i class="oi oi-x"></i> Cancelar
-                        </button>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                            <button type="submit" class="btn btn-primary" disabled="@guardandoProyecto">
+                                @if (guardandoProyecto)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                }
+                                <i class="oi oi-check"></i> Guardar Cambios
+                            </button>
+                            <button type="button" class="btn btn-secondary" @onclick="CancelarEdicion">
+                                <i class="oi oi-x"></i> Cancelar
+                            </button>
+                        </div>
                     </EditForm>
                 </div>
             </div>
@@ -75,7 +116,12 @@ else
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <strong>Administrador Actual:</strong> @proyecto.Roles.Manager.Nombre @proyecto.Roles.Manager.Apellido
+                        <strong>Administrador Actual:</strong> 
+                        <span class="badge bg-primary ms-2">
+                            @proyecto.Roles.Manager.Nombre @proyecto.Roles.Manager.Apellido
+                        </span>
+                        <br>
+                        <small class="text-muted">@proyecto.Roles.Manager.Email</small>
                     </div>
                     @if (SistemaServicio.UsuarioLogueado.Admin)
                     {
@@ -88,39 +134,46 @@ else
                     }
                     else
                     {
-                        <small class="text-muted">
-                            Solo los administradores del sistema pueden cambiar el administrador del proyecto.
-                        </small>
+                        <div class="alert alert-info">
+                            <small>Solo los administradores del sistema pueden cambiar el administrador del proyecto.</small>
+                        </div>
                     }
                 </div>
             </div>
 
             <div class="card mb-4">
-                <div class="card-header">
-                    <h5>Miembros del Proyecto</h5>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Miembros del Proyecto</h5>
+                    <span class="badge bg-secondary">@miembrosActuales.Count miembro(s)</span>
                 </div>
                 <div class="card-body">
                     <h6>Miembros actuales:</h6>
                     @if (!miembrosActuales.Any())
                     {
-                        <p class="text-muted">No hay miembros adicionales en este proyecto.</p>
+                        <p class="text-muted">No hay miembros adicionales en este proyecto (solo el administrador).</p>
                     }
                     else
                     {
-                        <ul class="list-group mb-3">
+                        <div class="list-group mb-3">
                             @foreach (var miembro in miembrosActuales)
                             {
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span>
-                                        @miembro.Nombre @miembro.Apellido
-                                        <small class="text-muted">(@miembro.Email)</small>
-                                    </span>
-                                    <button class="btn btn-sm btn-danger" @onclick="() => QuitarMiembro(miembro)">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span>@miembro.Nombre @miembro.Apellido</span>
+                                        <small class="text-muted d-block">@miembro.Email</small>
+                                        @if (miembro.Admin)
+                                        {
+                                            <span class="badge bg-info">Admin Sistema</span>
+                                        }
+                                    </div>
+                                    <button class="btn btn-sm btn-danger" 
+                                            @onclick="() => PrepararQuitarMiembro(miembro)"
+                                            disabled="@operacionEnProceso">
                                         <i class="oi oi-x"></i> Quitar
                                     </button>
-                                </li>
+                                </div>
                             }
-                        </ul>
+                        </div>
                     }
 
                     <hr />
@@ -128,30 +181,78 @@ else
                     <h6>Agregar nuevos miembros:</h6>
                     @if (!usuariosDisponibles.Any())
                     {
-                        <p class="text-muted">No hay usuarios disponibles para agregar.</p>
+                        <p class="text-muted">No hay usuarios disponibles para agregar al proyecto.</p>
                     }
                     else
                     {
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" placeholder="Buscar usuarios..."
-                                   @bind="busquedaUsuario" @bind:event="oninput" />
+                                   @bind="busquedaUsuario" @bind:event="oninput" @onkeyup="FiltrarUsuarios" />
                             <span class="input-group-text">
                                 <i class="oi oi-magnifying-glass"></i>
                             </span>
                         </div>
 
                         <div class="list-group" style="max-height: 300px; overflow-y: auto;">
-                            @foreach (var usuario in usuariosFiltrados)
+                            @if (usuariosFiltrados.Any())
                             {
-                                <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <div>@usuario.Nombre @usuario.Apellido</div>
-                                        <small class="text-muted">@usuario.Email</small>
+                                @foreach (var usuario in usuariosFiltrados.Take(10)) // Limitar a 10 resultados
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div>@usuario.Nombre @usuario.Apellido</div>
+                                            <small class="text-muted">@usuario.Email</small>
+                                            @if (usuario.Admin)
+                                            {
+                                                <span class="badge bg-info">Admin Sistema</span>
+                                            }
+                                        </div>
+                                        <button class="btn btn-sm btn-success" 
+                                                @onclick="() => AgregarMiembro(usuario)"
+                                                disabled="@operacionEnProceso">
+                                            <i class="oi oi-plus"></i> Agregar
+                                        </button>
                                     </div>
-                                    <button class="btn btn-sm btn-success" @onclick="() => AgregarMiembro(usuario)">
-                                        <i class="oi oi-plus"></i> Agregar
-                                    </button>
+                                }
+                                @if (usuariosFiltrados.Count > 10)
+                                {
+                                    <div class="list-group-item text-center text-muted">
+                                        <small>Y @(usuariosFiltrados.Count - 10) usuario(s) más... Refine su búsqueda.</small>
+                                    </div>
+                                }
+                            }
+                            else if (!string.IsNullOrWhiteSpace(busquedaUsuario))
+                            {
+                                <div class="list-group-item text-center text-muted">
+                                    <small>No se encontraron usuarios que coincidan con "@busquedaUsuario"</small>
                                 </div>
+                            }
+                            else
+                            {
+                                @foreach (var usuario in usuariosDisponibles.Take(5))
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div>@usuario.Nombre @usuario.Apellido</div>
+                                            <small class="text-muted">@usuario.Email</small>
+                                            @if (usuario.Admin)
+                                            {
+                                                <span class="badge bg-info">Admin Sistema</span>
+                                            }
+                                        </div>
+                                        <button class="btn btn-sm btn-success" 
+                                                @onclick="() => AgregarMiembro(usuario)"
+                                                disabled="@operacionEnProceso">
+                                            <i class="oi oi-plus"></i> Agregar
+                                        </button>
+                                    </div>
+                                }
+                                @if (usuariosDisponibles.Count > 5)
+                                {
+                                    <div class="list-group-item text-center text-muted">
+                                        <small>Mostrando 5 de @usuariosDisponibles.Count usuarios. Use la búsqueda para encontrar más.</small>
+                                    </div>
+                                }
                             }
                         </div>
                     }
@@ -169,65 +270,132 @@ else
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Cambiar Administrador del Proyecto</h5>
-                    <button type="button" class="btn-close" @onclick="() => mostrarModalCambiarAdmin = false"></button>
+                    <button type="button" class="btn-close" @onclick="CerrarModalCambiarAdmin"></button>
                 </div>
                 <div class="modal-body">
+                    @if (!string.IsNullOrEmpty(errorModalAdmin))
+                    {
+                        <div class="alert alert-danger">@errorModalAdmin</div>
+                    }
+                    
                     <p>Seleccione el nuevo administrador del proyecto:</p>
                     
                     <div class="input-group mb-3">
                         <input type="text" class="form-control" placeholder="Buscar usuarios..."
-                               @bind="busquedaAdmin" @bind:event="oninput" />
+                               @bind="busquedaAdmin" @bind:event="oninput" @onkeyup="FiltrarUsuariosAdmin" />
                         <span class="input-group-text">
                             <i class="oi oi-magnifying-glass"></i>
                         </span>
                     </div>
 
                     <div class="list-group" style="max-height: 400px; overflow-y: auto;">
-                        @foreach (var usuario in usuariosFiltradosAdmin)
+                        @if (usuariosFiltradosAdmin.Any())
                         {
-                            <div class="list-group-item d-flex justify-content-between align-items-center
-                                 @(usuario.Id == proyecto.Roles.Manager.Id ? "bg-light" : "")"
-                                 style="cursor: pointer;"
-                                 @onclick="() => SeleccionarNuevoAdmin(usuario)">
-                                <div>
+                            @foreach (var usuario in usuariosFiltradosAdmin)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center
+                                     @(usuario.Id == proyecto.Roles.Manager.Id ? "active" : "")
+                                     @(usuario.Id == nuevoAdminSeleccionado?.Id ? "border-primary" : "")"
+                                     style="cursor: pointer;"
+                                     @onclick="() => SeleccionarNuevoAdmin(usuario)">
                                     <div>
-                                        @usuario.Nombre @usuario.Apellido
-                                        @if (usuario.Admin)
+                                        <div>
+                                            @usuario.Nombre @usuario.Apellido
+                                            @if (usuario.Admin)
+                                            {
+                                                <span class="badge bg-primary ms-2">Admin Sistema</span>
+                                            }
+                                            @if (usuario.Id == proyecto.Roles.Manager.Id)
+                                            {
+                                                <span class="badge bg-success ms-2">Admin Actual</span>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@usuario.Email</small>
+                                    </div>
+                                    <div>
+                                        @if (usuario.Id == nuevoAdminSeleccionado?.Id)
                                         {
-                                            <span class="badge bg-primary ms-2">Admin Sistema</span>
-                                        }
-                                        @if (usuario.Id == proyecto.Roles.Manager.Id)
-                                        {
-                                            <span class="badge bg-success ms-2">Admin Actual</span>
+                                            <i class="oi oi-check text-primary fs-5"></i>
                                         }
                                     </div>
-                                    <small class="text-muted">@usuario.Email</small>
                                 </div>
-                                <div>
-                                    @if (usuario.Id == nuevoAdminSeleccionado?.Id)
-                                    {
-                                        <i class="oi oi-check text-success"></i>
-                                    }
-                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="list-group-item text-center text-muted">
+                                <small>No se encontraron usuarios.</small>
                             </div>
                         }
                     </div>
 
-                    @if (nuevoAdminSeleccionado != null)
+                    @if (nuevoAdminSeleccionado != null && nuevoAdminSeleccionado.Id != proyecto.Roles.Manager.Id)
                     {
                         <div class="alert alert-info mt-3">
                             <strong>Nuevo administrador seleccionado:</strong> 
                             @nuevoAdminSeleccionado.Nombre @nuevoAdminSeleccionado.Apellido
+                            <br>
+                            <small class="text-muted">@nuevoAdminSeleccionado.Email</small>
                         </div>
+                        
+                        @if (nuevoAdminSeleccionado.Id == SistemaServicio.UsuarioLogueado.Id)
+                        {
+                            <div class="alert alert-warning">
+                                <small><strong>Nota:</strong> Usted será el nuevo administrador de este proyecto.</small>
+                            </div>
+                        }
+                        else if (proyecto.Roles.Manager.Id == SistemaServicio.UsuarioLogueado.Id && !SistemaServicio.UsuarioLogueado.Admin)
+                        {
+                            <div class="alert alert-warning">
+                                <small><strong>Advertencia:</strong> Al cambiar el administrador, perderá los permisos de administración sobre este proyecto.</small>
+                            </div>
+                        }
                     }
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" 
-                            @onclick="() => mostrarModalCambiarAdmin = false">Cancelar</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarModalCambiarAdmin">
+                        Cancelar
+                    </button>
                     <button type="button" class="btn btn-primary" 
                             @onclick="ConfirmarCambioAdmin"
-                            disabled="@(nuevoAdminSeleccionado == null || nuevoAdminSeleccionado.Id == proyecto.Roles.Manager.Id)">
+                            disabled="@(nuevoAdminSeleccionado == null || nuevoAdminSeleccionado.Id == proyecto.Roles.Manager.Id || cambiandoAdmin)">
+                        @if (cambiandoAdmin)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        }
                         Confirmar Cambio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+<!-- Modal de confirmación para quitar miembro -->
+@if (mostrarModalQuitarMiembro)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Quitar Miembro del Proyecto</h5>
+                    <button type="button" class="btn-close" @onclick="CancelarQuitarMiembro"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Está seguro de que desea quitar a <strong>@miembroAQuitar?.Nombre @miembroAQuitar?.Apellido</strong> del proyecto?</p>
+                    <p class="text-muted">El usuario perderá acceso a todas las tareas y información del proyecto.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CancelarQuitarMiembro">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarQuitarMiembro" disabled="@quitandoMiembro">
+                        @if (quitandoMiembro)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        }
+                        Quitar del Proyecto
                     </button>
                 </div>
             </div>
@@ -239,27 +407,68 @@ else
 @code {
     [Parameter] public int IdProyecto { get; set; }
 
+    // Estado principal
     private Proyecto? proyecto = null;
+    private bool cargando = true;
+    private bool operacionEnProceso = false;
+    
+    // Estados de UI
+    private string? errorMessage = null;
+    private string? successMessage = null;
+    private string? errorOperacion = null;
+    private string? errorFormulario = null;
+    private string? errorModalAdmin = null;
+    
+    // Usuarios y miembros
     private List<Usuario> miembrosActuales = new();
     private List<Usuario> usuariosDisponibles = new();
     private List<Usuario> usuariosFiltrados = new();
     private List<Usuario> todosUsuarios = new();
     private List<Usuario> usuariosFiltradosAdmin = new();
+    
+    // Búsquedas
     private string busquedaUsuario = "";
     private string busquedaAdmin = "";
-    private string errorMessage = "";
-    private string successMessage = "";
+    
+    // Modal cambiar administrador
     private bool mostrarModalCambiarAdmin = false;
+    private bool cambiandoAdmin = false;
     private Usuario? nuevoAdminSeleccionado = null;
+    
+    // Modal quitar miembro
+    private bool mostrarModalQuitarMiembro = false;
+    private bool quitandoMiembro = false;
+    private Usuario? miembroAQuitar = null;
+    
+    // Formulario proyecto
+    private bool guardandoProyecto = false;
+    private ProyectoModel proyectoModel = new();
 
-    private ProyectoModel proyectoModel = new ProyectoModel();
-
-    public class ProyectoModel
+    public class ProyectoModel : IValidatableObject
     {
+        [Required(ErrorMessage = "El nombre del proyecto es requerido")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres")]
         public string Nombre { get; set; } = "";
+
+        [Required(ErrorMessage = "La descripción es requerida")]
+        [StringLength(400, MinimumLength = 10, ErrorMessage = "La descripción debe tener entre 10 y 400 caracteres")]
         public string Descripcion { get; set; } = "";
+
+        [Required(ErrorMessage = "La fecha de inicio es requerida")]
         public DateTime FechaInicio { get; set; }
+
+        [Required(ErrorMessage = "La fecha de fin es requerida")]
         public DateTime FechaFin { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (FechaFin <= FechaInicio)
+            {
+                yield return new ValidationResult(
+                    "La fecha de fin debe ser posterior a la fecha de inicio",
+                    new[] { nameof(FechaFin) });
+            }
+        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -271,15 +480,19 @@ else
     {
         try
         {
+            cargando = true;
+            errorMessage = null;
+
             if (SistemaServicio.UsuarioLogueado == null)
             {
                 NavigationManager.NavigateTo("/");
                 return;
             }
 
+            // Cargar proyecto
             proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
 
-            // Verificar que el usuario sea administrador del proyecto o administrador del sistema
+            // Verificar permisos
             if (!proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id) && 
                 !SistemaServicio.UsuarioLogueado.Admin)
             {
@@ -287,43 +500,64 @@ else
                 return;
             }
 
-            // Cargar datos del proyecto en el modelo
+            // Cargar datos del formulario
             proyectoModel.Nombre = proyecto.Nombre;
             proyectoModel.Descripcion = proyecto.Descripcion;
             proyectoModel.FechaInicio = proyecto.FechaInicio;
             proyectoModel.FechaFin = proyecto.FechaFin;
+
+            // Cargar todos los usuarios
+            todosUsuarios = SistemaServicio.ObtenerTodosLosUsuarios();
+            usuariosFiltradosAdmin = todosUsuarios;
 
             // Cargar miembros actuales (excluyendo al administrador)
             miembrosActuales = proyecto.Roles.Miembros
                 .Where(m => m.Id != proyecto.Roles.Manager.Id)
                 .ToList();
 
-            // Cargar todos los usuarios para el modal de cambio de admin
-            todosUsuarios = SistemaServicio.ObtenerTodosLosUsuarios();
-            usuariosFiltradosAdmin = todosUsuarios;
-
-            // Cargar usuarios disponibles (todos los usuarios menos los que ya están en el proyecto)
-            var idsEnProyecto = proyecto.Roles.Miembros.Select(m => m.Id).ToList();
-
-            usuariosDisponibles = todosUsuarios
-                .Where(u => !idsEnProyecto.Contains(u.Id))
-                .ToList();
-
-            usuariosFiltrados = usuariosDisponibles;
-            StateHasChanged();
+            // Cargar usuarios disponibles para agregar
+            ActualizarUsuariosDisponibles();
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al cargar datos: {ex.Message}";
+            errorMessage = ex.Message;
         }
+        catch (Exception)
+        {
+            errorMessage = "Error inesperado al cargar los datos del proyecto.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void ActualizarUsuariosDisponibles()
+    {
+        var idsEnProyecto = proyecto.Roles.Miembros.Select(m => m.Id).ToHashSet();
+        
+        usuariosDisponibles = todosUsuarios
+            .Where(u => !idsEnProyecto.Contains(u.Id))
+            .OrderBy(u => u.Nombre)
+            .ThenBy(u => u.Apellido)
+            .ToList();
+            
+        usuariosFiltrados = usuariosDisponibles;
     }
 
     private async Task GuardarProyecto()
     {
         try
         {
-            errorMessage = "";
-            successMessage = "";
+            guardandoProyecto = true;
+            errorFormulario = null;
+
+            // Validaciones adicionales
+            if (proyectoModel.FechaFin <= proyectoModel.FechaInicio)
+            {
+                errorFormulario = "La fecha de fin debe ser posterior a la fecha de inicio.";
+                return;
+            }
 
             SistemaServicio.ActualizarProyecto(IdProyecto,
                 proyectoModel.Nombre,
@@ -332,12 +566,25 @@ else
                 proyectoModel.FechaFin);
 
             successMessage = "Proyecto actualizado correctamente.";
-            await Task.Delay(1500); // Mostrar el mensaje de éxito por un momento
-            NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
+            
+            // Recargar datos del proyecto
+            await CargarDatos();
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al guardar proyecto: {ex.Message}";
+            errorFormulario = ex.Message;
+        }
+        catch (ArgumentException ex)
+        {
+            errorFormulario = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorFormulario = "Error inesperado al guardar el proyecto.";
+        }
+        finally
+        {
+            guardandoProyecto = false;
         }
     }
 
@@ -345,41 +592,73 @@ else
     {
         try
         {
-            errorMessage = "";
-            successMessage = "";
+            operacionEnProceso = true;
+            errorOperacion = null;
 
             SistemaServicio.AgregarMiembrosProyecto(IdProyecto, new List<Usuario> { usuario });
 
             successMessage = $"{usuario.Nombre} {usuario.Apellido} agregado al proyecto.";
-            await CargarDatos(); // Recargar los datos
+            await CargarDatos();
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al agregar miembro: {ex.Message}";
+            errorOperacion = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorOperacion = "Error inesperado al agregar el miembro.";
+        }
+        finally
+        {
+            operacionEnProceso = false;
         }
     }
 
-    private async Task QuitarMiembro(Usuario usuario)
+    private void PrepararQuitarMiembro(Usuario usuario)
     {
+        miembroAQuitar = usuario;
+        mostrarModalQuitarMiembro = true;
+    }
+
+    private async Task ConfirmarQuitarMiembro()
+    {
+        if (miembroAQuitar == null) return;
+
         try
         {
-            errorMessage = "";
-            successMessage = "";
+            quitandoMiembro = true;
+            
+            SistemaServicio.QuitarMiembrosProyecto(IdProyecto, new List<Usuario> { miembroAQuitar });
 
-            SistemaServicio.QuitarMiembrosProyecto(IdProyecto, new List<Usuario> { usuario });
-
-            successMessage = $"{usuario.Nombre} {usuario.Apellido} removido del proyecto.";
-            await CargarDatos(); // Recargar los datos
+            successMessage = $"{miembroAQuitar.Nombre} {miembroAQuitar.Apellido} removido del proyecto.";
+            await CargarDatos();
+            
+            CancelarQuitarMiembro();
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al quitar miembro: {ex.Message}";
+            errorOperacion = ex.Message;
         }
+        catch (Exception)
+        {
+            errorOperacion = "Error inesperado al quitar el miembro.";
+        }
+        finally
+        {
+            quitandoMiembro = false;
+        }
+    }
+
+    private void CancelarQuitarMiembro()
+    {
+        mostrarModalQuitarMiembro = false;
+        miembroAQuitar = null;
     }
 
     private void SeleccionarNuevoAdmin(Usuario usuario)
     {
         nuevoAdminSeleccionado = usuario;
+        errorModalAdmin = null;
     }
 
     private async Task ConfirmarCambioAdmin()
@@ -389,15 +668,16 @@ else
 
         try
         {
-            errorMessage = "";
-            successMessage = "";
+            cambiandoAdmin = true;
+            errorModalAdmin = null;
 
             SistemaServicio.CambiarAdministradorProyecto(IdProyecto, nuevoAdminSeleccionado);
 
             successMessage = $"El administrador del proyecto ha sido cambiado a {nuevoAdminSeleccionado.Nombre} {nuevoAdminSeleccionado.Apellido}.";
-            mostrarModalCambiarAdmin = false;
-            nuevoAdminSeleccionado = null;
             
+            CerrarModalCambiarAdmin();
+            
+            // Si el usuario actual ya no es admin del proyecto y no es admin del sistema, redirigir
             if (proyecto.Roles.Manager.Id == SistemaServicio.UsuarioLogueado.Id && 
                 nuevoAdminSeleccionado.Id != SistemaServicio.UsuarioLogueado.Id &&
                 !SistemaServicio.UsuarioLogueado.Admin)
@@ -410,35 +690,27 @@ else
                 await CargarDatos();
             }
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al cambiar administrador: {ex.Message}";
+            errorModalAdmin = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorModalAdmin = "Error inesperado al cambiar el administrador.";
+        }
+        finally
+        {
+            cambiandoAdmin = false;
         }
     }
 
-    private void CancelarEdicion()
+    private void CerrarModalCambiarAdmin()
     {
-        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
-    }
-
-    private string busquedaUsuarioAnterior = "";
-    private string busquedaAdminAnterior = "";
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (busquedaUsuario != busquedaUsuarioAnterior)
-        {
-            busquedaUsuarioAnterior = busquedaUsuario;
-            FiltrarUsuarios();
-            StateHasChanged();
-        }
-
-        if (busquedaAdmin != busquedaAdminAnterior)
-        {
-            busquedaAdminAnterior = busquedaAdmin;
-            FiltrarUsuariosAdmin();
-            StateHasChanged();
-        }
+        mostrarModalCambiarAdmin = false;
+        nuevoAdminSeleccionado = null;
+        errorModalAdmin = null;
+        busquedaAdmin = "";
+        usuariosFiltradosAdmin = todosUsuarios;
     }
 
     private void FiltrarUsuarios()
@@ -456,6 +728,8 @@ else
                             u.Email.ToLower().Contains(busquedaLower))
                 .ToList();
         }
+        
+        StateHasChanged();
     }
 
     private void FiltrarUsuariosAdmin()
@@ -473,5 +747,12 @@ else
                             u.Email.ToLower().Contains(busquedaLower))
                 .ToList();
         }
+        
+        StateHasChanged();
+    }
+
+    private void CancelarEdicion()
+    {
+        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
     }
 }

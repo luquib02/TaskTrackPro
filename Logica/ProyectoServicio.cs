@@ -5,12 +5,14 @@ namespace Logica
 {
     public class ProyectoServicio
     {
+        private readonly SqlContext _contexto;
         private readonly ProyectoMemoria _proyectoRepo;
         private readonly UsuarioServicio _usuarioServicio;
         
-        public ProyectoServicio(ProyectoMemoria proyectoRepo, UsuarioServicio usuarioServicio)
+        public ProyectoServicio(SqlContext context, UsuarioServicio usuarioServicio)
         {
-            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _contexto = context;
+            _proyectoRepo = new ProyectoMemoria(context);
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         
@@ -18,21 +20,45 @@ namespace Logica
             DateTime fechaFin, List<Usuario> miembros = null)
         {
             ValidarUsuarioLogueado();
-            
+    
+            // ✅ OBTENER USUARIO MANAGER DESDE LA BD
+            var usuarioManager = _contexto.Usuarios
+                .FirstOrDefault(u => u.Id == _usuarioServicio.UsuarioLogueado.Id);
+        
+            if (usuarioManager == null)
+            {
+                throw new InvalidOperationException($"El usuario con ID {_usuarioServicio.UsuarioLogueado.Id} no existe en la base de datos.");
+            }
+    
             var nuevoProyecto = new Proyecto();
             nuevoProyecto.ModificarNombre(nombre);
             nuevoProyecto.ModificarDescripcion(descripcion);
             nuevoProyecto.ModificarFechaInicio(fechaInicio);
             nuevoProyecto.ModificarFechaFin(fechaFin);
-            
-            // Establecer roles - el creador es el administrador del proyecto
-            var roles = new Roles(_usuarioServicio.UsuarioLogueado);
+    
+            // ✅ CREAR ROLES CON USUARIO RASTREADO POR EF
+            var roles = new Roles(usuarioManager);
+    
             if (miembros != null && miembros.Any())
             {
-                roles.AgregarMiembro(miembros);
+                // ✅ OBTENER MIEMBROS DESDE LA BD
+                var miembrosRastreados = new List<Usuario>();
+                foreach (var miembro in miembros)
+                {
+                    var miembroEnBD = _contexto.Usuarios.Find(miembro.Id);
+                    if (miembroEnBD != null)
+                    {
+                        miembrosRastreados.Add(miembroEnBD);
+                    }
+                }
+                if (miembrosRastreados.Any())
+                {
+                    roles.AgregarMiembro(miembrosRastreados);
+                }
             }
+    
             nuevoProyecto.Roles = roles;
-            
+    
             return _proyectoRepo.Agregar(nuevoProyecto);
         }
         
@@ -197,5 +223,6 @@ namespace Logica
             
             return proyecto;
         }
+        
     }
 }

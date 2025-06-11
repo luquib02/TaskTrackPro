@@ -3,36 +3,40 @@ namespace Dominio;
 public class Roles
 {
     public int Id { get; set; }
-    private List<Usuario> _miembros;
-    private Usuario _manager;
+    
+    // ✅ REMOVER CAMPOS PRIVADOS - Solo usar propiedades de EF
     
     public Roles(Usuario manager)
     {
-        _manager = manager ?? throw new ArgumentNullException(nameof(manager));
-        _miembros = new List<Usuario>();
+        if (manager == null)
+            throw new ArgumentNullException(nameof(manager));
+            
+        // ✅ USAR SOLO LA PROPIEDAD DE NAVEGACIÓN
+        Manager = manager;
+        MiembrosNavegacion = new List<Usuario>();
     }
 
     public Roles()
     { 
-        _miembros = new List<Usuario>();
+        MiembrosNavegacion = new List<Usuario>();
     }
     
-    // Propiedades de navegación para EF Core
+    // ✅ PROPIEDADES DE NAVEGACIÓN PARA EF CORE
     public virtual Usuario Manager { get; set; }
     public virtual ICollection<Usuario> MiembrosNavegacion { get; set; } = new List<Usuario>();
     public virtual Proyecto Proyecto { get; set; }
     
-    // Propiedades para lógica de negocio (sincronizadas con EF)
-    public List<Usuario> Miembros
+    // ✅ PROPIEDAD SINCRONIZADA CON EF
+    public ICollection<Usuario> Miembros
     {
         get 
         { 
             // Sincronizar con la colección de EF si existe
             if (MiembrosNavegacion?.Any() == true)
             {
-                _miembros = MiembrosNavegacion.ToList();
+                MiembrosNavegacion = MiembrosNavegacion.ToList();
             }
-            return _miembros; 
+            return MiembrosNavegacion; 
         }
     }
     
@@ -77,11 +81,14 @@ public class Roles
     
     public void EstablecerProjectManager(Usuario usuario)
     {
-        _manager = usuario ?? throw new ArgumentNullException(nameof(usuario));
-        Manager = usuario; // Sincronizar con EF
+        if (usuario == null)
+            throw new ArgumentNullException(nameof(usuario));
+            
+        // ✅ USAR SOLO LA PROPIEDAD DE NAVEGACIÓN
+        Manager = usuario;
         
         // Asegurar que el PM también esté en la lista de miembros
-        if (!Miembros.Exists(m => m.Id == usuario.Id))
+        if (!Miembros.Any(m => m.Id == usuario.Id))
         {
             AgregarMiembro(new List<Usuario> { usuario });
         }

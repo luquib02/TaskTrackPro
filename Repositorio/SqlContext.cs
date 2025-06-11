@@ -74,28 +74,27 @@ namespace Repositorio
             modelBuilder.Entity<Roles>(entity =>
             {
                 entity.HasKey(r => r.Id);
-                
-                // Relación con Manager (1:1) - SIN CASCADE para evitar conflictos
+    
+                // ✅ RELACIÓN CON MANAGER - SIMPLE Y CLARA
                 entity.HasOne(r => r.Manager)
                     .WithMany() // Un usuario puede ser manager de múltiples roles
-                    .OnDelete(DeleteBehavior.Restrict); // No eliminar usuario si es manager
-
-                // Relación muchos-a-muchos con Miembros - CONFIGURACIÓN MANUAL PARA EVITAR CICLOS
+                    .HasForeignKey("ManagerId") // EF creará automáticamente esta columna
+                    .OnDelete(DeleteBehavior.Restrict) // No eliminar usuario si es manager
+                    .IsRequired(); // Manager es obligatorio
+    
+                // Relación muchos-a-muchos con Miembros - SIN CAMBIOS
                 entity.HasMany(r => r.MiembrosNavegacion)
                     .WithMany()
                     .UsingEntity<Dictionary<string, object>>(
                         "RolesMiembros",
-                        // Relación hacia Usuario (miembro) - RESTRICT
                         j => j.HasOne<Usuario>()
-                              .WithMany()
-                              .HasForeignKey("MiembrosNavegacionId")
-                              .OnDelete(DeleteBehavior.Restrict), // No eliminar usuario si es miembro
-                        // Relación hacia Roles - CASCADE
+                            .WithMany()
+                            .HasForeignKey("MiembrosNavegacionId")
+                            .OnDelete(DeleteBehavior.Restrict),
                         j => j.HasOne<Roles>()
-                              .WithMany()
-                              .HasForeignKey("RolesId")
-                              .OnDelete(DeleteBehavior.Cascade), // Si se elimina rol, eliminar relación
-                        // Configuración de la tabla intermedia
+                            .WithMany()
+                            .HasForeignKey("RolesId")
+                            .OnDelete(DeleteBehavior.Cascade),
                         j => j.HasKey("MiembrosNavegacionId", "RolesId"));
             });
 

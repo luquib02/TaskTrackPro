@@ -5,13 +5,14 @@ namespace Repositorio.Test
     [TestClass]
     public class RecursoMemoriaTest
     {
+        private SqlContext _contexto;
         private RecursoMemoria _repositorio;
         private Recurso _recursoTest;
 
         [TestInitialize]
         public void Inicializar()
         {
-            _repositorio = new RecursoMemoria();
+            _repositorio = new RecursoMemoria(_contexto);
             _recursoTest = new Recurso
             {
                 Nombre = "Servidor AWS 1",

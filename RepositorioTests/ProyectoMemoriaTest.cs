@@ -5,6 +5,7 @@ namespace Repositorio.Test
     [TestClass]
     public class ProyectoMemoriaTest
     {
+        private SqlContext _contexto;
         private ProyectoMemoria _repositorio;
         private Proyecto _proyectoTest;
         private Usuario _adminUsuario;
@@ -13,7 +14,7 @@ namespace Repositorio.Test
         [TestInitialize]
         public void Inicializar()
         {
-            _repositorio = new ProyectoMemoria();
+            _repositorio = new ProyectoMemoria(_contexto);
             
             _adminUsuario = new Usuario(1, true, "Admin", "Test", "admin@test.com", 
                 new DateTime(1990, 1, 1), "Admin123@");

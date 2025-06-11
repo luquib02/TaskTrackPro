@@ -1,131 +1,118 @@
 ﻿using Dominio;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repositorio
 {
     public class UsuarioMemoria
     {
-        private List<Usuario> _usuarios;
+        private readonly SqlContext _contexto;
+        
 
-        public UsuarioMemoria(bool esModoTest = false)
+        public UsuarioMemoria(SqlContext contexto)
         {
-            _usuarios = new List<Usuario>();
-            
-            if (!esModoTest)
-            {
-                AgregarUsuarioAdmin();
-            }
+            _contexto = contexto;
+            AgregarUsuarioAdmin();
         }
 
         private void AgregarUsuarioAdmin()
         {
-            if (!ExisteUsuario("admin@sistema.com"))
+            // ✅ VERIFICAR SI YA EXISTE
+            if (!_contexto.Usuarios.Any(u => u.Email == "admin@sistema.com"))
             {
-                var admin = new Usuario(
-                    1,
-                    true,
-                    "Admin",
-                    "Sistema",
-                    "admin@sistema.com",
-                    new DateTime(2000, 1, 1),
-                    "Admin123@"
-                );
-                
-                _usuarios.Add(admin);
+                Usuario admin = new Usuario();
+                admin.AgregarNombre("Admin");
+                admin.AgregarApellido("Sistema");
+                admin.AgregarEmail("admin@sistema.com");
+                admin.AgregarContrasena("Admin123@");
+                admin.AgregarFechaNacimiento(new DateTime(2000, 1, 1));
+                admin.DarAdmin();
+        
+                _contexto.Usuarios.Add(admin);
+                _contexto.SaveChanges();
+        
+                Console.WriteLine("✅ Usuario admin creado exitosamente");
+            }
+            else
+            {
+                Console.WriteLine("✅ Usuario admin ya existe");
             }
         }
-
         public Usuario Agregar(Usuario usuario)
         {
-            int nuevoId = _usuarios.Count > 0 
-                ? _usuarios.Max(x => x.Id) + 1 
-                : 1;
-            
-            Usuario nuevoUsuario = new Usuario(
-                nuevoId,
-                usuario.Admin,
-                usuario.Nombre,
-                usuario.Apellido,
-                usuario.Email,
-                usuario.FechaNacimiento,
-                usuario.Contrasena
-            );
-            
-            _usuarios.Add(nuevoUsuario);
-            return nuevoUsuario;
+            _contexto.Usuarios.Add(usuario);
+            _contexto.SaveChanges();
+            return usuario;
         }
 
         public Usuario ObtenerPorEmail(string email)
         {
-            return _usuarios.FirstOrDefault(u => u.Email == email);
+            return _contexto.Usuarios.Include(u => u.Notificaciones).FirstOrDefault(u => u.Email == email);
         }
 
         public Usuario ObtenerPorId(int id)
         {
-            return _usuarios.FirstOrDefault(u => u.Id == id);
+            return _contexto.Usuarios.Include(u => u.Notificaciones).FirstOrDefault(u => u.Id == id);
         }
 
         public List<Usuario> ObtenerTodos()
         {
-            return _usuarios.ToList();
+            return _contexto.Usuarios.Include(u => u.Notificaciones).ToList();
         }
 
         public List<Usuario> ObtenerAdministradores()
         {
-            return _usuarios.Where(u => u.Admin).ToList();
+            return _contexto.Usuarios.Where(u => u.Admin).ToList();
         }
 
         public List<Usuario> ObtenerUsuariosNormales()
         {
-            return _usuarios.Where(u => !u.Admin).ToList();
+            return _contexto.Usuarios.Where(u => !u.Admin).ToList();
         }
 
         public bool ExisteUsuario(string email)
         {
-            return _usuarios.Any(u => u.Email == email);
+            return _contexto.Usuarios.Any(u => u.Email == email);
         }
 
         public bool ExisteUsuarioPorId(int id)
         {
-            return _usuarios.Any(u => u.Id == id);
+            return _contexto.Usuarios.Any(u => u.Id == id);
         }
 
         public bool Actualizar(Usuario usuarioActualizado)
         {
-            var indice = _usuarios.FindIndex(u => u.Id == usuarioActualizado.Id);
-            
-            if (indice == -1)
+            try
+            {
+                _contexto.Usuarios.Update(usuarioActualizado);
+                _contexto.SaveChanges();
+                return true;
+            }
+            catch
             {
                 return false;
             }
-            
-            _usuarios[indice] = usuarioActualizado;
-            return true;
         }
 
         public bool Eliminar(int id)
         {
-            var usuario = _usuarios.FirstOrDefault(u => u.Id == id);
-            
-            if (usuario == null)
-            {
-                return false;
-            }
-            
-            return _usuarios.Remove(usuario);
+            var usuario = _contexto.Usuarios.Find(id);
+            if (usuario == null) return false;
+
+            _contexto.Usuarios.Remove(usuario);
+            _contexto.SaveChanges();
+            return true;
         }
 
         public bool CambiarContrasena(int id, string nuevaContrasena)
         {
-            var usuario = ObtenerPorId(id);
-            
-            if (usuario == null)
-            {
-                return false;
-            }
-            
+            var usuario = _contexto.Usuarios.Find(id);
+            if (usuario == null) return false;
+
             try
             {
                 usuario.ModificarContrasena(nuevaContrasena);
+                _contexto.SaveChanges();
                 return true;
             }
             catch (ArgumentException)
@@ -150,29 +137,26 @@ namespace Repositorio
         public List<Usuario> BuscarPorNombre(string nombre)
         {
             if (string.IsNullOrEmpty(nombre))
-            {
                 return new List<Usuario>();
-            }
-            
-            return _usuarios
-                .Where(u => u.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase) ||
-                           u.Apellido.Contains(nombre, StringComparison.OrdinalIgnoreCase))
+
+            return _contexto.Usuarios
+                .Where(u => u.Nombre.Contains(nombre) || u.Apellido.Contains(nombre))
                 .ToList();
         }
 
         public int ContarUsuarios()
         {
-            return _usuarios.Count;
+            return _contexto.Usuarios.Count();
         }
 
         public int ContarAdministradores()
         {
-            return _usuarios.Count(u => u.Admin);
+            return _contexto.Usuarios.Count(u => u.Admin);
         }
 
-        public void LimpiarTodo()
-        {
-            _usuarios.Clear();
-        }
+        // public void LimpiarTodo() // utilizado por RepositorioTests, intentanr quitar, porque es para sacar lo hecho
+        // {
+        //     _usuarios.Clear();
+        // }
     }
 }

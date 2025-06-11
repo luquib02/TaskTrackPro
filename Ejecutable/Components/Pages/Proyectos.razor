@@ -1,36 +1,62 @@
 @page "/proyectos"
 @using Dominio
+@using System.ComponentModel.DataAnnotations
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Gestión de Proyectos</PageTitle>
 
 <div class="container-fluid">
-    <h1>Mis Proyectos</h1>
-
-    @if (!proyectosCargados)
-    {
-        <p><em>Cargando proyectos...</em></p>
-    }
-    else if (errorMessage != null)
-    {
-        <div class="alert alert-danger">@errorMessage</div>
-    }
-    else 
-    {
-        if (SistemaServicio.UsuarioLogueado.Admin)
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Mis Proyectos</h1>
+        @if (SistemaServicio.UsuarioLogueado?.Admin == true)
         {
-            <div class="mb-3">
-                <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
-                    <i class="oi oi-plus"></i> Nuevo Proyecto
-                </button>
-            </div>
+            <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
+                <i class="oi oi-plus"></i> Nuevo Proyecto
+            </button>
         }
+    </div>
 
+    @if (cargando)
+    {
+        <div class="d-flex justify-content-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Cargando proyectos...</span>
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" @onclick="() => successMessage = null"></button>
+        </div>
+    }
+
+    @if (!cargando)
+    {
         @if (!proyectos.Any())
         {
             <div class="alert alert-info">
-                No tenés proyectos actualmente.
+                <h4 class="alert-heading">No hay proyectos</h4>
+                <p>No tienes proyectos actualmente.</p>
+                @if (SistemaServicio.UsuarioLogueado?.Admin == true)
+                {
+                    <hr>
+                    <p class="mb-0">
+                        <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
+                            Crear tu primer proyecto
+                        </button>
+                    </p>
+                }
             </div>
         }
         else
@@ -39,9 +65,17 @@
                 @foreach (var proyecto in proyectos)
                 {
                     <div class="col-md-6 col-lg-4 mb-4">
-                        <div class="card h-100">
+                        <div class="card h-100 @(proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id) ? "border-primary" : "")">
                             <div class="card-header">
                                 <h5 class="card-title mb-0">@proyecto.Nombre</h5>
+                                @if (proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id))
+                                {
+                                    <span class="badge bg-primary">Administrador</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info">Miembro</span>
+                                }
                             </div>
                             <div class="card-body">
                                 <p class="card-text">@proyecto.Descripcion</p>
@@ -65,14 +99,21 @@
                                         <i class="oi oi-task"></i> @proyecto.Tareas.Count tarea(s)
                                     </small>
                                 </div>
-                                @if (SistemaServicio.UsuarioLogueado.Id == proyecto.ObtenerAdministradorId())
-                                {
-                                    <span class="badge bg-success">Administrador</span>
+                                
+                                @* Progreso del proyecto *@
+                                @{
+                                    var tareasCompletadas = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.COMPLETADA);
+                                    var totalTareas = proyecto.Tareas.Count;
+                                    var porcentaje = totalTareas > 0 ? (tareasCompletadas * 100.0 / totalTareas) : 0;
                                 }
-                                else
-                                {
-                                    <span class="badge bg-info">Miembro</span>
-                                }
+                                <div class="progress mb-2" style="height: 6px;">
+                                    <div class="progress-bar bg-success" 
+                                         role="progressbar" 
+                                         style="width: @porcentaje%"
+                                         title="@tareasCompletadas de @totalTareas tareas completadas">
+                                    </div>
+                                </div>
+                                <small class="text-muted">@porcentaje.ToString("F0")% completado</small>
                             </div>
                             <div class="card-footer">
                                 <div class="d-grid gap-2">
@@ -83,10 +124,10 @@
                                         </button>
                                         <button class="btn btn-sm btn-info"
                                                 @onclick="() => NavigarAGantt(proyecto.IdProyecto)">
-                                            <i class="oi oi-graph"></i> Diagrama
+                                            <i class="oi oi-graph"></i> Gantt
                                         </button>
                                     </div>
-                                    @if (SistemaServicio.UsuarioLogueado.Id == proyecto.ObtenerAdministradorId())
+                                    @if (proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id))
                                     {
                                         <div class="btn-group" role="group">
                                             <button class="btn btn-sm btn-warning"
@@ -109,6 +150,7 @@
     }
 </div>
 
+@* Modal para crear proyecto *@
 @if (MostrarCrearProyecto)
 {
     <div class="modal show d-block" tabindex="-1">
@@ -116,33 +158,51 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Nuevo Proyecto</h5>
-                    <button type="button" class="btn-close" @onclick="() => MostrarCrearProyecto = false"></button>
+                    <button type="button" class="btn-close" @onclick="CerrarModalCrear" aria-label="Close"></button>
                 </div>
                 <EditForm Model="@nuevoProyecto" OnValidSubmit="CrearProyecto">
+                    <DataAnnotationsValidator />
                     <div class="modal-body">
+                        @if (!string.IsNullOrEmpty(errorCreacion))
+                        {
+                            <div class="alert alert-danger">@errorCreacion</div>
+                        }
+                        
                         <div class="mb-3">
-                            <label class="form-label">Nombre del Proyecto:</label>
+                            <label class="form-label">Nombre del Proyecto <span class="text-danger">*</span>:</label>
                             <InputText @bind-Value="nuevoProyecto.Nombre" class="form-control"
                                        placeholder="Ingrese el nombre del proyecto" />
+                            <ValidationMessage For="@(() => nuevoProyecto.Nombre)" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Descripción:</label>
+                            <label class="form-label">Descripción <span class="text-danger">*</span>:</label>
                             <InputTextArea @bind-Value="nuevoProyecto.Descripcion" class="form-control"
                                            rows="3" placeholder="Descripción del proyecto (máx. 400 caracteres)" />
+                            <ValidationMessage For="@(() => nuevoProyecto.Descripcion)" />
+                            <small class="text-muted">@(nuevoProyecto.Descripcion?.Length ?? 0)/400 caracteres</small>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Fecha de Inicio:</label>
+                            <label class="form-label">Fecha de Inicio <span class="text-danger">*</span>:</label>
                             <InputDate @bind-Value="nuevoProyecto.FechaInicio" class="form-control" />
+                            <ValidationMessage For="@(() => nuevoProyecto.FechaInicio)" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Fecha de Fin:</label>
+                            <label class="form-label">Fecha de Fin <span class="text-danger">*</span>:</label>
                             <InputDate @bind-Value="nuevoProyecto.FechaFin" class="form-control" />
+                            <ValidationMessage For="@(() => nuevoProyecto.FechaFin)" />
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary"
-                                @onclick="() => MostrarCrearProyecto = false">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Crear Proyecto</button>
+                        <button type="button" class="btn btn-secondary" @onclick="CerrarModalCrear">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary" disabled="@creandoProyecto">
+                            @if (creandoProyecto)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            }
+                            Crear Proyecto
+                        </button>
                     </div>
                 </EditForm>
             </div>
@@ -151,6 +211,7 @@
     <div class="modal-backdrop fade show"></div>
 }
 
+@* Modal de confirmación para eliminar *@
 @if (mostrarModalEliminar)
 {
     <div class="modal show d-block" tabindex="-1">
@@ -161,11 +222,26 @@
                     <button type="button" class="btn-close" @onclick="CancelarEliminarProyecto"></button>
                 </div>
                 <div class="modal-body">
-                    <p>¿Está seguro de que desea eliminar el proyecto '@proyectoAEliminar?.Nombre'? Esta acción no se puede deshacer.</p>
+                    <p><strong>¿Está seguro de que desea eliminar el proyecto '@proyectoAEliminar?.Nombre'?</strong></p>
+                    <p class="text-danger">Esta acción no se puede deshacer y eliminará:</p>
+                    <ul>
+                        <li>Todas las tareas del proyecto</li>
+                        <li>Todas las dependencias entre tareas</li>
+                        <li>Todas las asignaciones de recursos</li>
+                        <li>Todo el historial del proyecto</li>
+                    </ul>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @onclick="CancelarEliminarProyecto">Cancelar</button>
-                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminarProyecto">Eliminar</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CancelarEliminarProyecto">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminarProyecto" disabled="@eliminandoProyecto">
+                        @if (eliminandoProyecto)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        }
+                        Eliminar Definitivamente
+                    </button>
                 </div>
             </div>
         </div>
@@ -175,19 +251,53 @@
 
 @code {
     private List<Proyecto> proyectos = new();
-    private bool proyectosCargados = false;
+    private bool cargando = true;
     private string? errorMessage = null;
+    private string? successMessage = null;
+    private string? errorCreacion = null;
+    
+    // Modal crear proyecto
     private bool MostrarCrearProyecto = false;
-    private ProyectoModel nuevoProyecto = new ProyectoModel();
+    private bool creandoProyecto = false;
+    private ProyectoModel nuevoProyecto = new();
+    
+    // Modal eliminar proyecto
     private bool mostrarModalEliminar = false;
+    private bool eliminandoProyecto = false;
     private Proyecto? proyectoAEliminar = null;
 
     public class ProyectoModel
     {
+        [Required(ErrorMessage = "El nombre del proyecto es requerido")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres")]
         public string Nombre { get; set; } = "";
+
+        [Required(ErrorMessage = "La descripción es requerida")]
+        [StringLength(400, MinimumLength = 10, ErrorMessage = "La descripción debe tener entre 10 y 400 caracteres")]
         public string Descripcion { get; set; } = "";
+
+        [Required(ErrorMessage = "La fecha de inicio es requerida")]
         public DateTime FechaInicio { get; set; } = DateTime.Today;
+
+        [Required(ErrorMessage = "La fecha de fin es requerida")]
         public DateTime FechaFin { get; set; } = DateTime.Today.AddDays(30);
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (FechaFin <= FechaInicio)
+            {
+                yield return new ValidationResult(
+                    "La fecha de fin debe ser posterior a la fecha de inicio",
+                    new[] { nameof(FechaFin) });
+            }
+
+            if (FechaInicio < DateTime.Today)
+            {
+                yield return new ValidationResult(
+                    "La fecha de inicio no puede ser anterior a hoy",
+                    new[] { nameof(FechaInicio) });
+            }
+        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -199,6 +309,9 @@
     {
         try
         {
+            cargando = true;
+            errorMessage = null;
+
             if (SistemaServicio.UsuarioLogueado == null)
             {
                 NavigationManager.NavigateTo("/");
@@ -206,12 +319,18 @@
             }
 
             proyectos = SistemaServicio.ObtenerProyectosUsuario();
-            proyectosCargados = true;
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al cargar proyectos: {ex.Message}";
-            proyectosCargados = true;
+            errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Error inesperado al cargar los proyectos. Por favor, intente nuevamente.";
+        }
+        finally
+        {
+            cargando = false;
         }
     }
 
@@ -219,6 +338,22 @@
     {
         try
         {
+            creandoProyecto = true;
+            errorCreacion = null;
+
+            // Validaciones adicionales
+            if (nuevoProyecto.FechaFin <= nuevoProyecto.FechaInicio)
+            {
+                errorCreacion = "La fecha de fin debe ser posterior a la fecha de inicio.";
+                return;
+            }
+
+            if (nuevoProyecto.FechaInicio < DateTime.Today)
+            {
+                errorCreacion = "La fecha de inicio no puede ser anterior a hoy.";
+                return;
+            }
+
             var proyecto = SistemaServicio.CrearProyecto(
                 nuevoProyecto.Nombre,
                 nuevoProyecto.Descripcion,
@@ -226,20 +361,82 @@
                 nuevoProyecto.FechaFin
             );
 
-            // Recarga la lista de proyectos
+            // Recargar proyectos
             await CargarProyectos();
 
-            // Cierra el modal y limpia el formulario
-            MostrarCrearProyecto = false;
-            nuevoProyecto = new ProyectoModel();
+            // Cerrar modal y mostrar éxito
+            CerrarModalCrear();
+            successMessage = $"Proyecto '{proyecto.Nombre}' creado exitosamente.";
 
-            // Navega al detalle del nuevo proyecto
+            // Navegar al detalle del nuevo proyecto
+            await Task.Delay(1000); // Mostrar mensaje brevemente
             NavigarADetalle(proyecto.IdProyecto);
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            errorMessage = $"Error al crear proyecto: {ex.Message}";
+            errorCreacion = ex.Message;
         }
+        catch (ArgumentException ex)
+        {
+            errorCreacion = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorCreacion = "Error inesperado al crear el proyecto. Por favor, intente nuevamente.";
+        }
+        finally
+        {
+            creandoProyecto = false;
+        }
+    }
+
+    private void CerrarModalCrear()
+    {
+        MostrarCrearProyecto = false;
+        nuevoProyecto = new ProyectoModel();
+        errorCreacion = null;
+    }
+
+    private void PrepararEliminarProyecto(Proyecto proyecto)
+    {
+        proyectoAEliminar = proyecto;
+        mostrarModalEliminar = true;
+    }
+
+    private async Task ConfirmarEliminarProyecto()
+    {
+        if (proyectoAEliminar == null) return;
+
+        try
+        {
+            eliminandoProyecto = true;
+            
+            var nombreProyecto = proyectoAEliminar.Nombre;
+            SistemaServicio.EliminarProyecto(proyectoAEliminar.IdProyecto);
+            
+            await CargarProyectos();
+            successMessage = $"Proyecto '{nombreProyecto}' eliminado exitosamente.";
+            errorMessage = null;
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Error inesperado al eliminar el proyecto. Por favor, intente nuevamente.";
+        }
+        finally
+        {
+            eliminandoProyecto = false;
+            CancelarEliminarProyecto();
+        }
+    }
+
+    private void CancelarEliminarProyecto()
+    {
+        mostrarModalEliminar = false;
+        proyectoAEliminar = null;
     }
 
     private void NavigarADetalle(int idProyecto)
@@ -255,37 +452,5 @@
     private void EditarProyecto(Proyecto proyecto)
     {
         NavigationManager.NavigateTo($"/proyectos/{proyecto.IdProyecto}/editar");
-    }
-
-    private void PrepararEliminarProyecto(Proyecto proyecto)
-    {
-        proyectoAEliminar = proyecto;
-        mostrarModalEliminar = true;
-    }
-
-    private async Task ConfirmarEliminarProyecto()
-    {
-        if (proyectoAEliminar != null)
-        {
-            try
-            {
-                SistemaServicio.EliminarProyecto(proyectoAEliminar.IdProyecto);
-                await CargarProyectos();
-                errorMessage = null;
-            }
-            catch (Exception ex)
-            {
-                errorMessage = $"Error al eliminar proyecto: {ex.Message}";
-            }
-        }
-
-        mostrarModalEliminar = false;
-        proyectoAEliminar = null;
-    }
-
-    private void CancelarEliminarProyecto()
-    {
-        mostrarModalEliminar = false;
-        proyectoAEliminar = null;
     }
 }

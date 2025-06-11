@@ -154,11 +154,7 @@ public class Proyecto
     {
         return Roles?.Manager?.Id == usuarioId;
     }
-
-    public bool EsMiembro(int usuarioId)
-    {
-        return Roles?.Miembros?.Any(m => m.Id == usuarioId) ?? false;
-    }
+    
 
     public bool PuedeModificar(int usuarioId)
     {
@@ -168,5 +164,71 @@ public class Proyecto
     public bool PuedeLeer(int usuarioId)
     {
         return EsAdministrador(usuarioId) || EsMiembro(usuarioId);
+    }
+    public int ContarMiembrosTotales()
+    {
+        var count = 0;
+        
+        // Contar el manager si existe
+        if (Roles?.Manager != null)
+        {
+            count++;
+        }
+        
+        // Contar miembros adicionales (excluyendo al manager para evitar duplicados)
+        if (Roles?.MiembrosNavegacion != null)
+        {
+            var managerId = Roles.Manager?.Id ?? 0;
+            count += Roles.MiembrosNavegacion.Count(m => m.Id != managerId);
+        }
+        
+        return count;
+    }
+
+    /// <summary>
+    /// Obtiene la lista completa de todos los miembros del proyecto (manager + miembros)
+    /// </summary>
+    /// <returns>Lista de todos los usuarios del proyecto</returns>
+    public List<Usuario> ObtenerTodosLosMiembros()
+    {
+        var todosLosMiembros = new List<Usuario>();
+        
+        // Agregar el manager
+        if (Roles?.Manager != null)
+        {
+            todosLosMiembros.Add(Roles.Manager);
+        }
+        
+        // Agregar miembros adicionales (excluyendo al manager para evitar duplicados)
+        if (Roles?.MiembrosNavegacion != null)
+        {
+            var managerId = Roles.Manager?.Id ?? 0;
+            var miembrosAdicionales = Roles.MiembrosNavegacion.Where(m => m.Id != managerId);
+            todosLosMiembros.AddRange(miembrosAdicionales);
+        }
+        
+        return todosLosMiembros;
+    }
+
+    /// <summary>
+    /// Verifica si un usuario es miembro del proyecto (manager o miembro regular)
+    /// </summary>
+    /// <param name="usuarioId">ID del usuario a verificar</param>
+    /// <returns>True si el usuario es miembro del proyecto</returns>
+    public bool EsMiembro(int usuarioId)
+    {
+        // Verificar si es el manager
+        if (Roles?.Manager?.Id == usuarioId)
+        {
+            return true;
+        }
+        
+        // Verificar si está en la lista de miembros
+        if (Roles?.MiembrosNavegacion != null)
+        {
+            return Roles.MiembrosNavegacion.Any(m => m.Id == usuarioId);
+        }
+        
+        return false;
     }
 }

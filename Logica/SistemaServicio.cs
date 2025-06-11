@@ -11,48 +11,41 @@ namespace Logica
     /// </summary>
     public class SistemaServicio
     {
+        private readonly SqlContext _context;
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoServicio _proyectoServicio;
         private readonly RecursoServicio _recursoServicio;
         private readonly TareaServicio _tareaServicio;
         private readonly NotificacionServicio _notificacionServicio;
         
-        // Repositorios
-        private readonly UsuarioMemoria _usuarioRepo;
-        private readonly ProyectoMemoria _proyectoRepo;
-        private readonly RecursoMemoria _recursoRepo;
-        private readonly NotificacionMemoria _notificacionRepo;
-        
-        public SistemaServicio()
+        // Constructor principal para Entity Framework
+        public SistemaServicio(SqlContext context)
         {
-            // Inicializar repositorios
-            _usuarioRepo = new UsuarioMemoria();
-            _proyectoRepo = new ProyectoMemoria();
-            _recursoRepo = new RecursoMemoria();
-            _notificacionRepo = new NotificacionMemoria();
+            _context = context ?? throw new ArgumentNullException(nameof(context));
             
-            // Inicializar servicios
-            _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
-            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
-            _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
+            // Crear los servicios pasándoles el contexto
+            _usuarioServicio = new UsuarioServicio(_context);
+            _proyectoServicio = new ProyectoServicio(_context, _usuarioServicio);
+            _recursoServicio = new RecursoServicio(_context, _usuarioServicio);
+            _notificacionServicio = new NotificacionServicio(_context, _usuarioServicio);
+            _tareaServicio = new TareaServicio(_context, _proyectoServicio, _notificacionServicio, _usuarioServicio);
         }
         
-        // Constructor para testing
-        public SistemaServicio(UsuarioMemoria usuarioRepo, ProyectoMemoria proyectoRepo,
-            RecursoMemoria recursoRepo, NotificacionMemoria notificacionRepo)
+        // Constructor alternativo si quieres inyectar servicios individualmente
+        public SistemaServicio(
+            SqlContext context,
+            UsuarioServicio usuarioServicio,
+            ProyectoServicio proyectoServicio,
+            RecursoServicio recursoServicio,
+            TareaServicio tareaServicio,
+            NotificacionServicio notificacionServicio)
         {
-            _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
-            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
-            _recursoRepo = recursoRepo ?? throw new ArgumentNullException(nameof(recursoRepo));
-            _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
-            
-            _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
-            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
-            _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
+            _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
+            _recursoServicio = recursoServicio ?? throw new ArgumentNullException(nameof(recursoServicio));
+            _tareaServicio = tareaServicio ?? throw new ArgumentNullException(nameof(tareaServicio));
+            _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
         }
         
         // Propiedades públicas
@@ -109,6 +102,7 @@ namespace Logica
         {
             _usuarioServicio.CambiarContrasena(id, nuevaContrasena);
         }
+        
         public void ActualizarPerfilPropio(string nombre, string apellido, string email)
         {
             _usuarioServicio.ActualizarPerfilPropio(nombre, apellido, email);
@@ -123,6 +117,7 @@ namespace Logica
         {
             return _usuarioServicio.ObtenerPerfilPropio();
         }
+        
         public string GenerarContrasenaAleatoria()
         {
             return _usuarioServicio.GenerarContrasenaAleatoria();
@@ -132,6 +127,7 @@ namespace Logica
         {
             return _usuarioServicio.ReiniciarContrasena(usuarioId);
         }
+        
         #endregion
         
         #region Gestión de Proyectos
@@ -183,7 +179,6 @@ namespace Logica
         {
             return _proyectoServicio.ObtenerProyectosUsuario();
         }
-        
         
         public void AgregarMiembrosProyecto(int proyectoId, List<Usuario> nuevosmiembros)
         {
@@ -432,6 +427,7 @@ namespace Logica
         
         #endregion
     }
+    
     public class EstadisticasProyecto
     {
         public int ProyectoId { get; set; }

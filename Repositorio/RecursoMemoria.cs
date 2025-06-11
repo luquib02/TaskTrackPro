@@ -4,74 +4,68 @@ namespace Repositorio
 {
     public class RecursoMemoria
     {
-        private List<Recurso> _recursos;
+        private readonly SqlContext _contexto;
 
-        public RecursoMemoria()
+        public RecursoMemoria(SqlContext contexto)
         {
-            _recursos = new List<Recurso>();
+            _contexto = contexto;
         }
 
         public Recurso Agregar(Recurso recurso)
         {
-            int nuevoId = _recursos.Count > 0 
-                ? _recursos.Max(r => r.IdRecurso) + 1 
-                : 1;
-            
-            recurso.IdRecurso = nuevoId;
-            _recursos.Add(recurso);
-            
-            return recurso;
+           _contexto.Recursos.Add(recurso);
+           _contexto.SaveChanges();
+           return recurso;
         }
 
         public Recurso ObtenerPorId(int id)
         {
-            return _recursos.FirstOrDefault(r => r.IdRecurso == id);
+            return _contexto.Recursos.Find(id);
         }
 
         public List<Recurso> ObtenerTodos()
         {
-            return _recursos.ToList();
+            return _contexto.Recursos.ToList();
         }
 
         public List<Recurso> ObtenerPorTipo(TipoRecurso tipo)
         {
-            return _recursos.Where(r => r.Tipo == tipo).ToList();
+            return _contexto.Recursos
+                .Where(r => r.Tipo == tipo)
+                .ToList();
         }
 
         public bool Actualizar(Recurso recursoActualizado)
         {
-            var indice = _recursos.FindIndex(r => r.IdRecurso == recursoActualizado.IdRecurso);
-            
-            if (indice == -1)
+            try
+            {
+                _contexto.Recursos.Update(recursoActualizado);
+                _contexto.SaveChanges();
+                return true;
+            }
+            catch
             {
                 return false;
             }
-            
-            _recursos[indice] = recursoActualizado;
-            return true;
         }
 
         public bool Eliminar(int id)
         {
-            var recurso = _recursos.FirstOrDefault(r => r.IdRecurso == id);
-            
-            if (recurso == null)
-            {
-                return false;
-            }
-            
-            return _recursos.Remove(recurso);
+            var recurso = _contexto.Recursos.Find(id);
+            if (recurso == null) return false;
+
+            _contexto.Recursos.Remove(recurso);
+            _contexto.SaveChanges();
+            return true;
         }
 
         public List<Recurso> BuscarPorNombre(string nombre)
         {
             if (string.IsNullOrEmpty(nombre))
-            {
                 return new List<Recurso>();
-            }
 
-            return _recursos
-                .Where(r => r.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase))
+            return _contexto.Recursos
+                .Where(r => r.Nombre.Contains(nombre))
                 .ToList();
         }
     }
