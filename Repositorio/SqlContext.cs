@@ -19,7 +19,6 @@ namespace Repositorio
                 Database.Migrate(); //Ejecutara las migracione al crear la BD
             }
         }
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Configuración de Usuario

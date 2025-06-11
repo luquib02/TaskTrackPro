@@ -308,7 +308,22 @@ namespace DominioTest
             usuario.AgregarEmail("ana@.com");
         }
         
-
+        [TestMethod]
+        public void Usuario_DebeHashearContrasena()
+        {
+            // Arrange
+            var contrasenaTextoPlano = "MiPassword123@";
+            
+            // Act
+            var usuario = new Usuario(1, false, "Test", "User", "test@test.com", 
+                DateTime.Now.AddYears(-20), contrasenaTextoPlano);
+            
+            // Assert
+            Assert.AreNotEqual(contrasenaTextoPlano, usuario.Contrasena);
+            Assert.IsTrue(usuario.Contrasena.StartsWith("$2"));
+            Assert.IsTrue(usuario.VerificarContrasena(contrasenaTextoPlano));
+            Assert.IsFalse(usuario.VerificarContrasena("ContraseñaIncorrecta"));
+        }
         [TestMethod]
         public void Constructor_ConParametros_CreaUsuarioCorrectamente()
         {
