@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using BCrypt.Net;
+
 namespace Dominio;
 
 public class Usuario
@@ -9,7 +11,7 @@ public class Usuario
     public string Email { get; private set; }
     public DateTime FechaNacimiento { get; private set; }
     public bool Admin { get; private set; }
-    public string Contrasena { get; private set; }
+    public string Contrasena { get; private set; } // Ahora almacenará el hash, no el texto plano
     
     private List<Notificacion> _notificaciones = new List<Notificacion>();
     
@@ -28,7 +30,7 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         FechaNacimiento = fechaNacimiento;
-        Contrasena = contrasena;
+        Contrasena = HashearContrasena(contrasena);
         Admin = esAdmin;
     }
     
@@ -70,7 +72,8 @@ public class Usuario
     {
         ValidarLongitudContrasena(contrasena);
         ValidarRequisitoContrasena(contrasena);
-        Contrasena = contrasena;
+        // Hashear la contraseña antes de almacenarla
+        Contrasena = HashearContrasena(contrasena);
     }
 
     public void DarAdmin()
@@ -87,7 +90,8 @@ public class Usuario
     {
         ValidarLongitudContrasena(nuevaContrasena);
         ValidarRequisitoContrasena(nuevaContrasena);
-        Contrasena = nuevaContrasena;
+        // Hashear la nueva contraseña antes de almacenarla
+        Contrasena = HashearContrasena(nuevaContrasena);
     }
 
     public void ModificarNombre(string nuevoNombre)
@@ -112,6 +116,7 @@ public class Usuario
     {
         Admin = esAdmin;
     }
+    
     public void AgregarNotificacion(Notificacion notificacion)
     {
         if (notificacion == null)
@@ -142,9 +147,35 @@ public class Usuario
         notificacion?.ActualizarEstado();
     }
     
+    /// <summary>
+    /// Verifica si la contraseña proporcionada coincide con la contraseña hasheada almacenada
+    /// </summary>
     public bool VerificarContrasena(string contrasena)
     {
-        return Contrasena == contrasena;
+        if (string.IsNullOrWhiteSpace(contrasena))
+            return false;
+            
+        try
+        {
+            // BCrypt verifica el texto plano contra el hash almacenado
+            return BCrypt.Net.BCrypt.Verify(contrasena, Contrasena);
+        }
+        catch
+        {
+            // Si hay algún error (por ejemplo, si el hash está corrupto), retornar false
+            return false;
+        }
+    }
+    
+    /// <summary>
+    /// Hashea una contraseña usando BCrypt
+    /// </summary>
+    private string HashearContrasena(string contrasena)
+    {
+        // El segundo parámetro es el "work factor" o costo
+        // 12 es un buen balance entre seguridad y rendimiento
+        // Puedes aumentarlo para mayor seguridad (pero será más lento)
+        return BCrypt.Net.BCrypt.HashPassword(contrasena, 12);
     }
 
     public override bool Equals(object obj)
