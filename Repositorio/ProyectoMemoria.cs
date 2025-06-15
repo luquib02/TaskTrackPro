@@ -21,6 +21,11 @@ namespace Repositorio
             return proyecto;
         }
 
+        public Usuario? MiembroEnBd(Usuario usuarios) // devuelve NULL si no encuentra
+        {
+            return _contexto.Usuarios.Find(usuarios.Id);
+        }
+        
         public Proyecto ObtenerPorId(int id)
         {
             return _contexto.Proyectos
@@ -57,7 +62,7 @@ namespace Repositorio
                 .Where(p => p.Roles.Manager.Id == administradorId)
                 .ToList();
         }
-
+        
         public List<Proyecto> ObtenerPorMiembro(int miembroId)
         {
             return _contexto.Proyectos
@@ -112,14 +117,14 @@ namespace Repositorio
                 }
                 
                 // Actualizar tareas si es necesario
-                if (proyectoActualizado.Tareas != null)
-                {
-                    proyectoExistente.Tareas.Clear();
-                    foreach (var tarea in proyectoActualizado.Tareas)
-                    {
-                        proyectoExistente.Tareas.Add(tarea);
-                    }
-                }
+                // if (proyectoActualizado.Tareas != null)
+                // {
+                //     proyectoExistente.Tareas.Clear();
+                //     foreach (var tarea in proyectoActualizado.Tareas)
+                //     {
+                //         proyectoExistente.Tareas.Add(tarea);
+                //     }
+                // }
                 
                 _contexto.SaveChanges();
                 return true;

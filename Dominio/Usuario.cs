@@ -30,6 +30,7 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         FechaNacimiento = fechaNacimiento;
+        // Hashear la contraseña antes de almacenarla
         Contrasena = HashearContrasena(contrasena);
         Admin = esAdmin;
     }
@@ -176,6 +177,18 @@ public class Usuario
         // 12 es un buen balance entre seguridad y rendimiento
         // Puedes aumentarlo para mayor seguridad (pero será más lento)
         return BCrypt.Net.BCrypt.HashPassword(contrasena, 12);
+    }
+    
+    /// <summary>
+    /// Método auxiliar para establecer directamente un hash de contraseña
+    /// Útil para migraciones o casos especiales
+    /// </summary>
+    internal void EstablecerHashContrasena(string hashContrasena)
+    {
+        if (string.IsNullOrWhiteSpace(hashContrasena))
+            throw new ArgumentException("El hash de contraseña no puede estar vacío.");
+            
+        Contrasena = hashContrasena;
     }
 
     public override bool Equals(object obj)

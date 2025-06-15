@@ -1,4 +1,5 @@
 ﻿using Dominio;
+
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +8,6 @@ namespace Repositorio
     public class UsuarioMemoria
     {
         private readonly SqlContext _contexto;
-        
 
         public UsuarioMemoria(SqlContext contexto)
         {
@@ -45,16 +45,21 @@ namespace Repositorio
             return usuario;
         }
 
-        public Usuario ObtenerPorEmail(string email)
+        public Usuario? ObtenerPorEmail(string email)
         {
             return _contexto.Usuarios.Include(u => u.Notificaciones).FirstOrDefault(u => u.Email == email);
         }
 
-        public Usuario ObtenerPorId(int id)
+        public Usuario? ObtenerPorId(int id)
         {
             return _contexto.Usuarios.Include(u => u.Notificaciones).FirstOrDefault(u => u.Id == id);
         }
 
+        public List<Usuario> Usuarios()
+        {
+            return _contexto.Usuarios.ToList();
+        }
+        
         public List<Usuario> ObtenerTodos()
         {
             return _contexto.Usuarios.Include(u => u.Notificaciones).ToList();

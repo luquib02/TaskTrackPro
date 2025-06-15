@@ -5,13 +5,13 @@ namespace Logica
 {
     public class ProyectoServicio
     {
-        private readonly SqlContext _contexto;
         private readonly ProyectoMemoria _proyectoRepo;
         private readonly UsuarioServicio _usuarioServicio;
+        private readonly UsuarioMemoria _usuarioRepo;
         
         public ProyectoServicio(SqlContext context, UsuarioServicio usuarioServicio)
         {
-            _contexto = context;
+            _usuarioRepo = new UsuarioMemoria(context);
             _proyectoRepo = new ProyectoMemoria(context);
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
@@ -22,8 +22,7 @@ namespace Logica
             ValidarUsuarioLogueado();
     
             // ✅ OBTENER USUARIO MANAGER DESDE LA BD
-            var usuarioManager = _contexto.Usuarios
-                .FirstOrDefault(u => u.Id == _usuarioServicio.UsuarioLogueado.Id);
+            var usuarioManager = _usuarioRepo.Usuarios().FirstOrDefault(u => u.Id == _usuarioServicio.UsuarioLogueado.Id);
         
             if (usuarioManager == null)
             {
@@ -45,10 +44,10 @@ namespace Logica
                 var miembrosRastreados = new List<Usuario>();
                 foreach (var miembro in miembros)
                 {
-                    var miembroEnBD = _contexto.Usuarios.Find(miembro.Id);
-                    if (miembroEnBD != null)
+                    var miembroEnBd = _proyectoRepo.MiembroEnBd(miembro);
+                    if (miembroEnBd != null)
                     {
-                        miembrosRastreados.Add(miembroEnBD);
+                        miembrosRastreados.Add(miembroEnBd);
                     }
                 }
                 if (miembrosRastreados.Any())
@@ -80,9 +79,7 @@ namespace Logica
         public void EliminarProyecto(int proyectoId)
         {
             ValidarUsuarioLogueado();
-            
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
             if (!_proyectoRepo.Eliminar(proyectoId))
                 throw new InvalidOperationException("No se pudo eliminar el proyecto.");
         }
