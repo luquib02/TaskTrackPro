@@ -9,7 +9,6 @@ namespace Logica
         private readonly UsuarioServicio _usuarioServicio;
         private readonly UsuarioMemoria _usuarioRepo;
         
-        // Constructor con inyección de dependencias
         public ProyectoServicio(ProyectoMemoria proyectoRepo, UsuarioMemoria usuarioRepo, UsuarioServicio usuarioServicio)
         {
             _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
@@ -18,50 +17,54 @@ namespace Logica
         }
         
         public Proyecto CrearProyecto(string nombre, string descripcion, DateTime fechaInicio,
-            DateTime fechaFin, List<Usuario> miembros = null)
-        {
-            ValidarUsuarioLogueado();
-    
-            // Obtener usuario manager desde la BD para asegurar que esté rastreado
-            var usuarioManager = _usuarioRepo.ObtenerPorId(_usuarioServicio.UsuarioLogueado.Id);
-    
-            if (usuarioManager == null)
-            {
-                throw new InvalidOperationException($"El usuario con ID {_usuarioServicio.UsuarioLogueado.Id} no existe en la base de datos.");
-            }
-    
-            var nuevoProyecto = new Proyecto();
-            nuevoProyecto.ModificarNombre(nombre);
-            nuevoProyecto.ModificarDescripcion(descripcion);
-            nuevoProyecto.ModificarFechaInicio(fechaInicio);
-            nuevoProyecto.ModificarFechaFin(fechaFin);
-    
-            // Crear roles con usuario rastreado por EF
-            var roles = new Roles(usuarioManager);
-    
-            if (miembros != null && miembros.Any())
-            {
-                // Obtener miembros desde la BD para asegurar que estén rastreados
-                var miembrosRastreados = new List<Usuario>();
-                foreach (var miembro in miembros)
-                {
-                    var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
-                    if (miembroEnBd != null && miembroEnBd.Id != usuarioManager.Id) // Evitar duplicar el manager
-                    {
-                        miembrosRastreados.Add(miembroEnBd);
-                    }
-                }
+    DateTime fechaFin, List<Usuario> miembros = null)
+{
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre del proyecto no puede estar vacío.");
         
-                if (miembrosRastreados.Any())
+        if (string.IsNullOrWhiteSpace(descripcion))
+            throw new ArgumentException("La descripción del proyecto no puede estar vacía.");
+        
+        if (fechaFin <= fechaInicio)
+            throw new ArgumentException("La fecha de fin debe ser posterior a la fecha de inicio.");
+        
+        var usuarioManager = _usuarioRepo.ObtenerPorId(_usuarioServicio.UsuarioLogueado.Id);
+
+        if (usuarioManager == null)
+        {
+            throw new InvalidOperationException($"El usuario con ID {_usuarioServicio.UsuarioLogueado.Id} no existe en la base de datos.");
+        }
+        
+        var nuevoProyecto = new Proyecto();
+        nuevoProyecto.ModificarNombre(nombre);
+        nuevoProyecto.ModificarDescripcion(descripcion);
+        nuevoProyecto.ModificarFechaInicio(fechaInicio);
+        nuevoProyecto.ModificarFechaFin(fechaFin);
+    
+        var roles = new Roles(usuarioManager);
+
+        if (miembros != null && miembros.Any())
+        {
+            var miembrosValidados = new List<Usuario>();
+            foreach (var miembro in miembros)
+            {
+                var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
+                if (miembroEnBd != null && miembroEnBd.Id != usuarioManager.Id)
                 {
-                    roles.AgregarMiembro(miembrosRastreados);
+                    miembrosValidados.Add(miembroEnBd);
                 }
             }
     
-            nuevoProyecto.Roles = roles;
-    
-            return _proyectoRepo.Agregar(nuevoProyecto);
+            if (miembrosValidados.Any())
+            {
+                roles.AgregarMiembro(miembrosValidados);
+            }
         }
+
+        nuevoProyecto.Roles = roles;
+        return _proyectoRepo.Agregar(nuevoProyecto);
+    }
+
         
         public void ActualizarProyecto(int proyectoId, string nombre, string descripcion,
             DateTime fechaInicio, DateTime fechaFin)

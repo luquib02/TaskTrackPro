@@ -12,15 +12,50 @@ namespace Repositorio
             _contextFactory = contextFactory;
         }
 
-        public Proyecto Agregar(Proyecto proyecto)
+       public Proyecto Agregar(Proyecto proyecto)
+{
+        using var contexto = _contextFactory.CreateDbContext();
+        
+        
+        if (proyecto == null)
+            throw new ArgumentNullException(nameof(proyecto));
+        
+        if (proyecto.Roles?.Manager == null)
+            throw new InvalidOperationException("El proyecto debe tener un manager asignado.");
+        
+    
+        var managerRastreado = contexto.Usuarios.Find(proyecto.Roles.Manager.Id);
+        if (managerRastreado == null)
+            throw new InvalidOperationException($"El usuario manager con ID {proyecto.Roles.Manager.Id} no existe.");
+        
+        proyecto.Roles.Manager = managerRastreado;
+        
+        if (proyecto.Roles.MiembrosNavegacion?.Any() == true)
         {
-            using var contexto = _contextFactory.CreateDbContext();
-            // EF se encarga automáticamente de asignar el ID
-            contexto.Proyectos.Add(proyecto);
-            contexto.SaveChanges();
+            var miembrosRastreados = new List<Usuario>();
+            foreach (var miembro in proyecto.Roles.MiembrosNavegacion.ToList())
+            {
+                var miembroRastreado = contexto.Usuarios.Find(miembro.Id);
+                if (miembroRastreado != null)
+                {
+                    miembrosRastreados.Add(miembroRastreado);
+                }
+            }
             
-            return proyecto;
+            proyecto.Roles.MiembrosNavegacion.Clear();
+            foreach (var miembro in miembrosRastreados)
+            {
+                proyecto.Roles.MiembrosNavegacion.Add(miembro);
+            }
         }
+        
+        contexto.Proyectos.Add(proyecto);
+        
+        contexto.SaveChanges();
+        
+        Console.WriteLine($"✅ Proyecto '{proyecto.Nombre}' creado exitosamente con ID: {proyecto.IdProyecto}");
+        return proyecto;
+    }
 
         // Agregar este método en ProyectoMemoria si no existe
         public Usuario? MiembroEnBd(Usuario usuario)

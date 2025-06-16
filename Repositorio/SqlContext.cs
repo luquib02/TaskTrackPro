@@ -21,7 +21,6 @@ namespace Repositorio
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Configuración de Usuario
             modelBuilder.Entity<Usuario>(entity =>
             {
                 entity.HasKey(u => u.Id);
@@ -32,8 +31,8 @@ namespace Repositorio
                 entity.Property(u => u.Admin).IsRequired();
                 entity.Property(u => u.FechaNacimiento).IsRequired();
             });
-        
-            // Configuración de Notificacion
+            
+            
             modelBuilder.Entity<Notificacion>(entity =>
             {
                 entity.HasKey(n => n.idNotificacion);
@@ -72,32 +71,36 @@ namespace Repositorio
                     .OnDelete(DeleteBehavior.Cascade);
             });
         
-            // Configuración de Roles (SIMPLIFICADA SIN CASCADAS MÚLTIPLES)
+            
             modelBuilder.Entity<Roles>(entity =>
             {
                 entity.HasKey(r => r.Id);
-        
-                // ✅ RELACIÓN CON MANAGER - SIMPLE Y CLARA
+                
                 entity.HasOne(r => r.Manager)
-                    .WithMany() // Un usuario puede ser manager de múltiples roles
-                    .HasForeignKey("ManagerId") // EF creará automáticamente esta columna
-                    .OnDelete(DeleteBehavior.Restrict) // No eliminar usuario si es manager
-                    .IsRequired(); // Manager es obligatorio
-        
-                // Relación muchos-a-muchos con Miembros - SIN CAMBIOS
+                    .WithMany() 
+                    .HasForeignKey("ManagerId") 
+                    .OnDelete(DeleteBehavior.Restrict) 
+                    .IsRequired(true); 
+                
                 entity.HasMany(r => r.MiembrosNavegacion)
                     .WithMany()
                     .UsingEntity<Dictionary<string, object>>(
                         "RolesMiembros",
                         j => j.HasOne<Usuario>()
                             .WithMany()
-                            .HasForeignKey("MiembrosNavegacionId")
+                            .HasForeignKey("UsuarioId") 
                             .OnDelete(DeleteBehavior.Restrict),
                         j => j.HasOne<Roles>()
                             .WithMany()
                             .HasForeignKey("RolesId")
                             .OnDelete(DeleteBehavior.Cascade),
-                        j => j.HasKey("MiembrosNavegacionId", "RolesId"));
+                        j => {
+                            j.HasKey("UsuarioId", "RolesId");
+                            
+                            j.HasIndex("UsuarioId");
+                            j.HasIndex("RolesId");
+                        });
+                entity.Ignore(r => r.Miembros);
             });
         
             // Configuración de Tarea
