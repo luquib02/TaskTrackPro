@@ -9,7 +9,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="" />
+    <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -88,7 +91,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "cae3a02e-9ea8-46de-be29-153be76ea9cf.executor": "Debug",
-    "git-widget-placeholder": "develop",
+    "git-widget-placeholder": "develop-prueba",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
