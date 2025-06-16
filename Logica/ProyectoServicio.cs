@@ -9,10 +9,11 @@ namespace Logica
         private readonly UsuarioServicio _usuarioServicio;
         private readonly UsuarioMemoria _usuarioRepo;
         
-        public ProyectoServicio(SqlContext context, UsuarioServicio usuarioServicio)
+        // Constructor con inyección de dependencias
+        public ProyectoServicio(ProyectoMemoria proyectoRepo, UsuarioMemoria usuarioRepo, UsuarioServicio usuarioServicio)
         {
-            _usuarioRepo = new UsuarioMemoria(context);
-            _proyectoRepo = new ProyectoMemoria(context);
+            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         
@@ -21,9 +22,9 @@ namespace Logica
         {
             ValidarUsuarioLogueado();
     
-            // ✅ OBTENER USUARIO MANAGER DESDE LA BD
-            var usuarioManager = _usuarioRepo.Usuarios().FirstOrDefault(u => u.Id == _usuarioServicio.UsuarioLogueado.Id);
-        
+            // Obtener usuario manager desde la BD para asegurar que esté rastreado
+            var usuarioManager = _usuarioRepo.ObtenerPorId(_usuarioServicio.UsuarioLogueado.Id);
+    
             if (usuarioManager == null)
             {
                 throw new InvalidOperationException($"El usuario con ID {_usuarioServicio.UsuarioLogueado.Id} no existe en la base de datos.");
@@ -35,21 +36,22 @@ namespace Logica
             nuevoProyecto.ModificarFechaInicio(fechaInicio);
             nuevoProyecto.ModificarFechaFin(fechaFin);
     
-            // ✅ CREAR ROLES CON USUARIO RASTREADO POR EF
+            // Crear roles con usuario rastreado por EF
             var roles = new Roles(usuarioManager);
     
             if (miembros != null && miembros.Any())
             {
-                // ✅ OBTENER MIEMBROS DESDE LA BD
+                // Obtener miembros desde la BD para asegurar que estén rastreados
                 var miembrosRastreados = new List<Usuario>();
                 foreach (var miembro in miembros)
                 {
-                    var miembroEnBd = _proyectoRepo.MiembroEnBd(miembro);
-                    if (miembroEnBd != null)
+                    var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
+                    if (miembroEnBd != null && miembroEnBd.Id != usuarioManager.Id) // Evitar duplicar el manager
                     {
                         miembrosRastreados.Add(miembroEnBd);
                     }
                 }
+        
                 if (miembrosRastreados.Any())
                 {
                     roles.AgregarMiembro(miembrosRastreados);
@@ -118,28 +120,103 @@ namespace Logica
         public void AgregarMiembros(int proyectoId, List<Usuario> nuevosmiembros)
         {
             ValidarUsuarioLogueado();
-            
+    
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
+    
             if (nuevosmiembros == null || !nuevosmiembros.Any())
                 throw new ArgumentException("La lista de miembros no puede estar vacía.");
-                
-            proyecto.Roles.AgregarMiembro(nuevosmiembros);
-            _proyectoRepo.Actualizar(proyecto);
+    
+            // Obtener los miembros desde la BD para asegurar que estén rastreados
+            var miembrosRastreados = new List<Usuario>();
+            foreach (var miembro in nuevosmiembros)
+            {
+                var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
+                if (miembroEnBd != null)
+                {
+                    // Verificar que no esté ya en el proyecto
+                    if (!proyecto.Roles.MiembrosNavegacion.Any(m => m.Id == miembroEnBd.Id))
+                    {
+                        miembrosRastreados.Add(miembroEnBd);
+                    }
+                }
+            }
+    
+            if (miembrosRastreados.Any())
+            {
+                proyecto.Roles.AgregarMiembro(miembrosRastreados);
+                _proyectoRepo.Actualizar(proyecto);
+            }
         }
         
         public void QuitarMiembros(int proyectoId, List<Usuario> miembrosAQuitar)
-        {
-            ValidarUsuarioLogueado();
-            
-            var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
-            if (miembrosAQuitar == null || !miembrosAQuitar.Any())
-                throw new ArgumentException("La lista de miembros a quitar no puede estar vacía.");
-                
-            proyecto.Roles.QuitarMiembros(miembrosAQuitar);
-            _proyectoRepo.Actualizar(proyecto);
-        }
+{
+    ValidarUsuarioLogueado();
+    
+    if (miembrosAQuitar == null || !miembrosAQuitar.Any())
+        throw new ArgumentException("La lista de miembros a quitar no puede estar vacía.");
+    
+    // Primero obtenemos el proyecto con permisos
+    var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
+    
+    // Validar que no se intente quitar al manager
+    var managerId = proyecto.Roles?.Manager?.Id ?? 0;
+    var idsAQuitar = miembrosAQuitar.Select(m => m.Id).ToList();
+    
+    if (idsAQuitar.Contains(managerId))
+    {
+        throw new InvalidOperationException("No se puede quitar al manager del proyecto. Debe cambiar el manager primero.");
+    }
+    
+    // Verificar cuáles de los usuarios a quitar realmente son miembros
+    var miembrosActuales = proyecto.Roles.MiembrosNavegacion.Select(m => m.Id).ToList();
+    var idsValidosAQuitar = idsAQuitar.Where(id => miembrosActuales.Contains(id)).ToList();
+    
+    if (!idsValidosAQuitar.Any())
+    {
+        throw new InvalidOperationException("Ninguno de los usuarios especificados es miembro del proyecto.");
+    }
+    
+    // Opción 1: Si el método anterior no funciona, usar este approach
+    // que crea una nueva lista sin los miembros a quitar
+    var nuevosMiembros = proyecto.Roles.MiembrosNavegacion
+        .Where(m => !idsValidosAQuitar.Contains(m.Id))
+        .ToList();
+    
+    proyecto.Roles.MiembrosNavegacion.Clear();
+    foreach (var miembro in nuevosMiembros)
+    {
+        proyecto.Roles.MiembrosNavegacion.Add(miembro);
+    }
+    
+    _proyectoRepo.Actualizar(proyecto);
+    
+    // Log para debugging
+    Console.WriteLine($"✅ Se quitaron {idsValidosAQuitar.Count} miembros del proyecto {proyecto.Nombre}");
+    Console.WriteLine($"📊 Miembros restantes: {proyecto.Roles.MiembrosNavegacion.Count}");
+}
+
+// Método alternativo para quitar un solo miembro (más simple)
+public void QuitarMiembro(int proyectoId, int usuarioId)
+{
+    ValidarUsuarioLogueado();
+    
+    var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
+    
+    if (proyecto.Roles?.Manager?.Id == usuarioId)
+    {
+        throw new InvalidOperationException("No se puede quitar al manager del proyecto. Debe cambiar el manager primero.");
+    }
+    
+    var miembroAQuitar = proyecto.Roles.MiembrosNavegacion.FirstOrDefault(m => m.Id == usuarioId);
+    
+    if (miembroAQuitar == null)
+    {
+        throw new InvalidOperationException("El usuario no es miembro del proyecto.");
+    }
+    
+    proyecto.Roles.MiembrosNavegacion.Remove(miembroAQuitar);
+    _proyectoRepo.Actualizar(proyecto);
+}
         
         public void CambiarAdministrador(int proyectoId, Usuario nuevoAdministrador)
         {

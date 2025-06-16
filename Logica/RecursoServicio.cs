@@ -9,11 +9,12 @@ namespace Logica
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
         
-        public RecursoServicio(SqlContext context, UsuarioServicio usuarioServicio)
+        // Constructor con inyección de dependencias
+        public RecursoServicio(RecursoMemoria recursoRepo, ProyectoMemoria proyectoRepo, UsuarioServicio usuarioServicio)
         {
-            _recursoRepo = new RecursoMemoria(context);
+            _recursoRepo = recursoRepo ?? throw new ArgumentNullException(nameof(recursoRepo));
+            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
-            _proyectoRepo = new ProyectoMemoria(context);
         }
         
         public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo)

@@ -11,21 +11,41 @@
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Usuario.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Usuario.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Dominio.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Dominio.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Roles.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Roles.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.targets" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.targets" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Program.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/NotificacionServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/NotificacionServicio.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Logica/ProyectoServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/ProyectoServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250611120956_Initial.Designer.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250611120956_Initial.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/SqlContextModelSnapshot.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/RecursoServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/RecursoServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/SistemaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/SistemaServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/TareaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/TareaServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/UsuarioServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/UsuarioServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/NotificacionMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/NotificacionMemoria.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/RecursoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/RecursoMemoria.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/ProyectoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/ProyectoMemoriaTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/UsuarioMemoriaTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -38,7 +58,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="develop" />
+        <entry key="$PROJECT_DIR$" value="main" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -50,28 +70,21 @@
     &quot;assignee&quot;: &quot;luquib02&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/IngSoft-DA1/290790_310417_297560.git",
-    "accountId": "dfa4a3b8-7353-4db8-9d2d-e6e48897b576"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/IngSoft-DA1/290790_310417_297560.git&quot;,
+    &quot;accountId&quot;: &quot;dfa4a3b8-7353-4db8-9d2d-e6e48897b576&quot;
   }
-}]]></component>
+}</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="mock:///AIAssistantSnippet.." root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///AIAssistantSnippet.." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet.." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet.." root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///AIAssistantSnippet.." root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/90df34c4a183263cb3c90f9ed4c5fff3233e437ecb369276f451d280eab3/AnyAll.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/413341ec7da6e42cb630e52ba9208edacb2e7267da1d9296f51628fcd35e81d9/SingleQueryingEnumerable.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/808a8251a22eaf03a63b74bcf7162d967e3b8ee1291663663ed268b4eb2f50/SqlServerCompiledQueryCacheKeyGenerator.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/a0b45f29f34f594814a7b1fbc25fe5ef3c18257956ed4f4fbfa68717db58/DbContext.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/a8f525b34e074d7c1c1ee2f97d75fed82d55ae9102858934b3ef12954923d91/InternalDbSet.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/b7208b3f72528d22781d25fde9a55271bdf2b5aade4f03b1324579a25493cd8/List.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/bd1d5c50194fea68ff3559c160230b0ab50f5acf4ce3061bffd6d62958e2182/ExceptionDispatchInfo.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/ce37be1a06b16c6faa02038d2cc477dd3bca5b217ceeb41c5f2ad45c1bf9/ServiceProvider.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/cedc89f1f55d668853fe9e44314d4494d7fe7bc611a558bbfadc64769f883/SqlServerDatabaseCreator.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/d65d8dd6af5669905bd6d55baa11d05965d2c35dab0553524c64dd0c775311d/EventDefinition`.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/e096e6f12c5d6b49356bc34ff1ea08738f910c0929c9d717c9cba7f44288/EntityFrameworkQueryableExtensions.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/fd7dde3376a164daa3741b943d92e8feff7fd02047f07ce394e04b4dd81156/EntityQueryable`.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/fa93682ef5ad68beb7fc4841bff9a433ae8dcf0f26035f1abe89c7a5a1f82d/RendererSynchronizationContext.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/App.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
@@ -82,6 +95,14 @@
     <setting file="file://$PROJECT_DIR$/Logica/TareaServicio.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/RepositorioTest/Class1.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://diff.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
@@ -225,62 +246,6 @@
     <option name="LAST_COMMIT_MESSAGE" value="Merge con develop-encriptacionContraseña" />
   </component>
   <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/Logica/ProyectoServicio.cs</url>
-          <line>21</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\Logica\ProyectoServicio.cs" containingFunctionPresentation="Method 'CrearProyecto'">
-            <startOffsets>
-              <option value="787" />
-            </startOffsets>
-            <endOffsets>
-              <option value="812" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="3" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/Logica/ProyectoServicio.cs</url>
-          <line>158</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\Logica\ProyectoServicio.cs" containingFunctionPresentation="Method 'AgregarTarea'">
-            <startOffsets>
-              <option value="6092" />
-            </startOffsets>
-            <endOffsets>
-              <option value="6117" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="5" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/Logica/ProyectoServicio.cs</url>
-          <line>165</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\Logica\ProyectoServicio.cs" containingFunctionPresentation="Method 'AgregarTarea'">
-            <startOffsets>
-              <option value="6352" />
-            </startOffsets>
-            <endOffsets>
-              <option value="6381" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="6" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/Dominio/Roles.cs</url>
-          <line>45</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\Dominio\Roles.cs" containingFunctionPresentation="Method 'AgregarMiembro'">
-            <startOffsets>
-              <option value="1244" />
-            </startOffsets>
-            <endOffsets>
-              <option value="1265" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="9" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
     <pin-to-top-manager>
       <pinned-members>
         <PinnedItemInfo parentTag="Frame#Logica.ProyectoServicio.AgregarTarea" memberName="this" />

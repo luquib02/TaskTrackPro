@@ -9,22 +9,24 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-#region Repositorios como singleton (comentado)
-// builder.Services.AddSingleton<UsuarioMemoria>();
-// builder.Services.AddSingleton<ProyectoMemoria>();
-// builder.Services.AddSingleton<RecursoMemoria>();
-// builder.Services.AddSingleton<NotificacionMemoria>();
-#endregion
+// IMPORTANTE: Usar DbContextFactory para Blazor Server
+builder.Services.AddDbContextFactory<SqlContext>(options => 
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-#region Repositorios como scoped
+// Registrar repositorios como Scoped
 builder.Services.AddScoped<UsuarioMemoria>();
 builder.Services.AddScoped<ProyectoMemoria>();
 builder.Services.AddScoped<RecursoMemoria>();
 builder.Services.AddScoped<NotificacionMemoria>();
-#endregion
-// Base de datos
-builder.Services.AddDbContext<SqlContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Registrar servicios como Scoped
+builder.Services.AddScoped<UsuarioServicio>();
+builder.Services.AddScoped<ProyectoServicio>();
+builder.Services.AddScoped<RecursoServicio>();
+builder.Services.AddScoped<NotificacionServicio>();
+builder.Services.AddScoped<TareaServicio>();
+
+// SistemaServicio como Scoped
 builder.Services.AddScoped<SistemaServicio>();
 
 var app = builder.Build();

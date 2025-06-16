@@ -11,36 +11,20 @@ namespace Logica
     /// </summary>
     public class SistemaServicio
     {
-        private readonly SqlContext _context;
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoServicio _proyectoServicio;
         private readonly RecursoServicio _recursoServicio;
         private readonly TareaServicio _tareaServicio;
         private readonly NotificacionServicio _notificacionServicio;
         
-        // Constructor principal para Entity Framework
-        public SistemaServicio(SqlContext context)
-        {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
-            
-            // Crear los servicios pasándoles el contexto
-            _usuarioServicio = new UsuarioServicio(_context);
-            _proyectoServicio = new ProyectoServicio(_context, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_context, _usuarioServicio);
-            _notificacionServicio = new NotificacionServicio(_context, _usuarioServicio);
-            _tareaServicio = new TareaServicio(_context, _proyectoServicio, _notificacionServicio, _usuarioServicio);
-        }
-        
-        // Constructor alternativo si quieres inyectar servicios individualmente
+        // Constructor principal - USAR INYECCIÓN DE DEPENDENCIAS
         public SistemaServicio(
-            SqlContext context,
             UsuarioServicio usuarioServicio,
             ProyectoServicio proyectoServicio,
             RecursoServicio recursoServicio,
             TareaServicio tareaServicio,
             NotificacionServicio notificacionServicio)
         {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
             _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
             _recursoServicio = recursoServicio ?? throw new ArgumentNullException(nameof(recursoServicio));
@@ -49,7 +33,7 @@ namespace Logica
         }
         
         // Propiedades públicas
-        public Usuario UsuarioLogueado => _usuarioServicio.UsuarioLogueado;
+        public Usuario? UsuarioLogueado => _usuarioServicio.UsuarioLogueado;
         
         #region Gestión de Sesión
         
@@ -192,9 +176,33 @@ namespace Logica
             }
         }
         
+        // En SistemaServicio, actualizar este método
         public void QuitarMiembrosProyecto(int proyectoId, List<Usuario> miembrosAQuitar)
         {
-            _proyectoServicio.QuitarMiembros(proyectoId, miembrosAQuitar);
+            try
+            {
+                _proyectoServicio.QuitarMiembros(proyectoId, miembrosAQuitar);
+        
+                // Opcional: Notificar a los miembros removidos
+                var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+                foreach (var miembro in miembrosAQuitar)
+                {
+                    var mensaje = $"Has sido removido del proyecto '{proyecto.Nombre}'.";
+                    _notificacionServicio.NotificarPersonalizada(miembro, mensaje);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Re-lanzar la excepción con más contexto si es necesario
+                throw new InvalidOperationException($"Error al quitar miembros del proyecto: {ex.Message}", ex);
+            }
+        }
+
+// Método adicional para quitar un solo miembro con notificación
+        public void QuitarMiembroProyecto(int proyectoId, int usuarioId)
+        {
+            var usuario = _usuarioServicio.ObtenerUsuarioPorId(usuarioId);
+            QuitarMiembrosProyecto(proyectoId, new List<Usuario> { usuario });
         }
         
         public void CambiarAdministradorProyecto(int proyectoId, Usuario nuevoAdministrador)

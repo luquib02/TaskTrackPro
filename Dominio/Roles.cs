@@ -67,16 +67,40 @@ public class Roles
         return Miembros.FirstOrDefault(usuario => usuario.Id == id);
     }
     
+    // Actualizar este método en la clase Roles
     public void QuitarMiembros(List<Usuario> miembros)
     {
+        if (miembros == null || !miembros.Any())
+            return;
+    
         foreach (var miembro in miembros)
         {
-            if (Miembros.Contains(miembro))
+            // Solo necesitamos remover de MiembrosNavegacion
+            // EF se encargará de sincronizar
+            var miembroExistente = MiembrosNavegacion.FirstOrDefault(m => m.Id == miembro.Id);
+            if (miembroExistente != null)
             {
-                Miembros.Remove(miembro);
-                MiembrosNavegacion.Remove(miembro); // Sincronizar con EF
+                MiembrosNavegacion.Remove(miembroExistente);
             }
         }
+    }
+
+// También puedes agregar este método auxiliar para quitar un solo miembro
+    public bool QuitarMiembro(int usuarioId)
+    {
+        var miembro = MiembrosNavegacion.FirstOrDefault(m => m.Id == usuarioId);
+        if (miembro != null)
+        {
+            MiembrosNavegacion.Remove(miembro);
+            return true;
+        }
+        return false;
+    }
+
+// Y este método para verificar si un usuario es miembro antes de quitarlo
+    public bool EsMiembroActual(int usuarioId)
+    {
+        return MiembrosNavegacion.Any(m => m.Id == usuarioId);
     }
     
     public void EstablecerProjectManager(Usuario usuario)

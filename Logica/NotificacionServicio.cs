@@ -8,9 +8,10 @@ namespace Logica
         private readonly NotificacionMemoria _notificacionRepo;
         private readonly UsuarioServicio _usuarioServicio;
         
-        public NotificacionServicio(SqlContext context, UsuarioServicio usuarioServicio)
+        // Constructor con inyección de dependencias
+        public NotificacionServicio(NotificacionMemoria notificacionRepo, UsuarioServicio usuarioServicio)
         {
-            _notificacionRepo = new NotificacionMemoria(context);
+            _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         

@@ -20,13 +20,14 @@ namespace Logica
             public int Holgura { get; set; }    
         }
         
-        public TareaServicio(SqlContext context, ProyectoServicio proyectoServicio, 
+        // Constructor con inyección de dependencias
+        public TareaServicio(ProyectoMemoria proyectoRepo, ProyectoServicio proyectoServicio, 
             NotificacionServicio notificacionServicio, UsuarioServicio usuarioServicio)
         {
-            _proyectoServicio = proyectoServicio;
-            _notificacionServicio = notificacionServicio;
-            _usuarioServicio = usuarioServicio;
-            _proyectoRepo = new ProyectoMemoria(context);
+            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
+            _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
+            _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         
         public void CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 
@@ -125,7 +126,7 @@ namespace Logica
                 
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
-            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para modificar este proyecto.");
             
             if (CreaDependenciaCircular(tarea, tareaPrevia))
@@ -148,7 +149,7 @@ namespace Logica
                 
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
-            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para asignar recursos en este proyecto.");
                 
             foreach (var recurso in recursos)
@@ -171,7 +172,7 @@ namespace Logica
                 
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
-            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para desasignar recursos en este proyecto.");
                 
             foreach (var recurso in recursos)

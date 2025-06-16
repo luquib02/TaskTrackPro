@@ -4,24 +4,20 @@ using System.Text;
 
 namespace Logica
 {
-    /*
-     * TODO: Refactorizar código redundante.
-     * osea, por que necesita CrearUsuario devolver un usuario?
-     * medio que no tiene sentido desde un diseño standpoint
-     */
     public class UsuarioServicio
     {
         private readonly UsuarioMemoria _usuarioRepo;
         private readonly NotificacionMemoria _notificacionRepo;
-        private static Usuario _usuarioLogueado;
+        private static Usuario? _usuarioLogueado;
         
-        public UsuarioServicio(SqlContext context)
+        // Constructor con inyección de dependencias
+        public UsuarioServicio(UsuarioMemoria usuarioRepo, NotificacionMemoria notificacionRepo)
         {
-            _usuarioRepo = new UsuarioMemoria(context);
-            _notificacionRepo = new NotificacionMemoria(context);
+            _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
+            _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
         }
         
-        public Usuario UsuarioLogueado => _usuarioLogueado;
+        public Usuario? UsuarioLogueado => _usuarioLogueado;
         
         public Usuario Login(string email, string contrasena)
         {
@@ -127,7 +123,7 @@ namespace Logica
             if (!_usuarioLogueado.Admin && _usuarioLogueado.Id != id)
                 throw new InvalidOperationException("No tiene permisos para ver este usuario.");
                 
-            return _usuarioRepo.ObtenerPorId(id);
+            return _usuarioRepo.ObtenerPorId(id) ?? throw new InvalidOperationException();
         }
         
         public List<Usuario> BuscarUsuariosPorNombre(string nombre)
@@ -152,6 +148,7 @@ namespace Logica
                 
             _notificacionRepo.MarcarComoLeida(notificacionId);
         }
+        
         public void ActualizarPerfilPropio(string nombre, string apellido, string email)
         {
             ValidarUsuarioLogueado();
@@ -185,16 +182,19 @@ namespace Logica
             ValidarUsuarioLogueado();
             return ObtenerUsuarioPorId(_usuarioLogueado.Id);
         }
+        
         private void ValidarPermisoAdministrador()
         {
             if (_usuarioLogueado == null || !_usuarioLogueado.Admin)
                 throw new InvalidOperationException("Debe ser administrador para realizar esta operación.");
         }
+        
         private void ValidarUsuarioLogueado()
         {
             if (_usuarioLogueado == null)
                 throw new InvalidOperationException("Debe estar logueado.");
         }
+        
         public string GenerarContrasenaAleatoria()
         {
             const string letrasMayusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
