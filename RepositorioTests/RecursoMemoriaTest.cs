@@ -1,9 +1,7 @@
 using Dominio;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 using Repositorio;
-using System;
-using System.Linq;
 
 namespace RepositorioTests
 {
