@@ -90,15 +90,19 @@ namespace Logica
         public void MarcarTareaCompletada(int proyectoId, Tarea tarea, DateTime fechaFinalizacion)
         {
             ValidarUsuarioLogueado();
-            
+
             if (tarea == null)
+            {
                 throw new ArgumentNullException(nameof(tarea));
-                
+            }
+
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
+
             if (!proyecto.PuedeLeer(_usuarioServicio.UsuarioLogueado.Id))
+            {
                 throw new InvalidOperationException("No tiene permisos en este proyecto.");
-            
+            }
+
             var rutaCritica = CalcularRutaCritica(proyecto);
             bool esTareaCritica = rutaCritica.Contains(tarea);
             
@@ -107,6 +111,8 @@ namespace Logica
             int diasRetraso = hayRetraso ? (int)(fechaFinalizacion - fechaEstimadaFin).TotalDays : 0;
             
             tarea.actualizarEstado(Tarea.EstadoTarea.COMPLETADA);
+            proyecto.quitarTarea(tarea);
+            proyecto.agregarTarea(tarea);
             _proyectoRepo.Actualizar(proyecto);
             
             if (esTareaCritica && hayRetraso)
