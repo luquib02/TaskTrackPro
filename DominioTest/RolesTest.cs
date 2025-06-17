@@ -49,7 +49,21 @@ public class RolesTest
         
         Assert.AreEqual(usuario1, rol.BuscarMiembroPorId(1), "El usuario no se asignó correctamente al rol.");
     }
-    
+
+    [TestMethod]
+    public void Rol_AsignarLider_UsuarioValido()
+    {
+        rol.AgregarLider(usuario0);
+        
+        Assert.AreEqual(usuario0, rol.Lider);
+    }
+
+    // [TestMethod]
+    // [ExpectedException(typeof(ArgumentNullException))]
+    // public void Rol_AsignarLider_UsuarioNulo()
+    // {
+    //     rol.AgregarLider(null);
+    // }
     [TestMethod]
     [ExpectedException(typeof(ArgumentNullException))]
     public void Rol_AsignarUsuario_Nulo_LanzaExcepcion()

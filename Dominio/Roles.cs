@@ -19,12 +19,12 @@ public class Roles
     }
     
     public virtual Usuario Manager { get; set; }
+    // public virtual Usuario Lider { get; set; }
     public virtual ICollection<Usuario> MiembrosNavegacion { get; set; } = new List<Usuario>();
     public virtual Proyecto Proyecto { get; set; }
     
 
     public ICollection<Usuario> Miembros => MiembrosNavegacion;
-    
 
     public void AgregarMiembro(List<Usuario> usuarios)
     {
@@ -50,7 +50,6 @@ public class Roles
     {
         return MiembrosNavegacion.FirstOrDefault(usuario => usuario.Id == id);
     }
-    
     public void QuitarMiembros(List<Usuario> miembros)
     {
         if (miembros == null || !miembros.Any())

@@ -5835,19 +5835,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ianma\\.nuget\\packages\\": {}
+    "C:\\Users\\Luca\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
+      "projectUniqueName": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
       "projectName": "Ejecutable",
-      "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
-      "packagesPath": "C:\\Users\\ianma\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Ejecutable\\obj\\",
+      "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\Ejecutable.csproj",
+      "packagesPath": "C:\\Users\\Luca\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Ejecutable\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\ianma\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Luca\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -5859,11 +5859,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj": {
-              "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj"
+            "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj": {
+              "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Logica\\Logica.csproj"
             },
-            "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
-              "projectPath": "C:\\Users\\ianma\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj"
+            "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj": {
+              "projectPath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Repositorio\\Repositorio.csproj"
             }
           }
         }

@@ -80,7 +80,13 @@ namespace Repositorio
                     .WithMany() 
                     .HasForeignKey("ManagerId") 
                     .OnDelete(DeleteBehavior.Restrict) 
-                    .IsRequired(true); 
+                    .IsRequired(true);
+                
+                entity.HasOne(r => r.Lider)
+                    .WithMany() 
+                    .HasForeignKey("LiderId") 
+                    .OnDelete(DeleteBehavior.Restrict) 
+                    .IsRequired(false);
                 
                 entity.HasMany(r => r.MiembrosNavegacion)
                     .WithMany()
