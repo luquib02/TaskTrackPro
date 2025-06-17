@@ -140,15 +140,16 @@ namespace Logica
             return _proyectoRepo.ObtenerTodos();
         }
         
+
         public void AgregarMiembros(int proyectoId, List<Usuario> nuevosmiembros)
         {
             ValidarUsuarioLogueado();
-    
+
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-    
+
             if (nuevosmiembros == null || !nuevosmiembros.Any())
                 throw new ArgumentException("La lista de miembros no puede estar vacía.");
-    
+
             // Obtener los miembros desde la BD para asegurar que estén rastreados
             var miembrosRastreados = new List<Usuario>();
             foreach (var miembro in nuevosmiembros)
@@ -156,16 +157,13 @@ namespace Logica
                 var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
                 if (miembroEnBd != null)
                 {
-                    // Verificar que no esté ya en el proyecto
-                    if (!proyecto.Roles.MiembrosNavegacion.Any(m => m.Id == miembroEnBd.Id))
-                    {
-                        miembrosRastreados.Add(miembroEnBd);
-                    }
+                    miembrosRastreados.Add(miembroEnBd);
                 }
             }
-    
+
             if (miembrosRastreados.Any())
             {
+                // Usar el método de Roles para agregar los miembros
                 proyecto.Roles.AgregarMiembro(miembrosRastreados);
                 _proyectoRepo.Actualizar(proyecto);
             }
