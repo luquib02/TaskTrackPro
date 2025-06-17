@@ -408,7 +408,24 @@ namespace Logica
             
             return false;
         }
+        private void ValidarPermisoModificacionTarea(Proyecto proyecto)
+        {
+            var usuario = _usuarioServicio.UsuarioLogueado;
+    
+            // Admin del sistema puede todo
+            if (usuario.Admin)
+                return;
         
+            // Admin del proyecto puede modificar tareas
+            if (proyecto.EsAdministrador(usuario.Id))
+                return;
+        
+            // Líder del proyecto puede modificar tareas
+            if (proyecto.EsLider(usuario.Id))
+                return;
+        
+            throw new InvalidOperationException("No tiene permisos para modificar tareas en este proyecto.");
+        }
         private void ValidarUsuarioLogueado()
         {
             if (_usuarioServicio.UsuarioLogueado == null)

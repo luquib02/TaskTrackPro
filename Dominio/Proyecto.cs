@@ -155,16 +155,32 @@ public class Proyecto
         return Roles?.Manager?.Id == usuarioId;
     }
     
+    public int ObtenerLiderId()
+    {
+        return Roles?.Lider?.Id ?? 0;
+    }
+    
+    public bool EsLider(int usuarioId)
+    {
+        return Roles?.Lider?.Id == usuarioId;
+    }
 
     public bool PuedeModificar(int usuarioId)
     {
         return EsAdministrador(usuarioId);
+    }
+    
+    public bool PuedeModificarTareas(int usuarioId)
+    {
+        // El administrador y el líder pueden modificar tareas
+        return EsAdministrador(usuarioId) || EsLider(usuarioId);
     }
 
     public bool PuedeLeer(int usuarioId)
     {
         return EsAdministrador(usuarioId) || EsMiembro(usuarioId);
     }
+    
     public int ContarMiembrosTotales()
     {
         var count = 0;

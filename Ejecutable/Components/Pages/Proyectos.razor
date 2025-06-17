@@ -66,17 +66,37 @@
                 {
                     <div class="col-md-6 col-lg-4 mb-4">
                         <div class="card h-100 @(proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id) ? "border-primary" : "")">
+                            <!-- En la tarjeta de proyecto, actualizar la sección de badges -->
                             <div class="card-header">
                                 <h5 class="card-title mb-0">@proyecto.Nombre</h5>
                                 @if (proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id))
                                 {
                                     <span class="badge bg-primary">Administrador</span>
                                 }
+                                else if (proyecto.EsLider(SistemaServicio.UsuarioLogueado.Id))
+                                {
+                                    <span class="badge bg-warning">Líder</span>
+                                }
                                 else
                                 {
                                     <span class="badge bg-info">Miembro</span>
                                 }
                             </div>
+
+                            <!-- En el card-body, agregar información del líder -->
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="oi oi-person"></i> Admin: @proyecto.Roles.Manager.Nombre @proyecto.Roles.Manager.Apellido
+                                </small>
+                            </div>
+                            @if (proyecto.Roles.Lider != null)
+                            {
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="oi oi-star"></i> Líder: @proyecto.Roles.Lider.Nombre @proyecto.Roles.Lider.Apellido
+                                    </small>
+                                </div>
+                            }
                             <div class="card-body">
                                 <p class="card-text">@proyecto.Descripcion</p>
                                 <div class="mb-2">
@@ -265,44 +285,15 @@
     private bool mostrarModalEliminar = false;
     private bool eliminandoProyecto = false;
     private Proyecto? proyectoAEliminar = null;
-
-    public class ProyectoModel
-    {
-        [Required(ErrorMessage = "El nombre del proyecto es requerido")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres")]
-        public string Nombre { get; set; } = "";
-
-        [Required(ErrorMessage = "La descripción es requerida")]
-        [StringLength(400, MinimumLength = 10, ErrorMessage = "La descripción debe tener entre 10 y 400 caracteres")]
-        public string Descripcion { get; set; } = "";
-
-        [Required(ErrorMessage = "La fecha de inicio es requerida")]
-        public DateTime FechaInicio { get; set; } = DateTime.Today;
-
-        [Required(ErrorMessage = "La fecha de fin es requerida")]
-        public DateTime FechaFin { get; set; } = DateTime.Today.AddDays(30);
-
-        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-        {
-            if (FechaFin <= FechaInicio)
-            {
-                yield return new ValidationResult(
-                    "La fecha de fin debe ser posterior a la fecha de inicio",
-                    new[] { nameof(FechaFin) });
-            }
-
-            if (FechaInicio < DateTime.Today)
-            {
-                yield return new ValidationResult(
-                    "La fecha de inicio no puede ser anterior a hoy",
-                    new[] { nameof(FechaInicio) });
-            }
-        }
-    }
+    
 
     protected override async Task OnInitializedAsync()
     {
         await CargarProyectos();
+        if (SistemaServicio.UsuarioLogueado?.Admin == true)
+        {
+            await CargarUsuariosLider();
+        }
     }
 
     private async Task CargarProyectos()
@@ -333,69 +324,137 @@
             cargando = false;
         }
     }
+    
+    // En la sección de código, agregar estas propiedades:
+private bool mostrarSeleccionLider = false;
+private Usuario? liderSeleccionado = null;
+private List<Usuario> usuariosDisponiblesLider = new();
+private string busquedaLider = "";
 
-    private async Task CrearProyecto()
+// Actualizar el modelo ProyectoModel:
+public class ProyectoModel
+{
+    [Required(ErrorMessage = "El nombre del proyecto es requerido")]
+    [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres")]
+    public string Nombre { get; set; } = "";
+
+    [Required(ErrorMessage = "La descripción es requerida")]
+    [StringLength(400, MinimumLength = 10, ErrorMessage = "La descripción debe tener entre 10 y 400 caracteres")]
+    public string Descripcion { get; set; } = "";
+
+    [Required(ErrorMessage = "La fecha de inicio es requerida")]
+    public DateTime FechaInicio { get; set; } = DateTime.Today;
+
+    [Required(ErrorMessage = "La fecha de fin es requerida")]
+    public DateTime FechaFin { get; set; } = DateTime.Today.AddDays(30);
+    
+    public Usuario? Lider { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        try
+        if (FechaFin <= FechaInicio)
         {
-            creandoProyecto = true;
-            errorCreacion = null;
-
-            // Validaciones adicionales
-            if (nuevoProyecto.FechaFin <= nuevoProyecto.FechaInicio)
-            {
-                errorCreacion = "La fecha de fin debe ser posterior a la fecha de inicio.";
-                return;
-            }
-
-            if (nuevoProyecto.FechaInicio < DateTime.Today)
-            {
-                errorCreacion = "La fecha de inicio no puede ser anterior a hoy.";
-                return;
-            }
-
-            var proyecto = SistemaServicio.CrearProyecto(
-                nuevoProyecto.Nombre,
-                nuevoProyecto.Descripcion,
-                nuevoProyecto.FechaInicio,
-                nuevoProyecto.FechaFin
-            );
-
-            // Recargar proyectos
-            await CargarProyectos();
-
-            // Cerrar modal y mostrar éxito
-            CerrarModalCrear();
-            successMessage = $"Proyecto '{proyecto.Nombre}' creado exitosamente.";
-
-            // Navegar al detalle del nuevo proyecto
-            await Task.Delay(1000); // Mostrar mensaje brevemente
-            NavigarADetalle(proyecto.IdProyecto);
+            yield return new ValidationResult(
+                "La fecha de fin debe ser posterior a la fecha de inicio",
+                new[] { nameof(FechaFin) });
         }
-        catch (InvalidOperationException ex)
+
+        if (FechaInicio < DateTime.Today)
         {
-            errorCreacion = ex.Message;
-        }
-        catch (ArgumentException ex)
-        {
-            errorCreacion = ex.Message;
-        }
-        catch (Exception)
-        {
-            errorCreacion = "Error inesperado al crear el proyecto. Por favor, intente nuevamente.";
-        }
-        finally
-        {
-            creandoProyecto = false;
+            yield return new ValidationResult(
+                "La fecha de inicio no puede ser anterior a hoy",
+                new[] { nameof(FechaInicio) });
         }
     }
+}
 
-    private void CerrarModalCrear()
+// Actualizar el método CrearProyecto:
+private async Task CrearProyecto()
+{
+    try
     {
-        MostrarCrearProyecto = false;
-        nuevoProyecto = new ProyectoModel();
+        creandoProyecto = true;
         errorCreacion = null;
+
+        // Validaciones adicionales
+        if (nuevoProyecto.FechaFin <= nuevoProyecto.FechaInicio)
+        {
+            errorCreacion = "La fecha de fin debe ser posterior a la fecha de inicio.";
+            return;
+        }
+
+        if (nuevoProyecto.FechaInicio < DateTime.Today)
+        {
+            errorCreacion = "La fecha de inicio no puede ser anterior a hoy.";
+            return;
+        }
+
+        var proyecto = SistemaServicio.CrearProyecto(
+            nuevoProyecto.Nombre,
+            nuevoProyecto.Descripcion,
+            nuevoProyecto.FechaInicio,
+            nuevoProyecto.FechaFin,
+            null,
+            liderSeleccionado
+        );
+
+        // Recargar proyectos
+        await CargarProyectos();
+
+        // Cerrar modal y mostrar éxito
+        CerrarModalCrear();
+        successMessage = $"Proyecto '{proyecto.Nombre}' creado exitosamente.";
+
+        // Navegar al detalle del nuevo proyecto
+        await Task.Delay(1000); // Mostrar mensaje brevemente
+        NavigarADetalle(proyecto.IdProyecto);
     }
+    catch (InvalidOperationException ex)
+    {
+        errorCreacion = ex.Message;
+    }
+    catch (ArgumentException ex)
+    {
+        errorCreacion = ex.Message;
+    }
+    catch (Exception)
+    {
+        errorCreacion = "Error inesperado al crear el proyecto. Por favor, intente nuevamente.";
+    }
+    finally
+    {
+        creandoProyecto = false;
+    }
+}
+
+// Agregar método para cargar usuarios disponibles como líderes:
+private async Task CargarUsuariosLider()
+{
+    try
+    {
+        usuariosDisponiblesLider = SistemaServicio.ObtenerTodosLosUsuarios()
+            .OrderBy(u => u.Nombre)
+            .ThenBy(u => u.Apellido)
+            .ToList();
+    }
+    catch (Exception)
+    {
+        usuariosDisponiblesLider = new List<Usuario>();
+    }
+}
+
+// Actualizar OnInitializedAsync:
+
+
+// Actualizar CerrarModalCrear:
+private void CerrarModalCrear()
+{
+    MostrarCrearProyecto = false;
+    nuevoProyecto = new ProyectoModel();
+    errorCreacion = null;
+    liderSeleccionado = null;
+    busquedaLider = "";
+}
 
     private void PrepararEliminarProyecto(Proyecto proyecto)
     {

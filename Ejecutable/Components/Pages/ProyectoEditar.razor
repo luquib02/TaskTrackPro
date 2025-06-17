@@ -140,6 +140,50 @@ else if (proyecto != null)
                     }
                 </div>
             </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Líder del Proyecto</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Líder Actual:</strong> 
+                        @if (proyecto.Roles.Lider != null)
+                        {
+                            <span class="badge bg-warning ms-2">
+                                @proyecto.Roles.Lider.Nombre @proyecto.Roles.Lider.Apellido
+                            </span>
+                            <br>
+                            <small class="text-muted">@proyecto.Roles.Lider.Email</small>
+                        }
+                        else
+                        {
+                            <small class="text-muted">No hay un líder asignado en este proyecto.</small>
+                        }
+                    </div>
+                    @if (SistemaServicio.UsuarioLogueado.Admin)
+                    {
+                        <button class="btn btn-warning" @onclick="() => mostrarModalAsignarLider = true">
+                            <i class="oi oi-person"></i> Cambiar Líder
+                        </button>
+                        @if (proyecto.Roles.Lider != null)
+                        {
+                            <button class="btn btn-sm btn-danger ms-2" @onclick="QuitarLider">
+                                <i class="oi oi-x"></i> Quitar Líder
+                            </button>
+                        }
+                        <small class="text-muted d-block mt-2">
+                            Solo los administradores del sistema pueden cambiar el líder del proyecto.
+                        </small>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <small>Solo los administradores del sistema pueden cambiar el líder del proyecto.</small>
+                        </div>
+                    }
+                </div>
+            </div>
 
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -372,6 +416,107 @@ else if (proyecto != null)
     <div class="modal-backdrop fade show"></div>
 }
 
+<!-- Modal para cambiar Líder -->
+@if (mostrarModalAsignarLider)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cambiar Líder del Proyecto</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalCambiarLider"></button>
+                </div>
+                <div class="modal-body">
+                    @if (!string.IsNullOrEmpty(erorrModalLider))
+                    {
+                        <div class="alert alert-danger">@erorrModalLider</div>
+                    }
+                    
+                    <p>Seleccione el nuevo líder del proyecto:</p>
+                    
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" placeholder="Buscar usuarios..."
+                               @bind="busquedaAdmin" @bind:event="oninput" @onkeyup="FiltrarUsuariosAdmin" />
+                        <span class="input-group-text">
+                            <i class="oi oi-magnifying-glass"></i>
+                        </span>
+                    </div>
+
+                    <div class="list-group" style="max-height: 400px; overflow-y: auto;">
+                        @if (usuariosFiltradosAdmin.Any())
+                        {
+                            @foreach (var usuario in usuariosFiltradosAdmin)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center
+                                     @(usuario.Id == proyecto.Roles.Manager.Id ? "active" : "")
+                                     @(usuario.Id == nuevoLiderSeleccionado?.Id ? "border-primary" : "")"
+                                     style="cursor: pointer;"
+                                     @onclick="() => SeleccionarNuevoLider(usuario)">
+                                    <div>
+                                        <div>
+                                            @usuario.Nombre @usuario.Apellido
+                                            @if (usuario.Admin)
+                                            {
+                                                <span class="badge bg-primary ms-2">Admin Sistema</span>
+                                            }
+                                            @if (usuario.Id == proyecto.Roles.Manager.Id)
+                                            {
+                                                <span class="badge bg-success ms-2">Admin Actual</span>
+                                            }
+                                            @if (proyecto.Roles.Lider != null && usuario.Id == proyecto.Roles.Lider.Id)
+                                            {
+                                                <span class="badge bg-warning ms-2">Líder Actual</span>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@usuario.Email</small>
+                                    </div>
+                                    <div>
+                                        @if (usuario.Id == nuevoLiderSeleccionado?.Id)
+                                        {
+                                            <i class="oi oi-check text-primary fs-5"></i>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="list-group-item text-center text-muted">
+                                <small>No se encontraron usuarios.</small>
+                            </div>
+                        }
+                    </div>
+                    
+                    @if (nuevoLiderSeleccionado != null && (proyecto.Roles.Lider == null || nuevoLiderSeleccionado.Id != proyecto.Roles.Lider.Id))
+                    {
+                        <div class="alert alert-info mt-3">
+                            <strong>Nuevo líder seleccionado:</strong> 
+                            @nuevoLiderSeleccionado.Nombre @nuevoLiderSeleccionado.Apellido
+                            <br>
+                            <small class="text-muted">@nuevoLiderSeleccionado.Email</small>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarModalCambiarLider">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" 
+                            @onclick="ConfirmarAsignarLiderProyecto"
+                            disabled="@(nuevoLiderSeleccionado == null || (proyecto.Roles.Lider != null && nuevoLiderSeleccionado.Id == proyecto.Roles.Lider.Id) || cambiandoLider)">
+                        @if (cambiandoLider)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        }
+                        Confirmar Cambio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
 <!-- Modal de confirmación para quitar miembro -->
 @if (mostrarModalQuitarMiembro)
 {
@@ -418,6 +563,7 @@ else if (proyecto != null)
     private string? errorOperacion = null;
     private string? errorFormulario = null;
     private string? errorModalAdmin = null;
+    private string? erorrModalLider = null;
     
     // Usuarios y miembros
     private List<Usuario> miembrosActuales = new();
@@ -434,6 +580,11 @@ else if (proyecto != null)
     private bool mostrarModalCambiarAdmin = false;
     private bool cambiandoAdmin = false;
     private Usuario? nuevoAdminSeleccionado = null;
+    
+    // Modal para cambiar lider
+    private bool mostrarModalAsignarLider = false;
+    private bool cambiandoLider = false;
+    private Usuario? nuevoLiderSeleccionado = null;
     
     // Modal quitar miembro
     private bool mostrarModalQuitarMiembro = false;
@@ -660,7 +811,79 @@ else if (proyecto != null)
         nuevoAdminSeleccionado = usuario;
         errorModalAdmin = null;
     }
+    
+    private void SeleccionarNuevoLider(Usuario usuario)
+    {
+        nuevoLiderSeleccionado = usuario;
+        erorrModalLider = null;
+    }
 
+    private async Task ConfirmarAsignarLiderProyecto()
+    {
+        if (nuevoLiderSeleccionado == null)
+        {
+            return;
+        }
+
+        try
+        {
+            cambiandoLider = true;
+            erorrModalLider = null;
+            
+            // Verificar si el líder actual existe antes de comparar IDs
+            if (proyecto.Roles.Lider != null && nuevoLiderSeleccionado.Id == proyecto.Roles.Lider.Id)
+            {
+                successMessage = "El líder seleccionado ya es el líder actual del proyecto.";
+                CerrarModalCambiarLider();
+                await CargarDatos();
+                return;
+            }
+            
+            SistemaServicio.AsignarLiderProyecto(IdProyecto, nuevoLiderSeleccionado);
+            successMessage = $"El líder del proyecto ha sido cambiado a {nuevoLiderSeleccionado.Nombre} {nuevoLiderSeleccionado.Apellido}.";
+            
+            await CargarDatos();
+            CerrarModalCambiarLider();
+        }
+        catch (InvalidOperationException ex)
+        {
+            erorrModalLider = ex.Message;
+        }
+        catch (Exception)
+        {
+            erorrModalLider = "Error inesperado al cambiar el líder.";
+        }
+        finally
+        {
+            cambiandoLider = false;
+        }
+    }
+    
+    private async Task QuitarLider()
+    {
+        try
+        {
+            operacionEnProceso = true;
+            errorOperacion = null;
+            
+            SistemaServicio.QuitarLiderProyecto(IdProyecto);
+            successMessage = "El líder ha sido removido del proyecto.";
+            await CargarDatos();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorOperacion = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorOperacion = "Error inesperado al quitar el líder.";
+        }
+        finally
+        {
+            operacionEnProceso = false;
+        }
+    }
+    
     private async Task ConfirmarCambioAdmin()
     {
         if (nuevoAdminSeleccionado == null || nuevoAdminSeleccionado.Id == proyecto.Roles.Manager.Id)
@@ -709,6 +932,15 @@ else if (proyecto != null)
         mostrarModalCambiarAdmin = false;
         nuevoAdminSeleccionado = null;
         errorModalAdmin = null;
+        busquedaAdmin = "";
+        usuariosFiltradosAdmin = todosUsuarios;
+    }
+    
+    private void CerrarModalCambiarLider()
+    {
+        mostrarModalAsignarLider = false;
+        nuevoLiderSeleccionado = null;
+        erorrModalLider = null;
         busquedaAdmin = "";
         usuariosFiltradosAdmin = todosUsuarios;
     }

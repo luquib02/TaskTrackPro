@@ -11,18 +11,18 @@
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/Proyecto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Proyecto.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/Roles.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Roles.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/NotificacionTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/NotificacionTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/RolesTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/RolesTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectoEditar.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Proyectos.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Proyectos.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250616193523_Initial.Designer.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/20250616193523_Initial.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Migrations/SqlContextModelSnapshot.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/ProyectoServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/ProyectoServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/SistemaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/SistemaServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Logica/TareaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/TareaServicio.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/ProyectoMemoria.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,12 +47,12 @@
     &quot;assignee&quot;: &quot;luquib02&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/IngSoft-DA1/290790_310417_297560.git",
-    "accountId": "1449a018-c10c-426f-9794-2cd4cec4e3ce"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/IngSoft-DA1/290790_310417_297560.git&quot;,
+    &quot;accountId&quot;: &quot;1449a018-c10c-426f-9794-2cd4cec4e3ce&quot;
   }
-}]]></component>
+}</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="mock:///AIAssistantSnippet.." root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/413341ec7da6e42cb630e52ba9208edacb2e7267da1d9296f51628fcd35e81d9/SingleQueryingEnumerable.cs" root0="FORCE_HIGHLIGHTING" />
@@ -88,7 +88,7 @@
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
     &quot;.NET Launch Settings Profile.Ejecutable: IIS Express.executor&quot;: &quot;Run&quot;,
-    &quot;.NET Launch Settings Profile.Ejecutable: http.executor&quot;: &quot;Run&quot;,
+    &quot;.NET Launch Settings Profile.Ejecutable: http.executor&quot;: &quot;Debug&quot;,
     &quot;.NET Launch Settings Profile.Ejecutable: https.executor&quot;: &quot;Debug&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
@@ -180,7 +180,8 @@
       <workItem from="1747315106132" duration="5372000" />
       <workItem from="1749643065752" duration="3641000" />
       <workItem from="1749950214865" duration="3736000" />
-      <workItem from="1750172081230" duration="1163000" />
+      <workItem from="1750172081230" duration="9187000" />
+      <workItem from="1750191089258" duration="1759000" />
     </task>
     <task id="LOCAL-00001" summary="Merge con develop-encriptacionContraseña">
       <option name="closed" value="true" />
@@ -190,7 +191,15 @@
       <option name="project" value="LOCAL" />
       <updated>1749937543259</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="VERDE: Implementación de código para Lider en Roles.cs&#10;REFACTORIZACIÓN: RolesTest estaba mal configurado su TestInitialize y no ejecutaba tests.">
+      <option name="closed" value="true" />
+      <created>1750173966157</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1750173966157</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -212,7 +221,8 @@
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
     <MESSAGE value="Merge con develop-encriptacionContraseña" />
-    <option name="LAST_COMMIT_MESSAGE" value="Merge con develop-encriptacionContraseña" />
+    <MESSAGE value="VERDE: Implementación de código para Lider en Roles.cs&#10;REFACTORIZACIÓN: RolesTest estaba mal configurado su TestInitialize y no ejecutaba tests." />
+    <option name="LAST_COMMIT_MESSAGE" value="VERDE: Implementación de código para Lider en Roles.cs&#10;REFACTORIZACIÓN: RolesTest estaba mal configurado su TestInitialize y no ejecutaba tests." />
   </component>
   <component name="XDebuggerManager">
     <pin-to-top-manager>

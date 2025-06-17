@@ -117,9 +117,9 @@ namespace Logica
         #region Gestión de Proyectos
         
         public Proyecto CrearProyecto(string nombre, string descripcion, DateTime fechaInicio,
-            DateTime fechaFin, List<Usuario> miembros = null)
+            DateTime fechaFin, List<Usuario> miembros = null, Usuario lider = null)
         {
-            var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros);
+            var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros, lider);
             
             // Notificar a los miembros sobre el nuevo proyecto
             if (miembros != null && miembros.Any())
@@ -128,6 +128,13 @@ namespace Logica
                 {
                     _notificacionServicio.NotificarNuevoMiembroProyecto(proyecto, miembro);
                 }
+            }
+            
+            // Notificar al líder si es diferente del administrador
+            if (lider != null && lider.Id != UsuarioLogueado.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(lider, 
+                    $"Has sido asignado como líder del proyecto '{proyecto.Nombre}'.");
             }
             
             return proyecto;
@@ -176,7 +183,6 @@ namespace Logica
             }
         }
         
-        // En SistemaServicio, actualizar este método
         public void QuitarMiembrosProyecto(int proyectoId, List<Usuario> miembrosAQuitar)
         {
             try
@@ -198,7 +204,7 @@ namespace Logica
             }
         }
 
-// Método adicional para quitar un solo miembro con notificación
+        // Método adicional para quitar un solo miembro con notificación
         public void QuitarMiembroProyecto(int proyectoId, int usuarioId)
         {
             var usuario = _usuarioServicio.ObtenerUsuarioPorId(usuarioId);
@@ -208,6 +214,43 @@ namespace Logica
         public void CambiarAdministradorProyecto(int proyectoId, Usuario nuevoAdministrador)
         {
             _proyectoServicio.CambiarAdministrador(proyectoId, nuevoAdministrador);
+        }
+
+        public void AsignarLiderProyecto(int proyectoId, Usuario nuevoLider)
+        {
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            var liderAnterior = proyecto.Roles.Lider;
+            
+            _proyectoServicio.AsignarLider(proyectoId, nuevoLider);
+            
+            // Notificar al nuevo líder
+            if (nuevoLider.Id != UsuarioLogueado.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(nuevoLider,
+                    $"Has sido asignado como líder del proyecto '{proyecto.Nombre}'.");
+            }
+            
+            // Notificar al líder anterior si había uno
+            if (liderAnterior != null && liderAnterior.Id != nuevoLider.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(liderAnterior,
+                    $"Ya no eres el líder del proyecto '{proyecto.Nombre}'.");
+            }
+        }
+        
+        public void QuitarLiderProyecto(int proyectoId)
+        {
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            var liderAnterior = proyecto.Roles.Lider;
+            
+            _proyectoServicio.QuitarLider(proyectoId);
+            
+            // Notificar al líder anterior
+            if (liderAnterior != null && liderAnterior.Id != UsuarioLogueado.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(liderAnterior,
+                    $"Has sido removido como líder del proyecto '{proyecto.Nombre}'.");
+            }
         }
         
         #endregion
@@ -390,7 +433,8 @@ namespace Logica
                 TareasEnProgreso = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.EN_PROGRESO),
                 TareasRetrasadas = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.RETRASADA),
                 CantidadMiembros = proyecto.Roles.Miembros.Count,
-                AdministradorId = proyecto.ObtenerAdministradorId()
+                AdministradorId = proyecto.ObtenerAdministradorId(),
+                LiderId = proyecto.ObtenerLiderId()
             };
         }
         
@@ -451,6 +495,7 @@ namespace Logica
         public int Holgura { get; set; }
         public int CantidadMiembros { get; set; }
         public int AdministradorId { get; set; }
+        public int LiderId { get; set; }
     }
     
     public class TareaConHolgura

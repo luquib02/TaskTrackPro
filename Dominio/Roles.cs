@@ -34,6 +34,11 @@ public class Roles
         }
         Lider = lider;
     }
+    
+    public void QuitarLider()
+    {
+        Lider = null;
+    }
 
     public void AgregarMiembro(List<Usuario> usuarios)
     {
