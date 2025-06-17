@@ -555,6 +555,12 @@ else if (proyecto != null)
     private bool completandoTarea = false;
     private Tarea? tareaACompletar = null;
     private DateTime fechaCompletacion = DateTime.Now;
+    
+    // Modal editar tarea
+    private bool mostrarModalEditarTarea = false;
+    private TareaEditModel tareaEditando = new TareaEditModel();
+    private int[] tareasPreviasEditando = Array.Empty<int>();
+    private int[] recursosEditando = Array.Empty<int>();
 
     // Modelos
     public class DependenciaModel
@@ -562,7 +568,7 @@ else if (proyecto != null)
         public int TareaPredecedoraId { get; set; }
         public Tarea.TipoDependencia Tipo { get; set; }
     }
-
+    
     public class TareaModel : IValidatableObject
     {
         [Required(ErrorMessage = "El título es requerido")]
@@ -576,6 +582,35 @@ else if (proyecto != null)
         [Range(1, 365, ErrorMessage = "La duración debe estar entre 1 y 365 días")]
         public int Duracion { get; set; } = 1;
 
+        [Required(ErrorMessage = "La fecha de inicio es requerida")]
+        public DateTime FechaInicio { get; set; } = DateTime.Today;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (FechaInicio < DateTime.Today.AddDays(-1))
+            {
+                yield return new ValidationResult(
+                    "La fecha de inicio no puede ser anterior a ayer",
+                    new[] { nameof(FechaInicio) });
+            }
+        }
+    }
+    
+    public class TareaEditModel
+    {
+        public Tarea? TareaOriginal { get; set; }
+        
+        [Required(ErrorMessage = "El título es requerido")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "El título debe tener entre 3 y 100 caracteres")]
+        public string Titulo { get; set; } = "";
+        
+        [StringLength(500, ErrorMessage = "La descripción no puede exceder 500 caracteres")]
+        public string Descripcion { get; set; } = "";
+        
+        [Required(ErrorMessage = "La duración es requerida")]
+        [Range(1, 365, ErrorMessage = "La duración debe estar entre 1 y 365 días")]
+        public int Duracion { get; set; } = 1;
+        
         [Required(ErrorMessage = "La fecha de inicio es requerida")]
         public DateTime FechaInicio { get; set; } = DateTime.Today;
 
@@ -847,8 +882,65 @@ else if (proyecto != null)
 
     private void MostrarModalEditarTarea(Tarea tarea)
     {
-        // Esta funcionalidad se puede implementar más adelante
-        errorOperacion = "La funcionalidad de editar tareas estará disponible próximamente.";
+        @if (mostrarModalEditarTarea)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Tarea</h5>
+                    <button type="button" class="btn-close" @onclick="() => mostrarModalEditarTarea = false"></button>
+                </div>
+                <EditForm Model="@tareaEditando" OnValidSubmit="EditarTarea">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Título:</label>
+                            <InputText @bind-Value="tareaEditando.Titulo" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción:</label>
+                            <InputTextArea @bind-Value="tareaEditando.Descripcion" class="form-control" rows="3" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Duración (días):</label>
+                            <InputNumber @bind-Value="tareaEditando.Duracion" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Inicio Estimada:</label>
+                            <InputDate @bind-Value="tareaEditando.FechaInicio" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tareas Previas (Dependencias):</label>
+                            <select multiple="multiple" @bind="tareasPreviasEditando" class="form-select" size="5">
+                                @foreach (var tarea in tareas.Where(t => t != tareaEditando.TareaOriginal))
+                                {
+                                    <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                }
+                            </select>
+                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Recursos Asignados:</label>
+                            <select multiple="multiple" @bind="recursosEditando" class="form-select" size="5">
+                                @foreach (var recurso in recursosDisponibles)
+                                {
+                                    <option value="@recurso.IdRecurso">@recurso.Nombre (@recurso.Tipo)</option>
+                                }
+                            </select>
+                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples recursos</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                @onclick="() => mostrarModalEditarTarea = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
     }
 
     // Métodos de navegación
