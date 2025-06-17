@@ -19,12 +19,21 @@ public class Roles
     }
     
     public virtual Usuario Manager { get; set; }
-    // public virtual Usuario Lider { get; set; }
+    public virtual Usuario Lider { get; private set; }
     public virtual ICollection<Usuario> MiembrosNavegacion { get; set; } = new List<Usuario>();
     public virtual Proyecto Proyecto { get; set; }
     
 
     public ICollection<Usuario> Miembros => MiembrosNavegacion;
+
+    public void AgregarLider(Usuario lider)
+    {
+        if (lider == null)
+        {
+            throw new ArgumentNullException(nameof(lider));
+        }
+        Lider = lider;
+    }
 
     public void AgregarMiembro(List<Usuario> usuarios)
     {
