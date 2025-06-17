@@ -276,7 +276,57 @@ namespace Repositorio
         // Actualizar Tareas (el resto del código permanece igual)
         if (proyectoActualizado.Tareas != null)
         {
-            // ... (resto del código de tareas permanece igual)
+            // Eliminar tareas que ya no están
+                    var tareasAEliminar = proyectoExistente.Tareas
+                        .Where(t => !proyectoActualizado.Tareas.Any(ta => ta.Id == t.Id))
+                        .ToList();
+                    
+                    foreach (var tarea in tareasAEliminar)
+                    {
+                        proyectoExistente.Tareas.Remove(tarea);
+                    }
+                    
+                    // Actualizar o agregar tareas
+                    foreach (var tareaActualizada in proyectoActualizado.Tareas)
+                    {
+                        var tareaExistente = proyectoExistente.Tareas
+                            .FirstOrDefault(t => t.Id == tareaActualizada.Id);
+                        
+                        if (tareaExistente != null)
+                        {
+                            // Actualizar propiedades de la tarea existente
+                            contexto.Entry(tareaExistente).CurrentValues.SetValues(tareaActualizada);
+                            
+                            // Actualizar recursos asignados
+                            tareaExistente.RecursosAsignadosNavegacion.Clear();
+                            foreach (var recurso in tareaActualizada.RecursosAsignadosNavegacion)
+                            {
+                                var recursoRastreado = contexto.Recursos.Find(recurso.IdRecurso);
+                                if (recursoRastreado != null)
+                                {
+                                    tareaExistente.RecursosAsignadosNavegacion.Add(recursoRastreado);
+                                }
+                            }
+                            
+                            // Actualizar dependencias
+                            tareaExistente.DependenciasNavegacion.Clear();
+                            foreach (var dependencia in tareaActualizada.DependenciasNavegacion)
+                            {
+                                var dependenciaRastreada = proyectoExistente.Tareas
+                                    .FirstOrDefault(t => t.Id == dependencia.Id);
+                                if (dependenciaRastreada != null)
+                                {
+                                    tareaExistente.DependenciasNavegacion.Add(dependenciaRastreada);
+                                }
+                            }
+                        }
+                        else if (tareaActualizada.Id == 0)
+                        {
+                            // Es una tarea nueva
+                            tareaActualizada.ProyectoId = proyectoExistente.IdProyecto;
+                            proyectoExistente.Tareas.Add(tareaActualizada);
+                        }
+                    }
         }
         
         contexto.SaveChanges();
