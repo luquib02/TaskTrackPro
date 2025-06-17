@@ -58,12 +58,12 @@ public class RolesTest
         Assert.AreEqual(usuario0, rol.Lider);
     }
 
-    // [TestMethod]
-    // [ExpectedException(typeof(ArgumentNullException))]
-    // public void Rol_AsignarLider_UsuarioNulo()
-    // {
-    //     rol.AgregarLider(null);
-    // }
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Rol_AsignarLider_UsuarioNulo()
+    {
+        rol.AgregarLider(null);
+    }
     [TestMethod]
     [ExpectedException(typeof(ArgumentNullException))]
     public void Rol_AsignarUsuario_Nulo_LanzaExcepcion()
