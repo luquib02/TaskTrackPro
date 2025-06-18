@@ -8,7 +8,6 @@ namespace Logica
         private readonly NotificacionMemoria _notificacionRepo;
         private readonly UsuarioServicio _usuarioServicio;
         
-        // Constructor con inyección de dependencias
         public NotificacionServicio(NotificacionMemoria notificacionRepo, UsuarioServicio usuarioServicio)
         {
             _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));

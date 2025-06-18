@@ -575,7 +575,7 @@ else if (proyecto != null)
 @code {
     [Parameter] public int IdProyecto { get; set; }
 
-    // Estado principal
+
     private Proyecto? proyecto = null;
     private List<Tarea> tareas = new();
     private List<Tarea> tareasCriticas = new();
@@ -584,22 +584,22 @@ else if (proyecto != null)
     private bool cargando = true;
     private bool operacionEnProceso = false;
     
-    // Permisos
+
     private bool EsAdministrador = false;
     private bool UsuarioPuedeCompletarTareas = false;
     private bool EsLider = false;
     
-    // Estados de UI
+
     private string? errorMessage = null;
     private string? successMessage = null;
     private string? errorOperacion = null;
     private string? errorTarea = null;
     
-    // Estadísticas
+
     private int tareasCompletadas = 0;
     private int totalTareas = 0;
     
-    // Modal crear tarea
+
     private bool MostrarModalTarea = false;
     private bool creandoTarea = false;
     private TareaModel nuevaTarea = new();
@@ -608,19 +608,19 @@ else if (proyecto != null)
     private Tarea.TipoDependencia tipoDependenciaNueva = Tarea.TipoDependencia.FinAInicio;
     private int[] recursosSeleccionados = Array.Empty<int>();
     
-    // Modal completar tarea
+
     private bool mostrarModalCompletar = false;
     private bool completandoTarea = false;
     private Tarea? tareaACompletar = null;
     private DateTime fechaCompletacion = DateTime.Now;
     
-    // Modal editar tarea
+
     private bool mostrarModalEditarTarea = false;
     private TareaEditModel tareaEditando = new TareaEditModel();
     private int[] tareasPreviasEditando = Array.Empty<int>();
     private int[] recursosEditando = Array.Empty<int>();
 
-    // Modelos
+
     public class DependenciaModel
     {
         public int TareaPredecedoraId { get; set; }
@@ -700,23 +700,19 @@ else if (proyecto != null)
                 NavigationManager.NavigateTo("/");
                 return;
             }
-
-            // Cargar proyecto y datos relacionados
+            
             proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
             tareas = SistemaServicio.ObtenerTareasProyecto(IdProyecto);
             tareasCriticas = SistemaServicio.CalcularRutaCritica(IdProyecto);
             fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(IdProyecto);
             
-            // Establecer permisos
             EsAdministrador = proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id);
             EsLider = proyecto.EsLider(SistemaServicio.UsuarioLogueado.Id);
             UsuarioPuedeCompletarTareas = EsAdministrador || proyecto.PuedeLeer(SistemaServicio.UsuarioLogueado.Id);
             
-            // Calcular estadísticas
             totalTareas = tareas.Count;
             tareasCompletadas = tareas.Count(t => t.Estado == Tarea.EstadoTarea.COMPLETADA);
             
-            // Cargar recursos disponibles
             await CargarRecursos();
         }
         catch (InvalidOperationException ex)
@@ -741,7 +737,6 @@ else if (proyecto != null)
         }
         catch (Exception)
         {
-            // Log error but don't fail the whole page
             recursosDisponibles = new List<Recurso>();
         }
     }
@@ -757,8 +752,7 @@ else if (proyecto != null)
             return 0;
         }
     }
-
-    // Métodos para crear tarea
+    
     private void OnTareaPreviaSeleccionada(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out int tareaId))

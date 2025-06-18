@@ -17,8 +17,7 @@ namespace Repositorio
         private void AgregarUsuarioAdmin()
         {
             using var contexto = _contextFactory.CreateDbContext();
-            
-            // ✅ VERIFICAR SI YA EXISTE
+
             if (!contexto.Usuarios.Any(u => u.Email == "admin@sistema.com"))
             {
                 Usuario admin = new Usuario();
@@ -28,15 +27,9 @@ namespace Repositorio
                 admin.AgregarContrasena("Admin123@");
                 admin.AgregarFechaNacimiento(new DateTime(2000, 1, 1));
                 admin.DarAdmin();
-        
+
                 contexto.Usuarios.Add(admin);
                 contexto.SaveChanges();
-        
-                Console.WriteLine("✅ Usuario admin creado exitosamente");
-            }
-            else
-            {
-                Console.WriteLine("✅ Usuario admin ya existe");
             }
         }
         

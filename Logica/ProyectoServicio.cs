@@ -48,8 +48,7 @@ namespace Logica
             nuevoProyecto.ModificarFechaFin(fechaFin);
         
             var roles = new Roles(usuarioManager);
-
-            // Asignar líder si se especifica
+            
             if (lider != null)
             {
                 var liderRastreado = _usuarioRepo.ObtenerPorId(lider.Id);
@@ -58,7 +57,6 @@ namespace Logica
                 
                 roles.AgregarLider(liderRastreado);
                 
-                // Si el líder no es el manager, agregarlo también como miembro
                 if (liderRastreado.Id != usuarioManager.Id)
                 {
                     roles.AgregarMiembro(new List<Usuario> { liderRastreado });
@@ -94,9 +92,7 @@ namespace Logica
             ValidarUsuarioLogueado();
     
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-    
-            // Agregar validaciones para actualización
-            // Permitir fechas pasadas solo si el proyecto ya había comenzado
+            
             if (proyecto.FechaInicio > DateTime.Today && fechaInicio.Date < DateTime.Today)
             {
                 throw new ArgumentException("No se puede cambiar la fecha de inicio a una fecha pasada para un proyecto que aún no ha comenzado.");
@@ -106,8 +102,7 @@ namespace Logica
             {
                 throw new ArgumentException("La fecha de fin debe ser posterior a la fecha de inicio.");
             }
-    
-            // Si el proyecto ya comenzó, no permitir que la fecha de fin sea pasada
+            
             if (fechaInicio <= DateTime.Today && fechaFin.Date < DateTime.Today)
             {
                 throw new ArgumentException("La fecha de fin no puede ser anterior a la fecha actual para un proyecto activo.");
@@ -147,7 +142,6 @@ namespace Logica
             proyectos.AddRange(_proyectoRepo.ObtenerPorMiembro(usuario.Id)
                 .Where(p => !proyectos.Any(proj => proj.IdProyecto == p.IdProyecto)));
             
-            // Agregar proyectos donde el usuario es líder (si no están ya incluidos)
             proyectos.AddRange(_proyectoRepo.ObtenerPorLider(usuario.Id)
                 .Where(p => !proyectos.Any(proj => proj.IdProyecto == p.IdProyecto)));
             
@@ -173,8 +167,7 @@ namespace Logica
 
             if (nuevosmiembros == null || !nuevosmiembros.Any())
                 throw new ArgumentException("La lista de miembros no puede estar vacía.");
-
-            // Obtener los miembros desde la BD para asegurar que estén rastreados
+            
             var miembrosRastreados = new List<Usuario>();
             foreach (var miembro in nuevosmiembros)
             {
@@ -187,7 +180,6 @@ namespace Logica
 
             if (miembrosRastreados.Any())
             {
-                // Usar el método de Roles para agregar los miembros
                 proyecto.Roles.AgregarMiembro(miembrosRastreados);
                 _proyectoRepo.Actualizar(proyecto);
             }
@@ -200,10 +192,8 @@ namespace Logica
             if (miembrosAQuitar == null || !miembrosAQuitar.Any())
                 throw new ArgumentException("La lista de miembros a quitar no puede estar vacía.");
             
-            // Primero obtenemos el proyecto con permisos
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
             
-            // Validar que no se intente quitar al manager
             var managerId = proyecto.Roles?.Manager?.Id ?? 0;
             var idsAQuitar = miembrosAQuitar.Select(m => m.Id).ToList();
             
@@ -212,14 +202,12 @@ namespace Logica
                 throw new InvalidOperationException("No se puede quitar al manager del proyecto. Debe cambiar el manager primero.");
             }
             
-            // Validar que no se intente quitar al líder
             var liderId = proyecto.Roles?.Lider?.Id ?? 0;
             if (liderId != 0 && idsAQuitar.Contains(liderId))
             {
                 throw new InvalidOperationException("No se puede quitar al líder del proyecto. Debe cambiar o quitar el líder primero.");
             }
             
-            // Verificar cuáles de los usuarios a quitar realmente son miembros
             var miembrosActuales = proyecto.Roles.MiembrosNavegacion.Select(m => m.Id).ToList();
             var idsValidosAQuitar = idsAQuitar.Where(id => miembrosActuales.Contains(id)).ToList();
             
@@ -227,9 +215,7 @@ namespace Logica
             {
                 throw new InvalidOperationException("Ninguno de los usuarios especificados es miembro del proyecto.");
             }
-            
-            // Opción 1: Si el método anterior no funciona, usar este approach
-            // que crea una nueva lista sin los miembros a quitar
+
             var nuevosMiembros = proyecto.Roles.MiembrosNavegacion
                 .Where(m => !idsValidosAQuitar.Contains(m.Id))
                 .ToList();
@@ -242,12 +228,8 @@ namespace Logica
             
             _proyectoRepo.Actualizar(proyecto);
             
-            // Log para debugging
-            Console.WriteLine($"✅ Se quitaron {idsValidosAQuitar.Count} miembros del proyecto {proyecto.Nombre}");
-            Console.WriteLine($"📊 Miembros restantes: {proyecto.Roles.MiembrosNavegacion.Count}");
         }
-
-        // Método alternativo para quitar un solo miembro (más simple)
+        
         public void QuitarMiembro(int proyectoId, int usuarioId)
         {
             ValidarUsuarioLogueado();
@@ -305,7 +287,6 @@ namespace Logica
             
             proyecto.Roles.AgregarLider(liderRastreado);
             
-            // Si el líder no está ya como miembro, agregarlo
             if (!proyecto.Roles.MiembrosNavegacion.Any(m => m.Id == liderRastreado.Id))
             {
                 proyecto.Roles.AgregarMiembro(new List<Usuario> { liderRastreado });
@@ -336,17 +317,14 @@ namespace Logica
     
             if (tarea == null)
                 throw new ArgumentException("La tarea no puede ser nula.");
-    
-            // Asignar el proyecto ID a la tarea
+            
             tarea.ProyectoId = proyectoId;
     
             proyecto.agregarTarea(tarea);
             _proyectoRepo.Actualizar(proyecto);
-    
-            // Obtener el proyecto actualizado para recuperar la tarea con ID asignado
+            
             proyecto = _proyectoRepo.ObtenerPorId(proyectoId);
-    
-            // Buscar la tarea recién agregada por título y descripción
+            
             var tareaConId = proyecto.Tareas
                 .OrderByDescending(t => t.Id)
                 .FirstOrDefault(t => t.Titulo == tarea.Titulo && t.Descripcion == tarea.Descripcion);
@@ -354,18 +332,6 @@ namespace Logica
             return tareaConId;
         }
         
-        public void QuitarTarea(int proyectoId, Tarea tarea)
-        {
-            ValidarUsuarioLogueado();
-            
-            var proyecto = ObtenerProyectoConPermisoTareas(proyectoId);
-            
-            if (tarea == null)
-                throw new ArgumentException("La tarea no puede ser nula.");
-                
-            proyecto.quitarTarea(tarea);
-            _proyectoRepo.Actualizar(proyecto);
-        }
         
         public List<Tarea> ObtenerTareasProyecto(int proyectoId)
         {
@@ -375,7 +341,6 @@ namespace Logica
             return proyecto.Tareas;
         }
         
-        // Métodos helper
         private void ValidarUsuarioLogueado()
         {
             if (_usuarioServicio.UsuarioLogueado == null)

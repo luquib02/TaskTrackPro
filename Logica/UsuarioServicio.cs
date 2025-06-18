@@ -10,7 +10,6 @@ namespace Logica
         private readonly NotificacionMemoria _notificacionRepo;
         private static Usuario? _usuarioLogueado;
         
-        // Constructor con inyección de dependencias
         public UsuarioServicio(UsuarioMemoria usuarioRepo, NotificacionMemoria notificacionRepo)
         {
             _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
@@ -126,28 +125,6 @@ namespace Logica
             return _usuarioRepo.ObtenerPorId(id) ?? throw new InvalidOperationException();
         }
         
-        public List<Usuario> BuscarUsuariosPorNombre(string nombre)
-        {
-            ValidarPermisoAdministrador();
-            return _usuarioRepo.BuscarPorNombre(nombre);
-        }
-        
-        public void MarcarNotificacionComoLeida(int notificacionId)
-        {
-            if (_usuarioLogueado == null)
-                throw new InvalidOperationException("Debe estar logueado.");
-                
-            var notificacion = _notificacionRepo.ObtenerPorId(notificacionId);
-            if (notificacion == null)
-                throw new InvalidOperationException("Notificación no encontrada.");
-                
-            var notificacionesUsuario = _notificacionRepo.ObtenerPorUsuario(_usuarioLogueado.Id);
-            
-            if (!notificacionesUsuario.Any(n => n.idNotificacion == notificacionId))
-                throw new InvalidOperationException("No tiene permisos para marcar esta notificación.");
-                
-            _notificacionRepo.MarcarComoLeida(notificacionId);
-        }
         
         public void ActualizarPerfilPropio(string nombre, string apellido, string email)
         {

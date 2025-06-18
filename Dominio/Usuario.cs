@@ -11,7 +11,7 @@ public class Usuario
     public string Email { get; private set; }
     public DateTime FechaNacimiento { get; private set; }
     public bool Admin { get; private set; }
-    public string Contrasena { get; private set; } // Ahora almacenará el hash, no el texto plano
+    public string Contrasena { get; private set; }
     
     private List<Notificacion> _notificaciones = new List<Notificacion>();
     
@@ -30,7 +30,6 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         FechaNacimiento = fechaNacimiento;
-        // Hashear la contraseña antes de almacenarla
         Contrasena = HashearContrasena(contrasena);
         Admin = esAdmin;
     }
@@ -73,7 +72,6 @@ public class Usuario
     {
         ValidarLongitudContrasena(contrasena);
         ValidarRequisitoContrasena(contrasena);
-        // Hashear la contraseña antes de almacenarla
         Contrasena = HashearContrasena(contrasena);
     }
 
@@ -91,7 +89,6 @@ public class Usuario
     {
         ValidarLongitudContrasena(nuevaContrasena);
         ValidarRequisitoContrasena(nuevaContrasena);
-        // Hashear la nueva contraseña antes de almacenarla
         Contrasena = HashearContrasena(nuevaContrasena);
     }
 
@@ -148,9 +145,6 @@ public class Usuario
         notificacion?.ActualizarEstado();
     }
     
-    /// <summary>
-    /// Verifica si la contraseña proporcionada coincide con la contraseña hasheada almacenada
-    /// </summary>
     public bool VerificarContrasena(string contrasena)
     {
         if (string.IsNullOrWhiteSpace(contrasena))
@@ -158,31 +152,19 @@ public class Usuario
             
         try
         {
-            // BCrypt verifica el texto plano contra el hash almacenado
             return BCrypt.Net.BCrypt.Verify(contrasena, Contrasena);
         }
         catch
         {
-            // Si hay algún error (por ejemplo, si el hash está corrupto), retornar false
             return false;
         }
     }
     
-    /// <summary>
-    /// Hashea una contraseña usando BCrypt
-    /// </summary>
     private string HashearContrasena(string contrasena)
     {
-        // El segundo parámetro es el "work factor" o costo
-        // 12 es un buen balance entre seguridad y rendimiento
-        // Puedes aumentarlo para mayor seguridad (pero será más lento)
         return BCrypt.Net.BCrypt.HashPassword(contrasena, 12);
     }
     
-    /// <summary>
-    /// Método auxiliar para establecer directamente un hash de contraseña
-    /// Útil para migraciones o casos especiales
-    /// </summary>
     internal void EstablecerHashContrasena(string hashContrasena)
     {
         if (string.IsNullOrWhiteSpace(hashContrasena))

@@ -40,8 +40,6 @@ public class Roles
         Lider = null;
     }
 
-    // En Roles.cs, actualiza el método AgregarMiembro:
-
     public void AgregarMiembro(List<Usuario> usuarios)
     {
         if (usuarios == null)
@@ -55,11 +53,9 @@ public class Roles
             {
                 throw new ArgumentNullException(nameof(usuario), "Un usuario en la lista no puede ser nulo.");
             }
-        
-            // Verificar que no sea el Manager (el Manager siempre debe estar en miembros)
+            
             if (usuario.Id == Manager?.Id)
             {
-                // Si es el Manager, solo agregarlo si no está
                 if (!MiembrosNavegacion.Any(m => m.Id == usuario.Id))
                 {
                     MiembrosNavegacion.Add(usuario);
@@ -67,7 +63,6 @@ public class Roles
             }
             else
             {
-                // Para otros usuarios, verificar que no estén ya
                 if (!MiembrosNavegacion.Any(m => m.Id == usuario.Id))
                 {
                     MiembrosNavegacion.Add(usuario);

@@ -145,8 +145,7 @@ else
 
             mensajePerfil = "Perfil actualizado correctamente.";
             errorPerfil = false;
-
-            // Recargar los datos del usuario
+            
             usuario = SistemaServicio.ObtenerPerfilPropio();
         }
         catch (Exception ex)
@@ -175,7 +174,6 @@ else
             mensajeContrasena = "Contraseña actualizada correctamente.";
             errorContrasena = false;
             
-            // Limpiar los campos
             contrasenaModel = new ContrasenaModel();
         }
         catch (Exception ex)

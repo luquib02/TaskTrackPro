@@ -15,8 +15,8 @@ public class Tarea
     
     public enum TipoDependencia
     {
-        FinAInicio = 0,    // FS - La tarea B no puede empezar hasta que termine la tarea A (por defecto)
-        InicioAInicio = 1  // SS - La tarea B puede empezar cuando empiece la tarea A
+        FinAInicio = 0,
+        InicioAInicio = 1
     }
 
     private int _id;
@@ -39,8 +39,7 @@ public class Tarea
             _titulo = value;
         }
     }
-
-    // Propiedades de navegación para EF Core
+    
     public virtual ICollection<Recurso> RecursosAsignadosNavegacion { get; set; } = new List<Recurso>();
     public virtual ICollection<Tarea> DependenciasNavegacion { get; set; } = new List<Tarea>();
     public virtual Proyecto Proyecto { get; set; }
@@ -85,12 +84,10 @@ public class Tarea
         set { _fechaInicioEstimada = value; }
     }
     
-    // Propiedad sincronizada para Dependencias
     public IReadOnlyCollection<Tarea> Dependencias
     {
         get
         {
-            // Sincronizar con la colección de navegación de EF si existe
             if (DependenciasNavegacion?.Any() == true)
             {
                 return DependenciasNavegacion.ToList().AsReadOnly();
@@ -99,12 +96,10 @@ public class Tarea
         }
     }
     
-    // Propiedad sincronizada para RecursosAsignados
     public List<Recurso> RecursosAsignados
     {
         get
         {
-            // Sincronizar con la colección de navegación de EF si existe
             if (RecursosAsignadosNavegacion?.Any() == true)
             {
                 return RecursosAsignadosNavegacion.ToList();
@@ -127,7 +122,6 @@ public class Tarea
         }
         else
         {
-            // Si ya existe, actualizar el tipo
             _tiposDependencias[tareaPrevia] = tipo;
         }
     }

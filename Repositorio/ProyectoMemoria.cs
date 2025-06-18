@@ -30,7 +30,6 @@ namespace Repositorio
             
             proyecto.Roles.Manager = managerRastreado;
             
-            // Rastrar el líder si existe
             if (proyecto.Roles.Lider != null)
             {
                 var liderRastreado = contexto.Usuarios.Find(proyecto.Roles.Lider.Id);
@@ -63,25 +62,21 @@ namespace Repositorio
             
             contexto.SaveChanges();
             
-            Console.WriteLine($"✅ Proyecto '{proyecto.Nombre}' creado exitosamente con ID: {proyecto.IdProyecto}");
             return proyecto;
         }
-
-        // Agregar este método en ProyectoMemoria si no existe
+       
         public Usuario? MiembroEnBd(Usuario usuario)
         {
             using var contexto = _contextFactory.CreateDbContext();
             return contexto.Usuarios.Find(usuario.Id);
         }
         
-        // Agregar este método en ProyectoMemoria para un approach más directo
         public bool QuitarMiembrosDirecto(int proyectoId, List<int> idsUsuariosAQuitar)
         {
             try
             {
                 using var contexto = _contextFactory.CreateDbContext();
-        
-                // Obtener el proyecto con sus relaciones
+                
                 var proyecto = contexto.Proyectos
                     .Include(p => p.Roles)
                     .ThenInclude(r => r.MiembrosNavegacion)
@@ -89,13 +84,11 @@ namespace Repositorio
         
                 if (proyecto?.Roles == null)
                     return false;
-        
-                // Encontrar los miembros a quitar
+                
                 var miembrosARemover = proyecto.Roles.MiembrosNavegacion
                     .Where(m => idsUsuariosAQuitar.Contains(m.Id))
                     .ToList();
-        
-                // Remover cada miembro
+                
                 foreach (var miembro in miembrosARemover)
                 {
                     proyecto.Roles.MiembrosNavegacion.Remove(miembro);

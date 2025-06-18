@@ -16,7 +16,7 @@ namespace Repositorio
         {
             if (!Database.IsInMemory())
             {
-                Database.Migrate(); //Ejecutara las migracione al crear la BD
+                Database.Migrate();
             }
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -41,14 +41,12 @@ namespace Repositorio
                 entity.Property(n => n.Fecha).IsRequired();
                 entity.Property(n => n.idUsuario).IsRequired();
                 
-                // Relación Usuario → Notificaciones (1:0..*)
                 entity.HasOne(n => n.Usuario)
                     .WithMany(u => u.Notificaciones)
                     .HasForeignKey(n => n.idUsuario)
                     .OnDelete(DeleteBehavior.Cascade);
             });
-        
-            // Configuración de Proyecto
+            
             modelBuilder.Entity<Proyecto>(entity =>
             {
                 entity.HasKey(p => p.IdProyecto);
@@ -57,14 +55,12 @@ namespace Repositorio
                 entity.Property(p => p.FechaInicio).IsRequired();
                 entity.Property(p => p.FechaFin).IsRequired();
                 entity.Property(p => p.Holgura).IsRequired();
-        
-                // Relación 1:1 con Roles
+                
                 entity.HasOne(p => p.Roles)
                     .WithOne(r => r.Proyecto)
                     .HasForeignKey<Roles>("ProyectoId")
                     .OnDelete(DeleteBehavior.Cascade);
-        
-                // Relación 1:0..* con Tareas
+                
                 entity.HasMany(p => p.Tareas)
                     .WithOne(t => t.Proyecto)
                     .HasForeignKey(t => t.ProyectoId)
@@ -108,8 +104,7 @@ namespace Repositorio
                         });
                 entity.Ignore(r => r.Miembros);
             });
-        
-            // Configuración de Tarea
+            
             modelBuilder.Entity<Tarea>(entity =>
             {
                 entity.HasKey(t => t.Id);
@@ -119,12 +114,10 @@ namespace Repositorio
                 entity.Property(t => t.FechaInicioEstimada).IsRequired();
                 entity.Property(t => t.ProyectoId).IsRequired();
                 
-                // Configurar el enum Estado como string
                 entity.Property(t => t.Estado)
                       .HasConversion<string>()
                       .IsRequired();
         
-                // Relación muchos-a-muchos con Recursos
                 entity.HasMany(t => t.RecursosAsignadosNavegacion)
                     .WithMany()
                     .UsingEntity<Dictionary<string, object>>(
@@ -138,8 +131,7 @@ namespace Repositorio
                               .HasForeignKey("TareaId")
                               .OnDelete(DeleteBehavior.Cascade),
                         j => j.HasKey("RecursosAsignadosNavegacionIdRecurso", "TareaId"));
-        
-                // Relación muchos-a-muchos con Dependencias (auto-referencial)
+                
                 entity.HasMany(t => t.DependenciasNavegacion)
                     .WithMany()
                     .UsingEntity<Dictionary<string, object>>(
@@ -147,22 +139,21 @@ namespace Repositorio
                         j => j.HasOne<Tarea>()
                               .WithMany()
                               .HasForeignKey("DependenciaId")
-                              .OnDelete(DeleteBehavior.Restrict), // No eliminar tareas en cascada
+                              .OnDelete(DeleteBehavior.Restrict),
                         j => j.HasOne<Tarea>()
                               .WithMany()
                               .HasForeignKey("TareaId")
-                              .OnDelete(DeleteBehavior.Restrict), // No eliminar tareas en cascada
+                              .OnDelete(DeleteBehavior.Restrict),
                         j =>
                         {
                             j.HasKey("TareaId", "DependenciaId");
-                            j.Property<int>("TipoDependencia"); // Para almacenar el tipo de dependencia
+                            j.Property<int>("TipoDependencia");
                         });
                 
-                // Ignorar la propiedad Dependencias (es de solo lectura)
+
                 entity.Ignore(t => t.Dependencias);
             });
-        
-            // Configuración de Recurso
+            
             modelBuilder.Entity<Recurso>(entity =>
             {
                 entity.HasKey(r => r.IdRecurso);
@@ -171,7 +162,6 @@ namespace Repositorio
                 entity.Property(r => r.Cantidad).IsRequired();
                 entity.Property(r => r.FechaVencimiento).IsRequired();
                 
-                // Configurar el enum Tipo como string
                 entity.Property(r => r.Tipo)
                       .HasConversion<string>()
                       .IsRequired();

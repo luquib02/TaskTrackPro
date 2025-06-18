@@ -20,7 +20,6 @@ namespace Logica
             public int Holgura { get; set; }    
         }
         
-        // Constructor con inyección de dependencias
         public TareaServicio(ProyectoMemoria proyectoRepo, ProyectoServicio proyectoServicio, 
             NotificacionServicio notificacionServicio, UsuarioServicio usuarioServicio)
         {
@@ -36,8 +35,7 @@ namespace Logica
             ValidarUsuarioLogueado();
     
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-    
-            // Verificar permisos
+            
             if (!proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para crear tareas en este proyecto.");
     
@@ -49,8 +47,7 @@ namespace Logica
                 FechaInicioEstimada = fechaInicioEstimada ?? DateTime.Today,
                 ProyectoId = proyectoId
             };
-    
-            // Usar el nuevo método que retorna la tarea con ID
+            
             var tareaConId = _proyectoServicio.AgregarTarea(proyectoId, tarea);
             RecalcularFechasProyecto(proyectoId);
     
@@ -150,18 +147,15 @@ namespace Logica
     
             if (CreaDependenciaCircular(tarea, tareaPrevia))
                 throw new InvalidOperationException("Se detectó una dependencia circular.");
-    
-            // Buscar la tarea en el proyecto para modificar la referencia correcta
+            
             var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
             var tareaPreviaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tareaPrevia.Id);
     
             if (tareaEnProyecto == null || tareaPreviaEnProyecto == null)
                 throw new InvalidOperationException("Una o ambas tareas no existen en el proyecto.");
-    
-            // Agregar la dependencia a la tarea del proyecto
+            
             tareaEnProyecto.AgregarDependencia(tareaPreviaEnProyecto, tipo);
-    
-            // Actualizar el proyecto con las tareas modificadas
+            
             _proyectoRepo.Actualizar(proyecto);
             RecalcularFechasProyecto(proyectoId);
         }
@@ -180,8 +174,7 @@ namespace Logica
     
             if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para asignar recursos en este proyecto.");
-    
-            // Buscar la tarea en el proyecto
+            
             var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
             if (tareaEnProyecto == null)
                 throw new InvalidOperationException("La tarea no existe en el proyecto.");
@@ -208,8 +201,7 @@ namespace Logica
     
             if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para desasignar recursos en este proyecto.");
-    
-            // Buscar la tarea en el proyecto
+            
             var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
             if (tareaEnProyecto == null)
                 throw new InvalidOperationException("La tarea no existe en el proyecto.");
@@ -446,24 +438,6 @@ namespace Logica
             }
             
             return false;
-        }
-        private void ValidarPermisoModificacionTarea(Proyecto proyecto)
-        {
-            var usuario = _usuarioServicio.UsuarioLogueado;
-    
-            // Admin del sistema puede todo
-            if (usuario.Admin)
-                return;
-        
-            // Admin del proyecto puede modificar tareas
-            if (proyecto.EsAdministrador(usuario.Id))
-                return;
-        
-            // Líder del proyecto puede modificar tareas
-            if (proyecto.EsLider(usuario.Id))
-                return;
-        
-            throw new InvalidOperationException("No tiene permisos para modificar tareas en este proyecto.");
         }
         private void ValidarUsuarioLogueado()
         {

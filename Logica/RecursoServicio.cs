@@ -9,7 +9,6 @@ namespace Logica
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
         
-        // Constructor con inyección de dependencias
         public RecursoServicio(RecursoMemoria recursoRepo, ProyectoMemoria proyectoRepo, UsuarioServicio usuarioServicio)
         {
             _recursoRepo = recursoRepo ?? throw new ArgumentNullException(nameof(recursoRepo));

@@ -13,7 +13,6 @@ public class Proyecto
     private Roles _roles;
     private List<Tarea> _tareas = new List<Tarea>();
     
-    // Propiedad de navegación para EF Core
     public virtual Roles Roles 
     { 
         get => _roles; 
@@ -59,7 +58,6 @@ public class Proyecto
             {
                 throw new ArgumentException("La fecha de inicio no es válida.");
             }
-            // Agregar esta validación
             if (value.Date < DateTime.Today)
             {
                 throw new ArgumentException("La fecha de inicio no puede ser anterior a la fecha actual.");
@@ -104,7 +102,6 @@ public class Proyecto
         private set => _tareas = value ?? throw new ArgumentException("No puede establecerse tareas vacias.");
     }
     
-    // Métodos para gestionar tareas
     public void agregarTarea(Tarea tarea)
     {
         if (tarea == null)
@@ -123,7 +120,6 @@ public class Proyecto
         Tareas.Remove(tarea);
     }
     
-    // Métodos para modificar propiedades del proyecto
     public void ModificarNombre(string nombre)
     {
         Nombre = nombre;
@@ -148,8 +144,7 @@ public class Proyecto
     {
         Holgura += holgura;
     }
-
-    // Métodos que utilizan Roles (manteniendo compatibilidad)
+    
     public int ObtenerAdministradorId()
     {
         return Roles?.Manager?.Id ?? 0;
@@ -177,7 +172,6 @@ public class Proyecto
     
     public bool PuedeModificarTareas(int usuarioId)
     {
-        // El administrador y el líder pueden modificar tareas
         return EsAdministrador(usuarioId) || EsLider(usuarioId);
     }
 
@@ -185,42 +179,15 @@ public class Proyecto
     {
         return EsAdministrador(usuarioId) || EsMiembro(usuarioId);
     }
-    
-    public int ContarMiembrosTotales()
-    {
-        var count = 0;
-        
-        // Contar el manager si existe
-        if (Roles?.Manager != null)
-        {
-            count++;
-        }
-        
-        // Contar miembros adicionales (excluyendo al manager para evitar duplicados)
-        if (Roles?.MiembrosNavegacion != null)
-        {
-            var managerId = Roles.Manager?.Id ?? 0;
-            count += Roles.MiembrosNavegacion.Count(m => m.Id != managerId);
-        }
-        
-        return count;
-    }
-
-    /// <summary>
-    /// Obtiene la lista completa de todos los miembros del proyecto (manager + miembros)
-    /// </summary>
-    /// <returns>Lista de todos los usuarios del proyecto</returns>
     public List<Usuario> ObtenerTodosLosMiembros()
     {
         var todosLosMiembros = new List<Usuario>();
         
-        // Agregar el manager
         if (Roles?.Manager != null)
         {
             todosLosMiembros.Add(Roles.Manager);
         }
         
-        // Agregar miembros adicionales (excluyendo al manager para evitar duplicados)
         if (Roles?.MiembrosNavegacion != null)
         {
             var managerId = Roles.Manager?.Id ?? 0;
@@ -230,21 +197,14 @@ public class Proyecto
         
         return todosLosMiembros;
     }
-
-    /// <summary>
-    /// Verifica si un usuario es miembro del proyecto (manager o miembro regular)
-    /// </summary>
-    /// <param name="usuarioId">ID del usuario a verificar</param>
-    /// <returns>True si el usuario es miembro del proyecto</returns>
+    
     public bool EsMiembro(int usuarioId)
     {
-        // Verificar si es el manager
         if (Roles?.Manager?.Id == usuarioId)
         {
             return true;
         }
         
-        // Verificar si está en la lista de miembros
         if (Roles?.MiembrosNavegacion != null)
         {
             return Roles.MiembrosNavegacion.Any(m => m.Id == usuarioId);

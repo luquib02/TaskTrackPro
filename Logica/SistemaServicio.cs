@@ -6,9 +6,6 @@ using System.Linq;
 
 namespace Logica
 {
-    /// <summary>
-    /// Servicio principal que coordina todas las operaciones del sistema TaskTrackPro
-    /// </summary>
     public class SistemaServicio
     {
         private readonly UsuarioServicio _usuarioServicio;
@@ -17,7 +14,6 @@ namespace Logica
         private readonly TareaServicio _tareaServicio;
         private readonly NotificacionServicio _notificacionServicio;
         
-        // Constructor principal - USAR INYECCIÓN DE DEPENDENCIAS
         public SistemaServicio(
             UsuarioServicio usuarioServicio,
             ProyectoServicio proyectoServicio,
@@ -32,7 +28,6 @@ namespace Logica
             _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
         }
         
-        // Propiedades públicas
         public Usuario? UsuarioLogueado => _usuarioServicio.UsuarioLogueado;
         
         #region Gestión de Sesión
@@ -121,7 +116,6 @@ namespace Logica
         {
             var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros, lider);
             
-            // Notificar a los miembros sobre el nuevo proyecto
             if (miembros != null && miembros.Any())
             {
                 foreach (var miembro in miembros)
@@ -130,7 +124,6 @@ namespace Logica
                 }
             }
             
-            // Notificar al líder si es diferente del administrador
             if (lider != null && lider.Id != UsuarioLogueado.Id)
             {
                 _notificacionServicio.NotificarPersonalizada(lider, 
@@ -148,7 +141,6 @@ namespace Logica
             
             _proyectoServicio.ActualizarProyecto(proyectoId, nombre, descripcion, fechaInicio, fechaFin);
             
-            // Notificar si cambió la fecha de fin
             if (fechaFin != fechaFinAnterior)
             {
                 var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
@@ -180,7 +172,6 @@ namespace Logica
         {
             _proyectoServicio.AgregarMiembros(proyectoId, nuevosmiembros);
             
-            // Notificar a los nuevos miembros
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             foreach (var miembro in nuevosmiembros)
             {
@@ -193,8 +184,7 @@ namespace Logica
             try
             {
                 _proyectoServicio.QuitarMiembros(proyectoId, miembrosAQuitar);
-        
-                // Opcional: Notificar a los miembros removidos
+                
                 var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
                 foreach (var miembro in miembrosAQuitar)
                 {
@@ -204,12 +194,10 @@ namespace Logica
             }
             catch (Exception ex)
             {
-                // Re-lanzar la excepción con más contexto si es necesario
                 throw new InvalidOperationException($"Error al quitar miembros del proyecto: {ex.Message}", ex);
             }
         }
-
-        // Método adicional para quitar un solo miembro con notificación
+        
         public void QuitarMiembroProyecto(int proyectoId, int usuarioId)
         {
             var usuario = _usuarioServicio.ObtenerUsuarioPorId(usuarioId);
@@ -228,14 +216,12 @@ namespace Logica
             
             _proyectoServicio.AsignarLider(proyectoId, nuevoLider);
             
-            // Notificar al nuevo líder
             if (nuevoLider.Id != UsuarioLogueado.Id)
             {
                 _notificacionServicio.NotificarPersonalizada(nuevoLider,
                     $"Has sido asignado como líder del proyecto '{proyecto.Nombre}'.");
             }
             
-            // Notificar al líder anterior si había uno
             if (liderAnterior != null && liderAnterior.Id != nuevoLider.Id)
             {
                 _notificacionServicio.NotificarPersonalizada(liderAnterior,
@@ -250,7 +236,6 @@ namespace Logica
             
             _proyectoServicio.QuitarLider(proyectoId);
             
-            // Notificar al líder anterior
             if (liderAnterior != null && liderAnterior.Id != UsuarioLogueado.Id)
             {
                 _notificacionServicio.NotificarPersonalizada(liderAnterior,
@@ -322,11 +307,6 @@ namespace Logica
             _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, tipo);
         }
         
-        public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia)
-        {
-            _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, Tarea.TipoDependencia.FinAInicio);
-        }
-        
         public void AsignarRecursosTarea(int proyectoId, Tarea tarea, List<Recurso> recursos)
         {
             _tareaServicio.AsignarRecursos(proyectoId, tarea, recursos);
@@ -367,17 +347,6 @@ namespace Logica
         #endregion
         
         #region Notificaciones
-        
-        public void CrearNotificacionPersonalizada(Usuario usuario, string mensaje)
-        {
-            _notificacionServicio.NotificarPersonalizada(usuario, mensaje);
-        }
-        
-        public void NotificarRetrasoTarea(int proyectoId, Tarea tarea, int diasRetraso)
-        {
-            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            _notificacionServicio.NotificarRetrasoTarea(proyecto, tarea, diasRetraso);
-        }
         
         public List<Notificacion> ObtenerNotificacionesUsuario(int usuarioId)
         {
@@ -462,24 +431,6 @@ namespace Logica
             }
             
             return tareasConHolgura.OrderByDescending(t => t.Holgura).ToList();
-        }
-        
-        public ReporteProyecto GenerarReporteProyecto(int proyectoId)
-        {
-            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            var estadisticas = ObtenerEstadisticasProyecto(proyectoId);
-            var rutaCritica = CalcularRutaCritica(proyectoId);
-            var tareasConHolgura = ObtenerTareasConHolgura(proyectoId);
-            
-            return new ReporteProyecto
-            {
-                Proyecto = proyecto,
-                Estadisticas = estadisticas,
-                RutaCritica = rutaCritica,
-                TareasConHolgura = tareasConHolgura,
-                FechaGeneracion = DateTime.Now,
-                GeneradoPor = UsuarioLogueado?.ToString() ?? "Sistema"
-            };
         }
         
         #endregion
