@@ -139,18 +139,29 @@ namespace Logica
         public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo = Tarea.TipoDependencia.FinAInicio)
         {
             ValidarUsuarioLogueado();
-            
+    
             if (tarea == null || tareaPrevia == null)
                 throw new ArgumentNullException("Las tareas no pueden ser nulas.");
-                
+        
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
-            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
-                throw new InvalidOperationException("No tiene permisos para modificar este proyecto.");
-            
+    
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para modificar tareas en este proyecto.");
+    
             if (CreaDependenciaCircular(tarea, tareaPrevia))
                 throw new InvalidOperationException("Se detectó una dependencia circular.");
-            tarea.AgregarDependencia(tareaPrevia, tipo);
+    
+            // Buscar la tarea en el proyecto para modificar la referencia correcta
+            var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
+            var tareaPreviaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tareaPrevia.Id);
+    
+            if (tareaEnProyecto == null || tareaPreviaEnProyecto == null)
+                throw new InvalidOperationException("Una o ambas tareas no existen en el proyecto.");
+    
+            // Agregar la dependencia a la tarea del proyecto
+            tareaEnProyecto.AgregarDependencia(tareaPreviaEnProyecto, tipo);
+    
+            // Actualizar el proyecto con las tareas modificadas
             _proyectoRepo.Actualizar(proyecto);
             RecalcularFechasProyecto(proyectoId);
         }
@@ -158,46 +169,56 @@ namespace Logica
         public void AsignarRecursos(int proyectoId, Tarea tarea, List<Recurso> recursos)
         {
             ValidarUsuarioLogueado();
-            
+    
             if (tarea == null)
                 throw new ArgumentNullException(nameof(tarea));
-                
+        
             if (recursos == null || recursos.Count == 0)
                 throw new ArgumentException("La lista de recursos no puede estar vacía.");
-                
+        
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
-            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+    
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para asignar recursos en este proyecto.");
-                
+    
+            // Buscar la tarea en el proyecto
+            var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
+            if (tareaEnProyecto == null)
+                throw new InvalidOperationException("La tarea no existe en el proyecto.");
+        
             foreach (var recurso in recursos)
             {
-                tarea.AsignarRecurso(recurso);
+                tareaEnProyecto.AsignarRecurso(recurso);
             }
-            
+    
             _proyectoRepo.Actualizar(proyecto);
         }
         
         public void DesasignarRecursos(int proyectoId, Tarea tarea, List<Recurso> recursos)
         {
             ValidarUsuarioLogueado();
-            
+    
             if (tarea == null)
                 throw new ArgumentNullException(nameof(tarea));
-                
+        
             if (recursos == null || recursos.Count == 0)
                 throw new ArgumentException("La lista de recursos no puede estar vacía.");
-                
+        
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
-            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+    
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para desasignar recursos en este proyecto.");
-                
+    
+            // Buscar la tarea en el proyecto
+            var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
+            if (tareaEnProyecto == null)
+                throw new InvalidOperationException("La tarea no existe en el proyecto.");
+        
             foreach (var recurso in recursos)
             {
-                tarea.DesasignarRecurso(recurso);
+                tareaEnProyecto.DesasignarRecurso(recurso);
             }
-            
+    
             _proyectoRepo.Actualizar(proyecto);
         }
         
