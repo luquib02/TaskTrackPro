@@ -968,60 +968,87 @@ private void CerrarModalTarea()
     }
     
     private async Task EditarTarea()
+{
+    try
     {
-        try
-        {
-            if (tareaEditando.TareaOriginal == null) return;
+        if (tareaEditando.TareaOriginal == null) return;
 
-            tareaEditando.TareaOriginal.Titulo = tareaEditando.Titulo;
-            tareaEditando.TareaOriginal.Descripcion = tareaEditando.Descripcion;
-            tareaEditando.TareaOriginal.Duracion = tareaEditando.Duracion;
-            tareaEditando.TareaOriginal.FechaInicioEstimada = tareaEditando.FechaInicio;
-            
-            foreach (var tareaIdHash in tareasPreviasEditando)
-            {
-                var tareaPrevia = tareas.FirstOrDefault(t => t.Id == tareaIdHash);
-                if (tareaPrevia != null && !tareaEditando.TareaOriginal.Dependencias.Contains(tareaPrevia))
-                {
-                    tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia, Tarea.TipoDependencia.InicioAInicio);
-                }
-            }
-            var recursosActuales = tareaEditando.TareaOriginal.RecursosAsignados.ToList();
-            var recursosADesasignar = recursosActuales.Where(r => !recursosEditando.Contains(r.IdRecurso)).ToList();
-            
-            if (recursosADesasignar.Any())
-            {
-                SistemaServicio.DesasignarRecursosTarea(IdProyecto, tareaEditando.TareaOriginal, recursosADesasignar);
-            }
-            
-            var recursosAAsignar = new List<Recurso>();
-            foreach (var recursoId in recursosEditando)
-            {
-                var recurso = recursosDisponibles.FirstOrDefault(r => r.IdRecurso == recursoId);
-                if (recurso != null && !recursosActuales.Any(r => r.IdRecurso == recursoId))
-                {
-                    recursosAAsignar.Add(recurso);
-                }
-            }
-            
-            if (recursosAAsignar.Any())
-            {
-                SistemaServicio.AsignarRecursosTarea(IdProyecto, tareaEditando.TareaOriginal, recursosAAsignar);
-            }
-            
-            SistemaServicio.ActualizarTarea(IdProyecto, tareaEditando.TareaOriginal);
-            
-            await CargarDatos();
+        operacionEnProceso = true;
+        errorOperacion = null;
 
-            mostrarModalEditarTarea = false;
-            tareaEditando = new TareaEditModel();
-            tareasPreviasEditando = Array.Empty<int>();
-            recursosEditando = Array.Empty<int>();
-        }
-        catch (Exception ex)
+        // Crear una copia de la tarea para actualizar
+        var tareaActualizada = tareas.FirstOrDefault(t => t.Id == tareaEditando.TareaOriginal.Id);
+        if (tareaActualizada == null)
         {
-            throw new ApplicationException("Se ha producido un error en la aplicaciÃ³n al editar la tarea.");
+            throw new InvalidOperationException("No se pudo encontrar la tarea a editar.");
         }
+
+        // Actualizar propiedades básicas
+        tareaActualizada.Titulo = tareaEditando.Titulo;
+        tareaActualizada.Descripcion = tareaEditando.Descripcion;
+        tareaActualizada.Duracion = tareaEditando.Duracion;
+        tareaActualizada.FechaInicioEstimada = tareaEditando.FechaInicio;
+
+        // IMPORTANTE: Primero actualizar la tarea con las propiedades básicas
+        SistemaServicio.ActualizarTarea(IdProyecto, tareaActualizada);
+
+        // Luego manejar las dependencias
+        // Aquí podrías agregar lógica para manejar dependencias si es necesario
+
+        // Finalmente, manejar los recursos DESPUÉS de actualizar la tarea
+        // Obtener recursos actuales
+        var recursosActuales = tareaActualizada.RecursosAsignados.Select(r => r.IdRecurso).ToList();
+        
+        // Determinar qué recursos agregar y cuáles quitar
+        var recursosAAgregar = recursosEditando.Except(recursosActuales).ToList();
+        var recursosAQuitar = recursosActuales.Except(recursosEditando).ToList();
+
+        // Desasignar recursos que ya no están seleccionados
+        if (recursosAQuitar.Any())
+        {
+            var recursosParaDesasignar = recursosDisponibles
+                .Where(r => recursosAQuitar.Contains(r.IdRecurso))
+                .ToList();
+            
+            if (recursosParaDesasignar.Any())
+            {
+                SistemaServicio.DesasignarRecursosTarea(IdProyecto, tareaActualizada, recursosParaDesasignar);
+            }
+        }
+
+        // Asignar nuevos recursos
+        if (recursosAAgregar.Any())
+        {
+            var recursosParaAsignar = recursosDisponibles
+                .Where(r => recursosAAgregar.Contains(r.IdRecurso))
+                .ToList();
+            
+            if (recursosParaAsignar.Any())
+            {
+                SistemaServicio.AsignarRecursosTarea(IdProyecto, tareaActualizada, recursosParaAsignar);
+            }
+        }
+
+        // Recargar datos para reflejar los cambios
+        await CargarDatos();
+
+        // Limpiar y cerrar modal
+        mostrarModalEditarTarea = false;
+        tareaEditando = new TareaEditModel();
+        tareasPreviasEditando = Array.Empty<int>();
+        recursosEditando = Array.Empty<int>();
+        
+        successMessage = $"Tarea '{tareaActualizada.Titulo}' actualizada exitosamente.";
     }
+    catch (Exception ex)
+    {
+        errorOperacion = $"Error al editar la tarea: {ex.Message}";
+        Console.WriteLine($"Error completo al editar tarea: {ex}");
+    }
+    finally
+    {
+        operacionEnProceso = false;
+    }
+}
 
 }
