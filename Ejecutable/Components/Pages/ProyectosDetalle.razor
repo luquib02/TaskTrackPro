@@ -63,6 +63,9 @@ else if (proyecto != null)
                 <button class="btn btn-info" @onclick="VerDiagramaGantt">
                     <i class="oi oi-graph"></i> Diagrama de Gantt
                 </button>
+                <button class="btn btn-info" @onclick="VerPanelRecursos">
+                    <i class="oi oi-briefcase"></i> Panel de Recursos
+                </button>
                 @if (EsAdministrador)
                 {
                     <button class="btn btn-warning" @onclick="EditarProyecto">
@@ -134,6 +137,116 @@ else if (proyecto != null)
                         <button type="submit" class="btn btn-primary">Guardar Cambios</button>
                     </div>
                 </EditForm>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+    @if (mostrarModalAsignacionRecurso)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Asignar Recurso a Tarea</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalAsignacionRecurso"></button>
+                </div>
+                <div class="modal-body">
+                    @if (!string.IsNullOrEmpty(errorAsignacionRecurso))
+                    {
+                        <div class="alert alert-danger">@errorAsignacionRecurso</div>
+                    }
+                    
+                    @{
+                        var tareaSeleccionada = tareas.FirstOrDefault(t => t.Id == tareaSeleccionadaParaRecurso);
+                    }
+                    
+                    @if (tareaSeleccionada != null)
+                    {
+                        <div class="alert alert-info">
+                            <strong>Tarea:</strong> @tareaSeleccionada.Titulo<br>
+                            <strong>Duración:</strong> @tareaSeleccionada.Duracion días<br>
+                            <strong>Fecha estimada:</strong> @tareaSeleccionada.FechaInicioEstimada.ToShortDateString() - 
+                            @tareaSeleccionada.FechaInicioEstimada.AddDays(tareaSeleccionada.Duracion).ToShortDateString()
+                        </div>
+                    }
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Recurso:</label>
+                                <select @bind="recursoSeleccionadoParaAsignar" class="form-select">
+                                    <option value="0">-- Seleccione un recurso --</option>
+                                    @foreach (var recurso in recursosDisponibles)
+                                    {
+                                        <option value="@recurso.IdRecurso">
+                                            @recurso.Nombre (@recurso.Tipo) - Disponibles: @recurso.Cantidad
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Cantidad a asignar:</label>
+                                <input type="number" @bind="cantidadAsignar" class="form-control" min="1" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha de inicio:</label>
+                                <InputDate @bind-Value="fechaInicioAsignacion" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha de fin:</label>
+                                <InputDate @bind-Value="fechaFinAsignacion" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    @if (recursoSeleccionadoParaAsignar > 0)
+                    {
+                        <button type="button" class="btn btn-info" @onclick="VerificarDisponibilidadRecurso" disabled="@verificandoDisponibilidad">
+                            @if (verificandoDisponibilidad)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            }
+                            Verificar Disponibilidad
+                        </button>
+                    }
+                    
+                    @if (conflictosRecurso.Any())
+                    {
+                        <div class="alert alert-warning mt-3">
+                            <h6>Conflictos de disponibilidad encontrados:</h6>
+                            @foreach (var conflicto in conflictosRecurso)
+                            {
+                                <p class="mb-1">
+                                    <strong>@conflicto.FechaInicio.ToShortDateString():</strong> 
+                                    Solo hay @conflicto.CantidadDisponible disponibles (se requieren @conflicto.CantidadRequerida)
+                                </p>
+                            }
+                            
+                            <button type="button" class="btn btn-sm btn-secondary mt-2" @onclick="BuscarProximaFechaDisponible">
+                                Buscar próxima fecha disponible
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarModalAsignacionRecurso">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" @onclick="ConfirmarAsignacionRecurso" 
+                            disabled="@(recursoSeleccionadoParaAsignar == 0 || conflictosRecurso.Any())">
+                        Asignar Recurso
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -322,7 +435,7 @@ else if (proyecto != null)
                                 <td>
                                     @if (tarea.RecursosAsignados.Any())
                                     {
-                                        <div class="d-flex flex-wrap gap-1">
+                                        <div class="d-flex flex-wrap gap-1 mb-2">
                                             @foreach (var recurso in tarea.RecursosAsignados)
                                             {
                                                 <span class="badge bg-secondary small">@recurso.Nombre</span>
@@ -332,6 +445,15 @@ else if (proyecto != null)
                                     else
                                     {
                                         <span class="text-muted">Ninguno</span>
+                                    }
+    
+                                    @if (EsAdministrador || EsLider)
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary mt-1" 
+                                                @onclick="() => MostrarModalAsignacionRecurso(tarea.Id)"
+                                                title="Gestionar recursos">
+                                            <i class="oi oi-plus"></i> Asignar
+                                        </button>
                                     }
                                 </td>
                                 <td>
@@ -575,7 +697,16 @@ else if (proyecto != null)
 @code {
     [Parameter] public int IdProyecto { get; set; }
 
-
+    
+    private bool mostrarModalAsignacionRecurso = false;
+    private int tareaSeleccionadaParaRecurso = 0;
+    private int recursoSeleccionadoParaAsignar = 0;
+    private int cantidadAsignar = 1;
+    private DateTime fechaInicioAsignacion = DateTime.Today;
+    private DateTime fechaFinAsignacion = DateTime.Today.AddDays(7);
+    private List<ConflictoRecurso> conflictosRecurso = new();
+    private bool verificandoDisponibilidad = false;
+    private string? errorAsignacionRecurso = null;
     private Proyecto? proyecto = null;
     private List<Tarea> tareas = new();
     private List<Tarea> tareasCriticas = new();
@@ -960,7 +1091,10 @@ private void CerrarModalTarea()
     {
         NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/gantt");
     }
-    
+    private void VerPanelRecursos()
+    {
+        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/recursos");
+    }
     private async Task EditarTarea()
 {
     try
@@ -1038,6 +1172,169 @@ private void CerrarModalTarea()
     {
         errorOperacion = $"Error al editar la tarea: {ex.Message}";
         Console.WriteLine($"Error completo al editar tarea: {ex}");
+    }
+    finally
+    {
+        operacionEnProceso = false;
+    }
+}
+    // Métodos para gestión de recursos con disponibilidad
+private void MostrarModalAsignacionRecurso(int tareaId)
+{
+    tareaSeleccionadaParaRecurso = tareaId;
+    var tarea = tareas.FirstOrDefault(t => t.Id == tareaId);
+    
+    if (tarea != null)
+    {
+        fechaInicioAsignacion = tarea.FechaInicioEstimada;
+        fechaFinAsignacion = tarea.FechaInicioEstimada.AddDays(tarea.Duracion - 1);
+    }
+    
+    recursoSeleccionadoParaAsignar = 0;
+    cantidadAsignar = 1;
+    conflictosRecurso.Clear();
+    errorAsignacionRecurso = null;
+    mostrarModalAsignacionRecurso = true;
+}
+
+private void CerrarModalAsignacionRecurso()
+{
+    mostrarModalAsignacionRecurso = false;
+    tareaSeleccionadaParaRecurso = 0;
+    recursoSeleccionadoParaAsignar = 0;
+    cantidadAsignar = 1;
+    conflictosRecurso.Clear();
+    errorAsignacionRecurso = null;
+}
+
+private async Task VerificarDisponibilidadRecurso()
+{
+    try
+    {
+        verificandoDisponibilidad = true;
+        errorAsignacionRecurso = null;
+        
+        if (recursoSeleccionadoParaAsignar == 0)
+        {
+            errorAsignacionRecurso = "Debe seleccionar un recurso.";
+            return;
+        }
+        
+        if (fechaFinAsignacion < fechaInicioAsignacion)
+        {
+            errorAsignacionRecurso = "La fecha de fin no puede ser anterior a la fecha de inicio.";
+            return;
+        }
+        
+        conflictosRecurso = SistemaServicio.VerificarDisponibilidadRecurso(
+            recursoSeleccionadoParaAsignar, 
+            cantidadAsignar, 
+            fechaInicioAsignacion, 
+            fechaFinAsignacion
+        );
+        
+        if (!conflictosRecurso.Any())
+        {
+            errorAsignacionRecurso = null;
+            successMessage = "El recurso está disponible en las fechas seleccionadas.";
+        }
+    }
+    catch (Exception ex)
+    {
+        errorAsignacionRecurso = $"Error al verificar disponibilidad: {ex.Message}";
+    }
+    finally
+    {
+        verificandoDisponibilidad = false;
+    }
+}
+
+private async Task BuscarProximaFechaDisponible()
+{
+    try
+    {
+        var tarea = tareas.FirstOrDefault(t => t.Id == tareaSeleccionadaParaRecurso);
+        if (tarea == null) return;
+        
+        var proximaFecha = SistemaServicio.CalcularProximaFechaDisponibleRecurso(
+            recursoSeleccionadoParaAsignar,
+            cantidadAsignar,
+            fechaInicioAsignacion,
+            tarea.Duracion
+        );
+        
+        if (proximaFecha.HasValue)
+        {
+            fechaInicioAsignacion = proximaFecha.Value;
+            fechaFinAsignacion = proximaFecha.Value.AddDays(tarea.Duracion - 1);
+            conflictosRecurso.Clear();
+            successMessage = $"Próxima fecha disponible encontrada: {proximaFecha.Value.ToShortDateString()}";
+        }
+        else
+        {
+            errorAsignacionRecurso = "No se encontró disponibilidad en los próximos 365 días.";
+        }
+    }
+    catch (Exception ex)
+    {
+        errorAsignacionRecurso = $"Error al buscar fecha disponible: {ex.Message}";
+    }
+}
+
+private async Task ConfirmarAsignacionRecurso()
+{
+    try
+    {
+        operacionEnProceso = true;
+        errorAsignacionRecurso = null;
+        
+        var tarea = tareas.FirstOrDefault(t => t.Id == tareaSeleccionadaParaRecurso);
+        var recurso = recursosDisponibles.FirstOrDefault(r => r.IdRecurso == recursoSeleccionadoParaAsignar);
+        
+        if (tarea == null || recurso == null)
+        {
+            errorAsignacionRecurso = "Tarea o recurso no válido.";
+            return;
+        }
+        
+        // Verificar una vez más antes de asignar
+        conflictosRecurso = SistemaServicio.VerificarDisponibilidadRecurso(
+            recursoSeleccionadoParaAsignar,
+            cantidadAsignar,
+            fechaInicioAsignacion,
+            fechaFinAsignacion
+        );
+        
+        if (conflictosRecurso.Any())
+        {
+            errorAsignacionRecurso = "El recurso no está disponible en las fechas seleccionadas.";
+            return;
+        }
+        
+        // Crear la asignación con fechas específicas
+        SistemaServicio.AsignarRecursoATareaConFechas(
+            IdProyecto,
+            tareaSeleccionadaParaRecurso,
+            recursoSeleccionadoParaAsignar,
+            cantidadAsignar,
+            fechaInicioAsignacion,
+            fechaFinAsignacion
+        );
+        
+        // Si el recurso no está en la lista simple de recursos de la tarea, agregarlo
+        if (!tarea.RecursosAsignados.Any(r => r.IdRecurso == recurso.IdRecurso))
+        {
+            SistemaServicio.AsignarRecursosTarea(IdProyecto, tarea, new List<Recurso> { recurso });
+        }
+        
+        await CargarDatos();
+        
+        CerrarModalAsignacionRecurso();
+        successMessage = $"Recurso '{recurso.Nombre}' asignado correctamente a la tarea '{tarea.Titulo}'.";
+    }
+    catch (Exception ex)
+    {
+        errorAsignacionRecurso = $"Error al asignar recurso: {ex.Message}";
     }
     finally
     {

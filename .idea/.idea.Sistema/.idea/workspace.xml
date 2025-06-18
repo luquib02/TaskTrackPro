@@ -10,42 +10,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Dominio/AsignacionRecurso.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dominio/ConflictoRecurso.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/PanelRecursosProyecto.razor" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Logica/GestionRecursosServicio.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Repositorio/AsignacionRecursoMemoria.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Repositorio/SqlContextFactory.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Recurso.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Recurso.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/RecursoTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/RecursoTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/Recursos.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/Recursos.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Program.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/RecursoServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/RecursoServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/SistemaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/SistemaServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/TareaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/TareaServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/SqlContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/SqlContext.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/RepositorioTests/RecursoMemoriaTest.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,7 +35,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="develop-ImplementacionLiderProyecto" />
+        <entry key="$PROJECT_DIR$" value="develop-FixVistaProyectoAdmin" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -129,7 +99,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "cae3a02e-9ea8-46de-be29-153be76ea9cf.executor": "Debug",
-    "git-widget-placeholder": "develop-FixVistaProyectoAdmin",
+    "git-widget-placeholder": "develop-featureRecursosLimitados",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -260,7 +230,15 @@
       <option name="project" value="LOCAL" />
       <updated>1750267539464</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="Funcion implementada puntos: &#10;* Si dos o más tareas requieren simultáneamente un recurso que no tiene capacidad suficiente (por ejemplo, el mismo programador o la misma licencia de software), el sistema debe notificar un conflicto.&#10;* Cuando múltiples tareas utilizan un recurso en el mismo tiempo, el sistema debe reservar la disponibilidad del recurso ponderando la creación de la tarea. (p. Ej: Tarea A utiliza el recurso X 11/03/2025 al 12/03/2025, si otra tarea B lo necesita en el mismo periodo, el sistema debe asignarlo desde la fecha de fin del recurso A.&#10;Redistribuir los recursos si hay otros equivalentes disponibles.&#10;* Cuando la falta o indisponibilidad de un recurso impida el inicio de una tarea en su fecha más temprana, la tarea se retrasará y ello impactará el cálculo de su fecha de finalización.&#10;* Debe actualizarse la Ruta Crítica y las holguras si una tarea crítica se ve afectada por la indisponibilidad de un recurso.&#10;Panel de Recursos en el Proyecto&#10;* Se mostrará un panel que indique, por proyecto, la disponibilidad y el nivel de uso de cada recurso en fechas específicas.&#10;* De esta manera, los administradores podrán visualizar rápidamente posibles cuellos de botella o conflictos de asignación.">
+      <option name="closed" value="true" />
+      <created>1750278176529</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1750278176529</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -286,7 +264,8 @@
     <MESSAGE value="Creo nueva rama desde un commit mas estable para solucionar el problema" />
     <MESSAGE value="implementacion completa de la exportacion." />
     <MESSAGE value="Se arregló problema: No se pueden asignar o modificar recursos a tarea existente" />
-    <option name="LAST_COMMIT_MESSAGE" value="Se arregló problema: No se pueden asignar o modificar recursos a tarea existente" />
+    <MESSAGE value="Funcion implementada puntos: &#10;* Si dos o más tareas requieren simultáneamente un recurso que no tiene capacidad suficiente (por ejemplo, el mismo programador o la misma licencia de software), el sistema debe notificar un conflicto.&#10;* Cuando múltiples tareas utilizan un recurso en el mismo tiempo, el sistema debe reservar la disponibilidad del recurso ponderando la creación de la tarea. (p. Ej: Tarea A utiliza el recurso X 11/03/2025 al 12/03/2025, si otra tarea B lo necesita en el mismo periodo, el sistema debe asignarlo desde la fecha de fin del recurso A.&#10;Redistribuir los recursos si hay otros equivalentes disponibles.&#10;* Cuando la falta o indisponibilidad de un recurso impida el inicio de una tarea en su fecha más temprana, la tarea se retrasará y ello impactará el cálculo de su fecha de finalización.&#10;* Debe actualizarse la Ruta Crítica y las holguras si una tarea crítica se ve afectada por la indisponibilidad de un recurso.&#10;Panel de Recursos en el Proyecto&#10;* Se mostrará un panel que indique, por proyecto, la disponibilidad y el nivel de uso de cada recurso en fechas específicas.&#10;* De esta manera, los administradores podrán visualizar rápidamente posibles cuellos de botella o conflictos de asignación." />
+    <option name="LAST_COMMIT_MESSAGE" value="Funcion implementada puntos: &#10;* Si dos o más tareas requieren simultáneamente un recurso que no tiene capacidad suficiente (por ejemplo, el mismo programador o la misma licencia de software), el sistema debe notificar un conflicto.&#10;* Cuando múltiples tareas utilizan un recurso en el mismo tiempo, el sistema debe reservar la disponibilidad del recurso ponderando la creación de la tarea. (p. Ej: Tarea A utiliza el recurso X 11/03/2025 al 12/03/2025, si otra tarea B lo necesita en el mismo periodo, el sistema debe asignarlo desde la fecha de fin del recurso A.&#10;Redistribuir los recursos si hay otros equivalentes disponibles.&#10;* Cuando la falta o indisponibilidad de un recurso impida el inicio de una tarea en su fecha más temprana, la tarea se retrasará y ello impactará el cálculo de su fecha de finalización.&#10;* Debe actualizarse la Ruta Crítica y las holguras si una tarea crítica se ve afectada por la indisponibilidad de un recurso.&#10;Panel de Recursos en el Proyecto&#10;* Se mostrará un panel que indique, por proyecto, la disponibilidad y el nivel de uso de cada recurso en fechas específicas.&#10;* De esta manera, los administradores podrán visualizar rápidamente posibles cuellos de botella o conflictos de asignación." />
   </component>
   <component name="XDebuggerManager">
     <pin-to-top-manager>

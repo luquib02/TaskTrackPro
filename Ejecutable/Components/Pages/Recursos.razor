@@ -68,6 +68,8 @@ else
                 <th>Nombre</th>
                 <th>Descripción</th>
                 <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Disponibilidad</th>
                 @if (isAdmin)
                 {
                     <th>Acciones</th>
@@ -84,28 +86,6 @@ else
                     <td>
                         <span class="badge @GetBadgeClass(recurso.Tipo)">@recurso.Tipo</span>
                     </td>
-                    @if (isAdmin)
-                    {
-                        <td>
-                            <button class="btn btn-sm btn-warning" @onclick="() => ShowEditModal(recurso)">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn btn-sm btn-danger" @onclick="() => ConfirmDelete(recurso)">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </td>
-                    }
-                    <!-- Buscar el <thead> y reemplazar las columnas por: -->
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Descripción</th>
-                    <th>Tipo</th>
-                    <th>Cantidad</th>
-                    <th>Disponibilidad</th>
-                    @if (isAdmin)
-                    {
-                        <th>Acciones</th>
-                    }
                     <!-- Después de la columna de Tipo, agregar: -->
                     <td>@recurso.Cantidad</td>
                     <td>
@@ -127,6 +107,17 @@ else
                             <span class="text-success">Siempre disponible</span>
                         }
                     </td>
+                    @if (isAdmin)
+                    {
+                        <td>
+                            <button class="btn btn-sm btn-warning" @onclick="() => ShowEditModal(recurso)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" @onclick="() => ConfirmDelete(recurso)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>
@@ -164,6 +155,20 @@ else
                                 }
                             </InputSelect>
                             <ValidationMessage For="@(() => editingRecurso.Tipo)" />
+                        </div>
+                        <!-- Después del campo Tipo, agregar: -->
+                        <div class="mb-3">
+                            <label for="cantidad" class="form-label">Cantidad</label>
+                            <InputNumber id="cantidad" class="form-control" @bind-Value="editingRecurso.Cantidad" min="1" />
+                            <ValidationMessage For="@(() => editingRecurso.Cantidad)" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="fechaDesde" class="form-label">Disponible Desde (Opcional)</label>
+                            <InputDate id="fechaDesde" class="form-control" @bind-Value="editingRecurso.FechaDisponibleDesde" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="fechaHasta" class="form-label">Disponible Hasta (Opcional)</label>
+                            <InputDate id="fechaHasta" class="form-control" @bind-Value="editingRecurso.FechaDisponibleHasta" />
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -239,7 +244,6 @@ else
         try
         {
             var recursoActual = SistemaServicio.ObtenerRecurso(recurso.IdRecurso);
-            // En el método ShowEditModal, reemplazar la creación del editingRecurso por:
             editingRecurso = new Recurso
             {
                 IdRecurso = recursoActual.IdRecurso,
