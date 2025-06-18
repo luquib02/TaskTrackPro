@@ -695,7 +695,7 @@ else if (proyecto != null)
 }
 
 @code {
-    [Parameter] public int IdProyecto { get; set; }
+    [Parameter] public int idProyecto { get; set; }
 
     
     private bool mostrarModalAsignacionRecurso = false;
@@ -832,10 +832,10 @@ else if (proyecto != null)
                 return;
             }
             
-            proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
-            tareas = SistemaServicio.ObtenerTareasProyecto(IdProyecto);
-            tareasCriticas = SistemaServicio.CalcularRutaCritica(IdProyecto);
-            fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(IdProyecto);
+            proyecto = SistemaServicio.ObtenerProyecto(idProyecto);
+            tareas = SistemaServicio.ObtenerTareasProyecto(idProyecto);
+            tareasCriticas = SistemaServicio.CalcularRutaCritica(idProyecto);
+            fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(idProyecto);
             
             EsAdministrador = proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id);
             EsLider = proyecto.EsLider(SistemaServicio.UsuarioLogueado.Id);
@@ -876,7 +876,7 @@ else if (proyecto != null)
     {
         try
         {
-            return SistemaServicio.CalcularHolguraTarea(IdProyecto, tarea);
+            return SistemaServicio.CalcularHolguraTarea(idProyecto, tarea);
         }
         catch
         {
@@ -930,7 +930,7 @@ private async Task CrearTarea()
 
         // Crear la tarea y obtenerla con ID asignado
         var nuevaTareaCreada = SistemaServicio.CrearTarea(
-            IdProyecto, 
+            idProyecto, 
             nuevaTarea.Titulo, 
             nuevaTarea.Descripcion,
             nuevaTarea.Duracion, 
@@ -960,7 +960,7 @@ private async Task CrearTarea()
                     if (tareaPrevia != null)
                     {
                         SistemaServicio.AgregarDependenciaTarea(
-                            IdProyecto, 
+                            idProyecto, 
                             nuevaTareaCreada, 
                             tareaPrevia, 
                             dep.Tipo
@@ -979,7 +979,7 @@ private async Task CrearTarea()
             
             if (recursosAAsignar.Any())
             {
-                SistemaServicio.AsignarRecursosTarea(IdProyecto, nuevaTareaCreada, recursosAAsignar);
+                SistemaServicio.AsignarRecursosTarea(idProyecto, nuevaTareaCreada, recursosAAsignar);
             }
         }
 
@@ -1035,7 +1035,7 @@ private void CerrarModalTarea()
         {
             completandoTarea = true;
             
-            SistemaServicio.MarcarTareaCompletada(IdProyecto, tareaACompletar, fechaCompletacion);
+            SistemaServicio.MarcarTareaCompletada(idProyecto, tareaACompletar, fechaCompletacion);
             
             await CargarDatos();
             successMessage = $"Tarea '{tareaACompletar.Titulo}' marcada como completada.";
@@ -1084,16 +1084,16 @@ private void CerrarModalTarea()
     // Métodos de navegación
     private void EditarProyecto()
     {
-        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/editar");
+        NavigationManager.NavigateTo($"/proyectos/{idProyecto}/editar");
     }
 
     private void VerDiagramaGantt()
     {
-        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/gantt");
+        NavigationManager.NavigateTo($"/proyectos/{idProyecto}/gantt");
     }
     private void VerPanelRecursos()
     {
-        NavigationManager.NavigateTo($"/proyectos/{IdProyecto}/recursos");
+        NavigationManager.NavigateTo($"/proyectos/{idProyecto}/recursos");
     }
     private async Task EditarTarea()
 {
@@ -1118,7 +1118,7 @@ private void CerrarModalTarea()
         tareaActualizada.FechaInicioEstimada = tareaEditando.FechaInicio;
 
         // IMPORTANTE: Primero actualizar la tarea con las propiedades básicas
-        SistemaServicio.ActualizarTarea(IdProyecto, tareaActualizada);
+        SistemaServicio.ActualizarTarea(idProyecto, tareaActualizada);
 
         // Luego manejar las dependencias
         // Aquí podrías agregar lógica para manejar dependencias si es necesario
@@ -1140,7 +1140,7 @@ private void CerrarModalTarea()
             
             if (recursosParaDesasignar.Any())
             {
-                SistemaServicio.DesasignarRecursosTarea(IdProyecto, tareaActualizada, recursosParaDesasignar);
+                SistemaServicio.DesasignarRecursosTarea(idProyecto, tareaActualizada, recursosParaDesasignar);
             }
         }
 
@@ -1153,7 +1153,7 @@ private void CerrarModalTarea()
             
             if (recursosParaAsignar.Any())
             {
-                SistemaServicio.AsignarRecursosTarea(IdProyecto, tareaActualizada, recursosParaAsignar);
+                SistemaServicio.AsignarRecursosTarea(idProyecto, tareaActualizada, recursosParaAsignar);
             }
         }
 
@@ -1313,7 +1313,7 @@ private async Task ConfirmarAsignacionRecurso()
         
         // Crear la asignación con fechas específicas
         SistemaServicio.AsignarRecursoATareaConFechas(
-            IdProyecto,
+            idProyecto,
             tareaSeleccionadaParaRecurso,
             recursoSeleccionadoParaAsignar,
             cantidadAsignar,
@@ -1324,7 +1324,7 @@ private async Task ConfirmarAsignacionRecurso()
         // Si el recurso no está en la lista simple de recursos de la tarea, agregarlo
         if (!tarea.RecursosAsignados.Any(r => r.IdRecurso == recurso.IdRecurso))
         {
-            SistemaServicio.AsignarRecursosTarea(IdProyecto, tarea, new List<Recurso> { recurso });
+            SistemaServicio.AsignarRecursosTarea(idProyecto, tarea, new List<Recurso> { recurso });
         }
         
         await CargarDatos();

@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "n6dhzrMcDPw=",
+  "dgSpecHash": "yKHM4LjxGIk=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Luca\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
+  "projectFilePath": "C:\\Users\\tinch\\RiderProjects\\290790_310417_297560\\Dominio\\Dominio.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Luca\\.nuget\\packages\\bcrypt.net-next\\4.0.3\\bcrypt.net-next.4.0.3.nupkg.sha512"
+    "C:\\Users\\tinch\\.nuget\\packages\\bcrypt.net-next\\4.0.3\\bcrypt.net-next.4.0.3.nupkg.sha512"
   ],
   "logs": []
 }

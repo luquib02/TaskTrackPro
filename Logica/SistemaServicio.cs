@@ -320,16 +320,6 @@ namespace Logica
         {
             return _gestionRecursoServicio.ObtenerDisponibilidadRecursosProyecto(proyectoId);
         }
-
-        public void ReasignarRecursosPorConflicto(int proyectoId, int tareaId)
-        {
-            _gestionRecursoServicio.ReasignarRecursosPorConflicto(proyectoId, tareaId);
-        }
-
-        public void LiberarRecursosDeTarea(int proyectoId, int tareaId)
-        {
-            _gestionRecursoServicio.LiberarRecursosDeTarea(proyectoId, tareaId);
-        }
         
         #endregion
         
