@@ -1,4 +1,6 @@
 @page "/proyectos/{IdProyecto:int}/gantt"
+@using System.Text
+@using System.Text.Json
 @using Dominio
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
@@ -59,9 +61,23 @@ else if (proyecto != null)
                     <i class="oi oi-target"></i> Restablecer
                 </button>
             </div>
-            <button class="btn btn-outline-info" @onclick="ImprimirDiagrama">
-                <i class="oi oi-print"></i> Imprimir/Exportar
-            </button>
+            <div class="dropdown">
+                <button class="btn btn-outline-info" type="button" @onclick="ToggleDropdown" disabled="@(!esLider)">
+                    <i class="oi oi-print"></i> Imprimir/Exportar <i class="oi oi-chevron-@(mostrarDropdown ? "top" : "bottom")"></i>
+                </button>
+                <div class="dropdown-menu @(mostrarDropdown ? "show" : "")" style="@(mostrarDropdown ? "display: block;" : "display: none;")">
+                    <a class="dropdown-item" href="#" @onclick="ImprimirDiagrama" @onclick:preventDefault="true">
+                        <i class="oi oi-print"></i> Imprimir
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="#" @onclick="ExportarCSV" @onclick:preventDefault="true">
+                        <i class="oi oi-data-transfer-download"></i> Exportar CSV
+                    </a>
+                    <a class="dropdown-item" href="#" @onclick="ExportarJSON" @onclick:preventDefault="true">
+                        <i class="oi oi-data-transfer-download"></i> Exportar JSON
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -544,7 +560,29 @@ else if (proyecto != null)
     }
 </style>
 
+<script suppress-error="BL9992">
+    window.downloadFileLocal = function(base64Data, fileName, mimeType) {
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: mimeType });
+        
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = fileName;
+        link.click();
+        
+        window.URL.revokeObjectURL(link.href);
+    };
+</script>
+
 @code {
+    
     [Parameter] public int IdProyecto { get; set; }
 
     // Estado principal
@@ -556,6 +594,61 @@ else if (proyecto != null)
     private DateTime fechaFinalizacion;
     private bool cargando = true;
     private string? errorMessage = null;
+    // Agregar esta variable después de las otras variables de estado
+    private bool mostrarDropdown = false;
+
+// Agregar este método
+    private void ToggleDropdown()
+    {
+        mostrarDropdown = !mostrarDropdown;
+    }
+
+// Modificar los métodos de exportación para cerrar el dropdown
+    private async Task ExportarCSV()
+    {
+        mostrarDropdown = false; // Cerrar dropdown
+        try
+        {
+            var csv = GenerarCSV();
+            await DescargarArchivo(csv, "proyectos_tareas.csv", "text/csv");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al exportar CSV: {ex.Message}");
+        }
+    }
+
+    private async Task ExportarJSON()
+    {
+        mostrarDropdown = false; // Cerrar dropdown
+        try
+        {
+            var json = GenerarJSON();
+            await DescargarArchivo(json, "proyectos_tareas.json", "application/json");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al exportar JSON: {ex.Message}");
+        }
+    }
+
+// Modificar ImprimirDiagrama también
+    private async Task ImprimirDiagrama()
+    {
+        mostrarDropdown = false; // Cerrar dropdown
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("window.print");
+        }
+        catch
+        {
+            // Fallback si JS no está disponible
+        }
+    }
+    
+    // Agregar después de las variables existentes
+    private bool esLider = false;
+    private List<Proyecto> todosLosProyectos = new();
     
     // Estadísticas
     private int diasTotales = 0;
@@ -587,6 +680,17 @@ else if (proyecto != null)
 
             // Cargar datos del proyecto
             proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
+            // Agregar después de: proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
+            esLider = proyecto.EsLider(SistemaServicio.UsuarioLogueado.Id) || 
+                      SistemaServicio.UsuarioLogueado.Admin;
+
+// Si es líder, cargar todos sus proyectos
+            if (esLider)
+            {
+                todosLosProyectos = SistemaServicio.ObtenerProyectosUsuario()
+                    .OrderBy(p => p.FechaInicio)
+                    .ToList();
+            }
             tareas = SistemaServicio.ObtenerTareasProyecto(IdProyecto);
             tareasCriticas = SistemaServicio.CalcularRutaCritica(IdProyecto);
             fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(IdProyecto);
@@ -613,6 +717,14 @@ else if (proyecto != null)
         }
     }
 
+    private async Task DescargarArchivo(string contenido, string nombreArchivo, string tipoMime)
+    {
+        var bytes = System.Text.Encoding.UTF8.GetBytes(contenido);
+        var base64 = Convert.ToBase64String(bytes);
+        
+        await JSRuntime.InvokeVoidAsync("downloadFileLocal", base64, nombreArchivo, tipoMime);
+    }
+    
     private int CalcularHolguraTarea(Tarea tarea)
     {
         try
@@ -651,19 +763,7 @@ else if (proyecto != null)
         escalaPixeles = nivelesZoom[nivelZoomActual];
         StateHasChanged();
     }
-
-    private async Task ImprimirDiagrama()
-    {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("window.print");
-        }
-        catch
-        {
-            // Fallback si JS no está disponible
-        }
-    }
-
+    
     private void VolverAProyecto()
     {
         NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
@@ -780,4 +880,118 @@ else if (proyecto != null)
 
         return resultado;
     }
+    
+    
+
+private string GenerarCSV()
+{
+    var sb = new StringBuilder();
+    
+    foreach (var proy in todosLosProyectos)
+    {
+        // Línea del proyecto
+        sb.AppendLine($"{proy.Nombre},{proy.FechaInicio:dd/MM/yyyy}");
+        
+        // Obtener tareas del proyecto
+        var tareasProyecto = SistemaServicio.ObtenerTareasProyecto(proy.IdProyecto);
+        var rutaCriticaProyecto = SistemaServicio.CalcularRutaCritica(proy.IdProyecto);
+        
+        // Ordenar tareas por nombre descendente
+        var tareasOrdenadas = tareasProyecto.OrderByDescending(t => t.Titulo).ToList();
+        
+        foreach (var tarea in tareasOrdenadas)
+        {
+            var fechaInicioTarea = ObtenerFechaInicioTareaGeneral(tarea, proy);
+            var esCritica = rutaCriticaProyecto.Contains(tarea) ? "S" : "N";
+            
+            // Línea de la tarea
+            sb.Append($"  {tarea.Titulo},{fechaInicioTarea:dd/MM/yyyy},{esCritica}");
+            
+            // Agregar recursos
+            if (tarea.RecursosAsignados.Any())
+            {
+                sb.Append(" ");
+                var recursosTexto = tarea.RecursosAsignados
+                    .Select(r => r.Nombre)
+                    .ToList();
+                sb.Append(string.Join(" ", recursosTexto));
+            }
+            
+            sb.AppendLine();
+        }
+    }
+    
+    return sb.ToString();
+}
+
+private string GenerarJSON()
+{
+    var proyectosData = new List<object>();
+    
+    foreach (var proy in todosLosProyectos)
+    {
+        var tareasProyecto = SistemaServicio.ObtenerTareasProyecto(proy.IdProyecto);
+        var rutaCriticaProyecto = SistemaServicio.CalcularRutaCritica(proy.IdProyecto);
+        var tareasOrdenadas = tareasProyecto.OrderByDescending(t => t.Titulo).ToList();
+        
+        var tareasData = new List<object>();
+        foreach (var tarea in tareasOrdenadas)
+        {
+            var fechaInicioTarea = ObtenerFechaInicioTareaGeneral(tarea, proy);
+            var esCritica = rutaCriticaProyecto.Contains(tarea);
+            
+            tareasData.Add(new
+            {
+                titulo = tarea.Titulo,
+                fechaInicio = fechaInicioTarea.ToString("dd/MM/yyyy"),
+                duracion = tarea.Duracion,
+                esCritica = esCritica,
+                recursos = tarea.RecursosAsignados.Select(r => r.Nombre).ToList()
+            });
+        }
+        
+        proyectosData.Add(new
+        {
+            nombre = proy.Nombre,
+            fechaInicio = proy.FechaInicio.ToString("dd/MM/yyyy"),
+            tareas = tareasData
+        });
+    }
+    
+    return System.Text.Json.JsonSerializer.Serialize(proyectosData, new System.Text.Json.JsonSerializerOptions
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    });
+}
+
+private DateTime ObtenerFechaInicioTareaGeneral(Tarea tarea, Proyecto proy)
+{
+    // Versión simplificada del método existente para otros proyectos
+    if (!tarea.Dependencias.Any())
+    {
+        return tarea.FechaInicioEstimada > proy.FechaInicio ? 
+               tarea.FechaInicioEstimada : proy.FechaInicio;
+    }
+    
+    var fechaMaxima = proy.FechaInicio;
+    
+    foreach (var dependencia in tarea.Dependencias)
+    {
+        var inicioDep = ObtenerFechaInicioTareaGeneral(dependencia, proy);
+        var finDep = inicioDep.AddDays(dependencia.Duracion);
+        if (finDep > fechaMaxima)
+        {
+            fechaMaxima = finDep;
+        }
+    }
+    
+    if (tarea.FechaInicioEstimada > fechaMaxima)
+    {
+        fechaMaxima = tarea.FechaInicioEstimada;
+    }
+    
+    return fechaMaxima;
+}
+
 }

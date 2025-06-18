@@ -114,16 +114,19 @@ else if (proyecto != null)
                             </select>
                             <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Recursos Asignados:</label>
-                            <select multiple="multiple" @bind="recursosEditando" class="form-select" size="5">
-                                @foreach (var recurso in recursosDisponibles)
-                                {
-                                    <option value="@recurso.IdRecurso">@recurso.Nombre (@recurso.Tipo)</option>
-                                }
-                            </select>
-                            <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples recursos</small>
-                        </div>
+                        @if (EsAdministrador)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label">Recursos Asignados:</label>
+                                <select multiple="multiple" @bind="recursosEditando" class="form-select" size="5">
+                                    @foreach (var recurso in recursosDisponibles)
+                                    {
+                                        <option value="@recurso.IdRecurso">@recurso.Nombre (@recurso.Tipo)</option>
+                                    }
+                                </select>
+                                <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples recursos</small>
+                            </div>
+                        }
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary"
@@ -240,12 +243,6 @@ else if (proyecto != null)
                 <div class="text-center py-4">
                     <i class="oi oi-task text-muted" style="font-size: 3rem;"></i>
                     <h6 class="text-muted mt-2">No hay tareas registradas</h6>
-                    @if (EsAdministrador)
-                    {
-                        <button class="btn btn-primary mt-2" @onclick="() => MostrarModalTarea = true">
-                            Crear Primera Tarea
-                        </button>
-                    }
                 </div>
             }
             else
@@ -363,7 +360,7 @@ else if (proyecto != null)
                                                     <i class="oi oi-check"></i> Completar
                                                 </button>
                                             }
-                                            @if (EsAdministrador)
+                                            @if (EsAdministrador || EsLider)
                                             {
                                                 <button class="btn btn-warning btn-sm" 
                                                         title="Editar tarea"
@@ -590,6 +587,7 @@ else if (proyecto != null)
     // Permisos
     private bool EsAdministrador = false;
     private bool UsuarioPuedeCompletarTareas = false;
+    private bool EsLider = false;
     
     // Estados de UI
     private string? errorMessage = null;
@@ -711,6 +709,7 @@ else if (proyecto != null)
             
             // Establecer permisos
             EsAdministrador = proyecto.EsAdministrador(SistemaServicio.UsuarioLogueado.Id);
+            EsLider = proyecto.EsLider(SistemaServicio.UsuarioLogueado.Id);
             UsuarioPuedeCompletarTareas = EsAdministrador || proyecto.PuedeLeer(SistemaServicio.UsuarioLogueado.Id);
             
             // Calcular estadísticas
