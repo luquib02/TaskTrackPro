@@ -113,7 +113,7 @@ public class Tarea
         }
     }
     
-    public void AgregarDependencia(Tarea tareaPrevia, TipoDependencia tipo = TipoDependencia.FinAInicio)
+    public void AgregarDependencia(Tarea tareaPrevia, Tarea.TipoDependencia tipo)
     {
         if (tareaPrevia == null)
         {

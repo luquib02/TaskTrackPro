@@ -136,7 +136,7 @@ namespace Logica
             RecalcularFechasProyecto(proyectoId);
         }
         
-        public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo = Tarea.TipoDependencia.FinAInicio)
+        public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo)
         {
             ValidarUsuarioLogueado();
     

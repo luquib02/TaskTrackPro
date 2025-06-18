@@ -89,7 +89,7 @@ public class TareaTest
                 Duracion = 2
             };
             
-            tarea.AgregarDependencia(tareaPrevia);
+            tarea.AgregarDependencia(tareaPrevia, tipo: Tarea.TipoDependencia.FinAInicio);
             
             CollectionAssert.Contains(tarea.Dependencias.ToArray(), tareaPrevia, "La dependencia no se agregó correctamente");
         }
@@ -98,6 +98,6 @@ public class TareaTest
         [ExpectedException(typeof(ArgumentException))]
         public void Tarea_AgregarDependencia_DependenciaNula_LanzaExcepcion()
         {
-            tarea.AgregarDependencia(null);
+            tarea.AgregarDependencia(null,Tarea.TipoDependencia.InicioAInicio);
         }
 }

@@ -829,6 +829,7 @@ private async Task CrearTarea()
             
             if (nuevaTareaCreada != null)
             {
+                
                 foreach (var dep in dependenciasSeleccionadas)
                 {
                     var tareaPrevia = tareas.FirstOrDefault(t => t.Id == dep.TareaPredecedoraId);
@@ -983,7 +984,7 @@ private void CerrarModalTarea()
                 var tareaPrevia = tareas.FirstOrDefault(t => t.Id == tareaIdHash);
                 if (tareaPrevia != null && !tareaEditando.TareaOriginal.Dependencias.Contains(tareaPrevia))
                 {
-                    tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia);
+                    tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia, Tarea.TipoDependencia.InicioAInicio);
                 }
             }
             var recursosActuales = tareaEditando.TareaOriginal.RecursosAsignados.ToList();
