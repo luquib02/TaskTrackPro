@@ -9,7 +9,13 @@
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Mis Proyectos</h1>
+        <div>
+            <h1>@(SistemaServicio.UsuarioLogueado?.Admin == true ? "Todos los Proyectos" : "Mis Proyectos")</h1>
+            @if (SistemaServicio.UsuarioLogueado?.Admin == true)
+            {
+                <p class="text-muted">Vista administrativa - Mostrando todos los proyectos del sistema</p>
+            }
+        </div>
         @if (SistemaServicio.UsuarioLogueado?.Admin == true)
         {
             <button class="btn btn-primary" @onclick="() => MostrarCrearProyecto = true">
@@ -17,7 +23,6 @@
             </button>
         }
     </div>
-
     @if (cargando)
     {
         <div class="d-flex justify-content-center">
@@ -77,10 +82,14 @@
                                 {
                                     <span class="badge bg-warning">Líder</span>
                                 }
-                                else
+                                else if (proyecto.EsMiembro(SistemaServicio.UsuarioLogueado.Id))
                                 {
                                     <span class="badge bg-info">Miembro</span>
                                 }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Sin rol asignado</span>
+                                }   
                             </div>
 
                             <!-- En el card-body, agregar información del líder -->
@@ -309,7 +318,16 @@
                 return;
             }
 
-            proyectos = SistemaServicio.ObtenerProyectosUsuario();
+            // Si es administrador, cargar TODOS los proyectos
+            if (SistemaServicio.UsuarioLogueado.Admin)
+            {
+                proyectos = SistemaServicio.ObtenerTodosLosProyectos();
+            }
+            else
+            {
+                // Si no es admin, solo sus proyectos
+                proyectos = SistemaServicio.ObtenerProyectosUsuario();
+            }
         }
         catch (InvalidOperationException ex)
         {

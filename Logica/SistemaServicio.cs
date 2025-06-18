@@ -171,6 +171,11 @@ namespace Logica
             return _proyectoServicio.ObtenerProyectosUsuario();
         }
         
+        public List<Proyecto> ObtenerTodosLosProyectos()
+        {
+            return _proyectoServicio.ObtenerTodosLosProyectos();
+        }
+        
         public void AgregarMiembrosProyecto(int proyectoId, List<Usuario> nuevosmiembros)
         {
             _proyectoServicio.AgregarMiembros(proyectoId, nuevosmiembros);
