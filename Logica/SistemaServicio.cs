@@ -296,10 +296,10 @@ namespace Logica
         
         #region Gestión de Tareas
         
-        public void CrearTarea(int proyectoId, string titulo, string descripcion, int duracion,
+        public Tarea CrearTarea(int proyectoId, string titulo, string descripcion, int duracion,
             DateTime? fechaInicioEstimada = null)
         {
-            _tareaServicio.CrearTarea(proyectoId, titulo, descripcion, duracion, fechaInicioEstimada);
+            return _tareaServicio.CrearTarea(proyectoId, titulo, descripcion, duracion, fechaInicioEstimada);
         }
         
         public void ActualizarTarea(int proyectoId, Tarea tareaActualizada)

@@ -304,17 +304,30 @@ namespace Logica
             _proyectoRepo.Actualizar(proyecto);
         }
         
-        public void AgregarTarea(int proyectoId, Tarea tarea)
+        public Tarea AgregarTarea(int proyectoId, Tarea tarea)
         {
             ValidarUsuarioLogueado();
-            
+    
             var proyecto = ObtenerProyectoConPermisoTareas(proyectoId);
-            
+    
             if (tarea == null)
                 throw new ArgumentException("La tarea no puede ser nula.");
-                
+    
+            // Asignar el proyecto ID a la tarea
+            tarea.ProyectoId = proyectoId;
+    
             proyecto.agregarTarea(tarea);
             _proyectoRepo.Actualizar(proyecto);
+    
+            // Obtener el proyecto actualizado para recuperar la tarea con ID asignado
+            proyecto = _proyectoRepo.ObtenerPorId(proyectoId);
+    
+            // Buscar la tarea recién agregada por título y descripción
+            var tareaConId = proyecto.Tareas
+                .OrderByDescending(t => t.Id)
+                .FirstOrDefault(t => t.Titulo == tarea.Titulo && t.Descripcion == tarea.Descripcion);
+    
+            return tareaConId;
         }
         
         public void QuitarTarea(int proyectoId, Tarea tarea)

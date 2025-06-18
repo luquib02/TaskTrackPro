@@ -30,22 +30,31 @@ namespace Logica
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         
-        public void CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 
+        public Tarea CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 
             DateTime? fechaInicioEstimada = null)
         {
             ValidarUsuarioLogueado();
-            
+    
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+    
+            // Verificar permisos
+            if (!proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para crear tareas en este proyecto.");
+    
             var tarea = new Tarea
             {
                 Titulo = titulo,
                 Descripcion = descripcion,
                 Duracion = duracion,
-                FechaInicioEstimada = fechaInicioEstimada ?? DateTime.Today
+                FechaInicioEstimada = fechaInicioEstimada ?? DateTime.Today,
+                ProyectoId = proyectoId
             };
-            
-            
-            _proyectoServicio.AgregarTarea(proyectoId, tarea);
+    
+            // Usar el nuevo método que retorna la tarea con ID
+            var tareaConId = _proyectoServicio.AgregarTarea(proyectoId, tarea);
             RecalcularFechasProyecto(proyectoId);
+    
+            return tareaConId;
         }
         
         public void ActualizarTarea(int proyectoId, Tarea tareaActualizada)
@@ -57,7 +66,7 @@ namespace Logica
                 
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
-            var tareaOriginal = proyecto.Tareas.FirstOrDefault(t => t == tareaActualizada);
+            var tareaOriginal = proyecto.Tareas.FirstOrDefault(t => t.Id == tareaActualizada.Id);
             if (tareaOriginal == null)
                 throw new InvalidOperationException("La tarea no existe en este proyecto.");
                 
@@ -69,7 +78,9 @@ namespace Logica
             if (esTareaCritica && duracionAnterior != tareaActualizada.Duracion)
             {
                 var fechaFinAntes = CalcularFechaFinalizacionProyecto(proyecto);
-                
+                proyecto.quitarTarea(tareaOriginal);
+                proyecto.agregarTarea(tareaActualizada);
+                proyecto.agregarTarea(tareaActualizada);
                 _proyectoRepo.Actualizar(proyecto);
                 RecalcularFechasProyecto(proyectoId);
                 
@@ -82,6 +93,8 @@ namespace Logica
             }
             else
             {
+                proyecto.quitarTarea(tareaOriginal);
+                proyecto.agregarTarea(tareaActualizada);
                 _proyectoRepo.Actualizar(proyecto);
                 RecalcularFechasProyecto(proyectoId);
             }
@@ -137,7 +150,6 @@ namespace Logica
             
             if (CreaDependenciaCircular(tarea, tareaPrevia))
                 throw new InvalidOperationException("Se detectó una dependencia circular.");
-                
             tarea.AgregarDependencia(tareaPrevia, tipo);
             _proyectoRepo.Actualizar(proyecto);
             RecalcularFechasProyecto(proyectoId);

@@ -109,7 +109,7 @@ else if (proyecto != null)
                             <select multiple="multiple" @bind="tareasPreviasEditando" class="form-select" size="5">
                                 @foreach (var tarea in tareas.Where(t => t != tareaEditando.TareaOriginal))
                                 {
-                                    <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                    <option value="@tarea.Id">@tarea.Titulo</option>  // Cambiar GetHashCode() por Id
                                 }
                             </select>
                             <small class="text-muted">Mantenga Ctrl/Cmd presionado para seleccionar múltiples tareas</small>
@@ -442,7 +442,7 @@ else if (proyecto != null)
                                             <option value="">-- Seleccione una tarea --</option>
                                             @foreach (var tarea in tareas)
                                             {
-                                                <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                                <option value="@tarea.Id">@tarea.Titulo</option>  // Cambiar GetHashCode() por Id
                                             }
                                         </select>
                                     </div>
@@ -464,7 +464,7 @@ else if (proyecto != null)
                                         <div class="list-group">
                                             @foreach (var dep in dependenciasSeleccionadas)
                                             {
-                                                var tarea = tareas.FirstOrDefault(t => t.GetHashCode() == dep.TareaPredecedoraId);
+                                                var tarea = tareas.FirstOrDefault(t => t.Id == dep.TareaPredecedoraId);
                                                 if (tarea != null)
                                                 {
                                                     <div class="list-group-item d-flex justify-content-between align-items-center">
@@ -796,105 +796,103 @@ else if (proyecto != null)
         dependenciasSeleccionadas.Remove(dep);
     }
 
-    private async Task CrearTarea()
+    
+private async Task CrearTarea()
+{
+    try
     {
-        try
-        {
-            creandoTarea = true;
-            errorTarea = null;
+        creandoTarea = true;
+        errorTarea = null;
 
-            // Crear la tarea básica
-            SistemaServicio.CrearTarea(IdProyecto, nuevaTarea.Titulo, nuevaTarea.Descripcion,
-                nuevaTarea.Duracion, nuevaTarea.FechaInicio);
-            
-            // Recargar para obtener la nueva tarea
+        // Crear la tarea y obtenerla con ID asignado
+        var nuevaTareaCreada = SistemaServicio.CrearTarea(
+            IdProyecto, 
+            nuevaTarea.Titulo, 
+            nuevaTarea.Descripcion,
+            nuevaTarea.Duracion, 
+            nuevaTarea.FechaInicio
+        );
+        
+        if (nuevaTareaCreada == null || nuevaTareaCreada.Id == 0)
+        {
+            throw new InvalidOperationException("La tarea no se creó correctamente");
+        }
+
+        // Agregar dependencias si hay alguna seleccionada
+        if (dependenciasSeleccionadas.Any())
+        {
+            // Primero recargar las tareas para tener la lista actualizada
             await CargarDatos();
-            var nuevaTareaCreada = tareas.LastOrDefault(t => t.Titulo == nuevaTarea.Titulo);
+            
+            // Obtener la referencia actualizada de la tarea creada
+            nuevaTareaCreada = tareas.FirstOrDefault(t => t.Id == nuevaTareaCreada.Id);
             
             if (nuevaTareaCreada != null)
             {
-                // Agregar dependencias
-                if (dependenciasSeleccionadas.Any())
+                foreach (var dep in dependenciasSeleccionadas)
                 {
-                    foreach (var dep in dependenciasSeleccionadas)
+                    var tareaPrevia = tareas.FirstOrDefault(t => t.Id == dep.TareaPredecedoraId);
+                    if (tareaPrevia != null)
                     {
-                        var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == dep.TareaPredecedoraId);
-                        if (tareaPrevia != null)
-                        {
-                            try
-                            {
-                                SistemaServicio.AgregarDependenciaTarea(IdProyecto, nuevaTareaCreada, tareaPrevia, dep.Tipo);
-                            }
-                            catch (InvalidOperationException ex)
-                            {
-                                errorTarea = $"Error al agregar dependencia: {ex.Message}";
-                                return;
-                            }
-                        }
-                    }
-                }
-                
-                // Asignar recursos
-                if (recursosSeleccionados.Any())
-                {
-                    var recursosAAsignar = new List<Recurso>();
-                    foreach (var recursoId in recursosSeleccionados)
-                    {
-                        var recurso = recursosDisponibles.FirstOrDefault(r => r.IdRecurso == recursoId);
-                        if (recurso != null)
-                        {
-                            recursosAAsignar.Add(recurso);
-                        }
-                    }
-                    
-                    if (recursosAAsignar.Any())
-                    {
-                        try
-                        {
-                            SistemaServicio.AsignarRecursosTarea(IdProyecto, nuevaTareaCreada, recursosAAsignar);
-                        }
-                        catch (InvalidOperationException ex)
-                        {
-                            errorTarea = $"Error al asignar recursos: {ex.Message}";
-                            return;
-                        }
+                        SistemaServicio.AgregarDependenciaTarea(
+                            IdProyecto, 
+                            nuevaTareaCreada, 
+                            tareaPrevia, 
+                            dep.Tipo
+                        );
                     }
                 }
             }
+        }
 
-            // Recargar datos finales
-            await CargarDatos();
+        // Asignar recursos seleccionados
+        if (recursosSeleccionados.Any())
+        {
+            var recursosAAsignar = recursosDisponibles
+                .Where(r => recursosSeleccionados.Contains(r.IdRecurso))
+                .ToList();
             
-            // Cerrar modal y mostrar éxito
-            CerrarModalTarea();
-            successMessage = $"Tarea '{nuevaTarea.Titulo}' creada exitosamente.";
+            if (recursosAAsignar.Any())
+            {
+                SistemaServicio.AsignarRecursosTarea(IdProyecto, nuevaTareaCreada, recursosAAsignar);
+            }
         }
-        catch (InvalidOperationException ex)
-        {
-            errorTarea = ex.Message;
-        }
-        catch (ArgumentException ex)
-        {
-            errorTarea = ex.Message;
-        }
-        catch (Exception)
-        {
-            errorTarea = "Error inesperado al crear la tarea. Por favor, intente nuevamente.";
-        }
-        finally
-        {
-            creandoTarea = false;
-        }
-    }
 
-    private void CerrarModalTarea()
-    {
+        // Limpiar formulario y cerrar modal
+        LimpiarFormularioTarea();
         MostrarModalTarea = false;
-        nuevaTarea = new TareaModel();
-        dependenciasSeleccionadas.Clear();
-        recursosSeleccionados = Array.Empty<int>();
-        errorTarea = null;
+        successMessage = $"Tarea '{nuevaTarea.Titulo}' creada exitosamente.";
+        
+        // Recargar datos finales
+        await CargarDatos();
     }
+    catch (Exception ex)
+    {
+        errorTarea = $"Error al crear la tarea: {ex.Message}";
+        Console.WriteLine($"Error completo: {ex}");
+    }
+    finally
+    {
+        creandoTarea = false;
+    }
+}
+
+
+private void LimpiarFormularioTarea()
+{
+    nuevaTarea = new TareaModel();
+    dependenciasSeleccionadas.Clear();
+    recursosSeleccionados = Array.Empty<int>();
+    tareaSeleccionadaTemp = 0;
+    tipoDependenciaNueva = Tarea.TipoDependencia.FinAInicio;
+    errorTarea = null;
+}
+
+private void CerrarModalTarea()
+{
+    LimpiarFormularioTarea();
+    MostrarModalTarea = false;
+}
 
     // Métodos para completar tarea
     private void PrepararCompletarTarea(Tarea tarea)
@@ -951,7 +949,7 @@ else if (proyecto != null)
                 FechaInicio = tarea.FechaInicioEstimada
             };
 
-            tareasPreviasEditando = tarea.Dependencias.Select(d => d.GetHashCode()).ToArray();
+            tareasPreviasEditando = tarea.Dependencias.Select(d => d.Id).ToArray();
 
             recursosEditando = tarea.RecursosAsignados.Select(r => r.IdRecurso).ToArray();
 
@@ -982,7 +980,7 @@ else if (proyecto != null)
             
             foreach (var tareaIdHash in tareasPreviasEditando)
             {
-                var tareaPrevia = tareas.FirstOrDefault(t => t.GetHashCode() == tareaIdHash);
+                var tareaPrevia = tareas.FirstOrDefault(t => t.Id == tareaIdHash);
                 if (tareaPrevia != null && !tareaEditando.TareaOriginal.Dependencias.Contains(tareaPrevia))
                 {
                     tareaEditando.TareaOriginal.AgregarDependencia(tareaPrevia);
