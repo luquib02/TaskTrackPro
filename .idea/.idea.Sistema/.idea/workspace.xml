@@ -11,33 +11,21 @@
   <component name="ChangeListManager">
     <list default="true" id="f8e2dc37-6ebc-4896-b665-56a78eecb909" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Dominio.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Dominio.csproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/Tarea.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/Tarea.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.targets" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.targets" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DominioTest/TareaTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DominioTest/TareaTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/Ejecutable.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/Ejecutable.csproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/Logica.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/Logica.csproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Logica/TareaServicio.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logica/TareaServicio.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Repositorio/Repositorio.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/Repositorio/Repositorio.csproj" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -119,12 +107,12 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     ".NET Launch Settings Profile.Ejecutable: IIS Express.executor": "Run",
-    ".NET Launch Settings Profile.Ejecutable: http.executor": "Debug",
+    ".NET Launch Settings Profile.Ejecutable: http.executor": "Run",
     ".NET Launch Settings Profile.Ejecutable: https.executor": "Debug",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "cae3a02e-9ea8-46de-be29-153be76ea9cf.executor": "Debug",
-    "git-widget-placeholder": "develop-ImplementacionLiderProyecto",
+    "git-widget-placeholder": "develop-ArregloDependenciasTareas",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -258,19 +246,6 @@
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/Logica/TareaServicio.cs</url>
-          <line>66</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\Logica\TareaServicio.cs" containingFunctionPresentation="Method 'ActualizarTarea'">
-            <startOffsets>
-              <option value="2746" />
-            </startOffsets>
-            <endOffsets>
-              <option value="2807" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="12" />
-        </line-breakpoint>
         <line-breakpoint enabled="true" type="DotNet Breakpoints">
           <url>file://$PROJECT_DIR$/Ejecutable/Components/Pages/ProyectosDetalle.razor</url>
           <line>801</line>
