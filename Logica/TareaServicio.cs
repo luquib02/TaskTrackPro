@@ -9,6 +9,8 @@ namespace Logica
         private readonly NotificacionServicio _notificacionServicio;
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
+        private readonly GestionRecursoServicio _gestionRecursoServicio;
+        private readonly AsignacionRecursoMemoria _asignacionRepo;
         
         private class TareaInfo
         {
@@ -20,13 +22,17 @@ namespace Logica
             public int Holgura { get; set; }    
         }
         
+        // Buscar el constructor y reemplazarlo por:
         public TareaServicio(ProyectoMemoria proyectoRepo, ProyectoServicio proyectoServicio, 
-            NotificacionServicio notificacionServicio, UsuarioServicio usuarioServicio)
+            NotificacionServicio notificacionServicio, UsuarioServicio usuarioServicio,
+            GestionRecursoServicio gestionRecursoServicio, AsignacionRecursoMemoria asignacionRepo)
         {
             _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
             _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
             _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
+            _gestionRecursoServicio = gestionRecursoServicio ?? throw new ArgumentNullException(nameof(gestionRecursoServicio));
+            _asignacionRepo = asignacionRepo ?? throw new ArgumentNullException(nameof(asignacionRepo));
         }
         
         public Tarea CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 
@@ -249,25 +255,117 @@ namespace Logica
             return proyecto.FechaInicio.AddDays(duracionTotal);
         }
         
+        // Buscar el método CalcularInfoTareas y reemplazarlo completo por:
         private Dictionary<Tarea, TareaInfo> CalcularInfoTareas(Proyecto proyecto)
         {
             var tareasInfo = new Dictionary<Tarea, TareaInfo>();
-            
+    
             foreach (var tarea in proyecto.Tareas)
             {
                 tareasInfo[tarea] = new TareaInfo { Tarea = tarea };
             }
+    
+            // Primero calcular sin considerar recursos
             CalcularTiemposMasTempranos(proyecto, tareasInfo);
-            
             CalcularTiemposMasTardios(proyecto, tareasInfo);
-            
+    
+            // Luego ajustar por disponibilidad de recursos
+            AjustarPorDisponibilidadRecursos(proyecto, tareasInfo);
+    
+            // Recalcular tiempos tardíos después del ajuste
+            CalcularTiemposMasTardios(proyecto, tareasInfo);
+    
             foreach (var info in tareasInfo.Values)
             {
                 info.Holgura = info.LateStart - info.EarlyStart;
             }
-            
+    
             return tareasInfo;
         }
+        
+        // Agregar estos métodos después de CalcularTiemposMasTardios:
+private void AjustarPorDisponibilidadRecursos(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo)
+{
+    // Obtener todas las asignaciones del proyecto
+    var asignaciones = _asignacionRepo.ObtenerPorProyecto(proyecto.IdProyecto);
+    
+    foreach (var tareaInfo in tareasInfo.Values.OrderBy(t => t.EarlyStart))
+    {
+        var tarea = tareaInfo.Tarea;
+        var asignacionesTarea = asignaciones.Where(a => a.TareaId == tarea.Id).ToList();
+        
+        if (!asignacionesTarea.Any())
+            continue;
+        
+        // Calcular fecha de inicio considerando recursos
+        var fechaInicioOriginal = proyecto.FechaInicio.AddDays(tareaInfo.EarlyStart);
+        var fechaFinOriginal = fechaInicioOriginal.AddDays(tarea.Duracion - 1);
+        var fechaInicioAjustada = fechaInicioOriginal;
+        
+        foreach (var asignacion in asignacionesTarea)
+        {
+            var conflictos = _gestionRecursoServicio.VerificarDisponibilidadRecurso(
+                asignacion.RecursoId,
+                asignacion.CantidadAsignada,
+                fechaInicioOriginal,
+                fechaFinOriginal);
+            
+            if (conflictos.Any())
+            {
+                // Buscar próxima fecha disponible
+                var proximaFecha = _gestionRecursoServicio.CalcularProximaFechaDisponible(
+                    asignacion.RecursoId,
+                    asignacion.CantidadAsignada,
+                    fechaInicioOriginal,
+                    tarea.Duracion);
+                
+                if (proximaFecha.HasValue && proximaFecha.Value > fechaInicioAjustada)
+                {
+                    fechaInicioAjustada = proximaFecha.Value;
+                }
+            }
+        }
+        
+        // Si hubo ajuste, actualizar los tiempos
+        if (fechaInicioAjustada > fechaInicioOriginal)
+        {
+            var diasRetraso = (fechaInicioAjustada - fechaInicioOriginal).Days;
+            tareaInfo.EarlyStart += diasRetraso;
+            tareaInfo.EarlyFinish += diasRetraso;
+            
+            // Propagar el retraso a las tareas sucesoras
+            PropagaRetrasoASucesores(proyecto, tareasInfo, tarea, diasRetraso);
+            
+            // Notificar si es tarea crítica
+            var rutaCritica = CalcularRutaCritica(proyecto);
+            if (rutaCritica.Contains(tarea))
+            {
+                _notificacionServicio.NotificarPersonalizada(
+                    proyecto.Roles.Manager,
+                    $"La tarea crítica '{tarea.Titulo}' se retrasará {diasRetraso} días " +
+                    $"debido a la disponibilidad de recursos.");
+            }
+        }
+    }
+}
+
+private void PropagaRetrasoASucesores(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo, 
+    Tarea tareaRetrasada, int diasRetraso)
+{
+    var sucesores = proyecto.Tareas
+        .Where(t => t.Dependencias.Contains(tareaRetrasada))
+        .ToList();
+    
+    foreach (var sucesor in sucesores)
+    {
+        var infoSucesor = tareasInfo[sucesor];
+        infoSucesor.EarlyStart += diasRetraso;
+        infoSucesor.EarlyFinish += diasRetraso;
+        
+        // Recursivamente propagar a sus sucesores
+        PropagaRetrasoASucesores(proyecto, tareasInfo, sucesor, diasRetraso);
+    }
+}
         
         private void CalcularTiemposMasTempranos(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo)
         {

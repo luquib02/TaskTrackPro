@@ -18,6 +18,7 @@ builder.Services.AddScoped<UsuarioMemoria>();
 builder.Services.AddScoped<ProyectoMemoria>();
 builder.Services.AddScoped<RecursoMemoria>();
 builder.Services.AddScoped<NotificacionMemoria>();
+builder.Services.AddScoped<AsignacionRecursoMemoria>();
 
 // Registrar servicios como Scoped
 builder.Services.AddScoped<UsuarioServicio>();
@@ -25,7 +26,7 @@ builder.Services.AddScoped<ProyectoServicio>();
 builder.Services.AddScoped<RecursoServicio>();
 builder.Services.AddScoped<NotificacionServicio>();
 builder.Services.AddScoped<TareaServicio>();
-
+builder.Services.AddScoped<GestionRecursoServicio>();
 // SistemaServicio como Scoped
 builder.Services.AddScoped<SistemaServicio>();
 

@@ -9,7 +9,8 @@ public class Recurso
     private string _descripcion;
     private TipoRecurso _tipo;
     private int _cantidad;
-    private DateTime _fechaVencimiento;
+    private DateTime? _fechaDisponibleDesde;
+    private DateTime? _fechaDisponibleHasta;
     public int IdRecurso { get; set; }
     public string Nombre
     {
@@ -45,13 +46,16 @@ public class Recurso
         }
     }
 
-    public DateTime FechaVencimiento
+    public DateTime? FechaDisponibleDesde
     {
-        get => _fechaVencimiento;
-        set
-        {
-            asignarFechaVencimiento(value);
-        }
+        get => _fechaDisponibleDesde;
+        set => _fechaDisponibleDesde = value;
+    }
+
+    public DateTime? FechaDisponibleHasta
+    {
+        get => _fechaDisponibleHasta;
+        set => _fechaDisponibleHasta = value;
     }
 
     private void asignarCantidad(int cantidad)
@@ -66,16 +70,19 @@ public class Recurso
         }
     }
 
-    private void asignarFechaVencimiento(DateTime fecha)
+    public bool EstaDisponibleEnFecha(DateTime fecha)
     {
-        if (fecha > DateTime.Now && fecha != null)
-        {
-            _fechaVencimiento = fecha;
-        }
-        else
-        {
-            throw new ArgumentException("Fecha de vencimiento inválida, o el recurso expiró.");
-        }
+        if (!FechaDisponibleDesde.HasValue || !FechaDisponibleHasta.HasValue)
+            return true; // Si no tiene fechas definidas, está siempre disponible
+            
+        return fecha >= FechaDisponibleDesde.Value && fecha <= FechaDisponibleHasta.Value;
+    }
+
+    public bool EstaDisponibleEnPeriodo(DateTime fechaInicio, DateTime fechaFin)
+    {
+        if (!FechaDisponibleDesde.HasValue || !FechaDisponibleHasta.HasValue)
+            return true;
+            
+        return fechaInicio >= FechaDisponibleDesde.Value && fechaFin <= FechaDisponibleHasta.Value;
     }
 }
-

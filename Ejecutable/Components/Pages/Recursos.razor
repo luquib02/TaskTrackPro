@@ -95,6 +95,38 @@ else
                             </button>
                         </td>
                     }
+                    <!-- Buscar el <thead> y reemplazar las columnas por: -->
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Tipo</th>
+                    <th>Cantidad</th>
+                    <th>Disponibilidad</th>
+                    @if (isAdmin)
+                    {
+                        <th>Acciones</th>
+                    }
+                    <!-- Después de la columna de Tipo, agregar: -->
+                    <td>@recurso.Cantidad</td>
+                    <td>
+                        @if (recurso.FechaDisponibleDesde.HasValue || recurso.FechaDisponibleHasta.HasValue)
+                        {
+                            <small class="text-muted">
+                                @if (recurso.FechaDisponibleDesde.HasValue)
+                                {
+                                    <span>Desde: @recurso.FechaDisponibleDesde.Value.ToShortDateString()</span>
+                                }
+                                @if (recurso.FechaDisponibleHasta.HasValue)
+                                {
+                                    <span>Hasta: @recurso.FechaDisponibleHasta.Value.ToShortDateString()</span>
+                                }
+                            </small>
+                        }
+                        else
+                        {
+                            <span class="text-success">Siempre disponible</span>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>
@@ -207,12 +239,16 @@ else
         try
         {
             var recursoActual = SistemaServicio.ObtenerRecurso(recurso.IdRecurso);
+            // En el método ShowEditModal, reemplazar la creación del editingRecurso por:
             editingRecurso = new Recurso
             {
                 IdRecurso = recursoActual.IdRecurso,
                 Nombre = recursoActual.Nombre,
                 Descripcion = recursoActual.Descripcion,
-                Tipo = recursoActual.Tipo
+                Tipo = recursoActual.Tipo,
+                Cantidad = recursoActual.Cantidad,
+                FechaDisponibleDesde = recursoActual.FechaDisponibleDesde,
+                FechaDisponibleHasta = recursoActual.FechaDisponibleHasta
             };
             isEdit = true;
             showModal = true;
@@ -235,16 +271,19 @@ else
         {
             ClearMessages();
             
+            // Reemplazar las llamadas a SistemaServicio en SaveRecurso:
             if (isEdit)
             {
                 SistemaServicio.ActualizarRecurso(editingRecurso.IdRecurso, editingRecurso.Nombre, 
-                    editingRecurso.Descripcion, editingRecurso.Tipo);
+                    editingRecurso.Descripcion, editingRecurso.Tipo, editingRecurso.Cantidad,
+                    editingRecurso.FechaDisponibleDesde, editingRecurso.FechaDisponibleHasta);
                 successMessage = "Recurso actualizado exitosamente.";
             }
             else
             {
                 SistemaServicio.CrearRecurso(editingRecurso.Nombre, editingRecurso.Descripcion, 
-                    editingRecurso.Tipo);
+                    editingRecurso.Tipo, editingRecurso.Cantidad,
+                    editingRecurso.FechaDisponibleDesde, editingRecurso.FechaDisponibleHasta);
                 successMessage = "Recurso creado exitosamente.";
             }
             

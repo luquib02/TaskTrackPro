@@ -13,19 +13,23 @@ namespace Logica
         private readonly RecursoServicio _recursoServicio;
         private readonly TareaServicio _tareaServicio;
         private readonly NotificacionServicio _notificacionServicio;
+        private readonly GestionRecursoServicio _gestionRecursoServicio;
         
+        // Buscar el constructor y agregar el nuevo parámetro:
         public SistemaServicio(
             UsuarioServicio usuarioServicio,
             ProyectoServicio proyectoServicio,
             RecursoServicio recursoServicio,
             TareaServicio tareaServicio,
-            NotificacionServicio notificacionServicio)
+            NotificacionServicio notificacionServicio,
+            GestionRecursoServicio gestionRecursoServicio)  // <- Agregar este parámetro
         {
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
             _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
             _recursoServicio = recursoServicio ?? throw new ArgumentNullException(nameof(recursoServicio));
             _tareaServicio = tareaServicio ?? throw new ArgumentNullException(nameof(tareaServicio));
             _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
+            _gestionRecursoServicio = gestionRecursoServicio ?? throw new ArgumentNullException(nameof(gestionRecursoServicio));  // <- Agregar esta línea
         }
         
         public Usuario? UsuarioLogueado => _usuarioServicio.UsuarioLogueado;
@@ -247,14 +251,17 @@ namespace Logica
         
         #region Gestión de Recursos
         
-        public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo)
+        // Buscar estos métodos y reemplazarlos:
+        public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo,
+            int cantidad = 1, DateTime? fechaDesde = null, DateTime? fechaHasta = null)
         {
-            return _recursoServicio.CrearRecurso(nombre, descripcion, tipo);
+            return _recursoServicio.CrearRecurso(nombre, descripcion, tipo, cantidad, fechaDesde, fechaHasta);
         }
-        
-        public void ActualizarRecurso(int recursoId, string nombre, string descripcion, TipoRecurso tipo)
+
+        public void ActualizarRecurso(int recursoId, string nombre, string descripcion, TipoRecurso tipo,
+            int cantidad, DateTime? fechaDesde = null, DateTime? fechaHasta = null)
         {
-            _recursoServicio.ActualizarRecurso(recursoId, nombre, descripcion, tipo);
+            _recursoServicio.ActualizarRecurso(recursoId, nombre, descripcion, tipo, cantidad, fechaDesde, fechaHasta);
         }
         
         public void EliminarRecurso(int recursoId)
@@ -280,6 +287,48 @@ namespace Logica
         public List<Recurso> BuscarRecursosPorNombre(string nombre)
         {
             return _recursoServicio.BuscarRecursosPorNombre(nombre);
+        }
+        
+        // Agregar después del método DesasignarRecursosTarea:
+        public AsignacionRecurso AsignarRecursoATareaConFechas(int proyectoId, int tareaId, int recursoId,
+            int cantidadRequerida, DateTime fechaInicio, DateTime fechaFin)
+        {
+            return _gestionRecursoServicio.AsignarRecursoATarea(proyectoId, tareaId, recursoId,
+                cantidadRequerida, fechaInicio, fechaFin);
+        }
+
+        public List<ConflictoRecurso> VerificarDisponibilidadRecurso(int recursoId, int cantidadRequerida,
+            DateTime fechaInicio, DateTime fechaFin)
+        {
+            return _gestionRecursoServicio.VerificarDisponibilidadRecurso(recursoId, cantidadRequerida,
+                fechaInicio, fechaFin);
+        }
+
+        public DateTime? CalcularProximaFechaDisponibleRecurso(int recursoId, int cantidadRequerida,
+            DateTime fechaInicioDeseada, int duracionDias)
+        {
+            return _gestionRecursoServicio.CalcularProximaFechaDisponible(recursoId, cantidadRequerida,
+                fechaInicioDeseada, duracionDias);
+        }
+
+        public List<AsignacionRecurso> ObtenerAsignacionesRecursosProyecto(int proyectoId)
+        {
+            return _gestionRecursoServicio.ObtenerAsignacionesProyecto(proyectoId);
+        }
+
+        public Dictionary<DateTime, Dictionary<int, int>> ObtenerDisponibilidadRecursosProyecto(int proyectoId)
+        {
+            return _gestionRecursoServicio.ObtenerDisponibilidadRecursosProyecto(proyectoId);
+        }
+
+        public void ReasignarRecursosPorConflicto(int proyectoId, int tareaId)
+        {
+            _gestionRecursoServicio.ReasignarRecursosPorConflicto(proyectoId, tareaId);
+        }
+
+        public void LiberarRecursosDeTarea(int proyectoId, int tareaId)
+        {
+            _gestionRecursoServicio.LiberarRecursosDeTarea(proyectoId, tareaId);
         }
         
         #endregion

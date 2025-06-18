@@ -3,7 +3,7 @@ using Dominio;
 
 namespace Repositorio
 {
-    public class SqlContext : DbContext
+    public class SqlContext : DbContext 
     {
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Proyecto> Proyectos { get; set; }
@@ -11,13 +11,14 @@ namespace Repositorio
         public DbSet<Tarea> Tareas { get; set; }
         public DbSet<Notificacion> Notificaciones { get; set; }
         public DbSet<Roles> Roles { get; set; }
+        public DbSet<AsignacionRecurso> AsignacionesRecursos { get; set; }
 
         public SqlContext(DbContextOptions<SqlContext> options) : base(options)
         {
-            if (!Database.IsInMemory())
-            {
-                Database.Migrate();
-            }
+            // if (!Database.IsInMemory())
+            // {
+            //     Database.Migrate();
+            // }
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -160,11 +161,39 @@ namespace Repositorio
                 entity.Property(r => r.Nombre).IsRequired().HasMaxLength(200);
                 entity.Property(r => r.Descripcion).HasMaxLength(1000);
                 entity.Property(r => r.Cantidad).IsRequired();
-                entity.Property(r => r.FechaVencimiento).IsRequired();
-                
+                entity.Property(r => r.FechaDisponibleDesde);
+                entity.Property(r => r.FechaDisponibleHasta);
+    
                 entity.Property(r => r.Tipo)
-                      .HasConversion<string>()
-                      .IsRequired();
+                    .HasConversion<string>()
+                    .IsRequired();
+            });
+            
+            // Agregar antes del base.OnModelCreating(modelBuilder);
+            // En el método OnModelCreating, modifica la configuración de AsignacionRecurso:
+            modelBuilder.Entity<AsignacionRecurso>(entity =>
+            {
+                entity.HasKey(a => a.Id);
+                entity.Property(a => a.CantidadAsignada).IsRequired();
+                entity.Property(a => a.FechaInicio).IsRequired();
+                entity.Property(a => a.FechaFin).IsRequired();
+
+                entity.HasOne(a => a.Recurso)
+                    .WithMany()
+                    .HasForeignKey(a => a.RecursoId)
+                    .OnDelete(DeleteBehavior.Restrict); // Sin cambios
+
+                entity.HasOne(a => a.Tarea)
+                    .WithMany()
+                    .HasForeignKey(a => a.TareaId)
+                    .OnDelete(DeleteBehavior.NoAction); // ⚠️ CAMBIO AQUÍ
+
+                entity.HasOne(a => a.Proyecto)
+                    .WithMany()
+                    .HasForeignKey(a => a.ProyectoId)
+                    .OnDelete(DeleteBehavior.Cascade); // Mantener cascade solo con Proyecto
+
+                entity.HasIndex(a => new { a.RecursoId, a.FechaInicio, a.FechaFin });
             });
         
             base.OnModelCreating(modelBuilder);
