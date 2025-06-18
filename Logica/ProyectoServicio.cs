@@ -21,12 +21,18 @@ namespace Logica
         {
             if (string.IsNullOrWhiteSpace(nombre))
                 throw new ArgumentException("El nombre del proyecto no puede estar vacío.");
-            
+    
             if (string.IsNullOrWhiteSpace(descripcion))
                 throw new ArgumentException("La descripción del proyecto no puede estar vacía.");
             
+            if (fechaInicio.Date < DateTime.Today)
+                throw new ArgumentException("La fecha de inicio no puede ser anterior a la fecha actual.");
+    
             if (fechaFin <= fechaInicio)
                 throw new ArgumentException("La fecha de fin debe ser posterior a la fecha de inicio.");
+    
+            if (fechaFin.Date <= DateTime.Today)
+                throw new ArgumentException("La fecha de fin debe ser posterior a la fecha actual.");
             
             var usuarioManager = _usuarioRepo.ObtenerPorId(_usuarioServicio.UsuarioLogueado.Id);
 
@@ -86,14 +92,32 @@ namespace Logica
             DateTime fechaInicio, DateTime fechaFin)
         {
             ValidarUsuarioLogueado();
-            
+    
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
+    
+            // Agregar validaciones para actualización
+            // Permitir fechas pasadas solo si el proyecto ya había comenzado
+            if (proyecto.FechaInicio > DateTime.Today && fechaInicio.Date < DateTime.Today)
+            {
+                throw new ArgumentException("No se puede cambiar la fecha de inicio a una fecha pasada para un proyecto que aún no ha comenzado.");
+            }
+    
+            if (fechaFin <= fechaInicio)
+            {
+                throw new ArgumentException("La fecha de fin debe ser posterior a la fecha de inicio.");
+            }
+    
+            // Si el proyecto ya comenzó, no permitir que la fecha de fin sea pasada
+            if (fechaInicio <= DateTime.Today && fechaFin.Date < DateTime.Today)
+            {
+                throw new ArgumentException("La fecha de fin no puede ser anterior a la fecha actual para un proyecto activo.");
+            }
+    
             proyecto.ModificarNombre(nombre);
             proyecto.ModificarDescripcion(descripcion);
             proyecto.ModificarFechaInicio(fechaInicio);
             proyecto.ModificarFechaFin(fechaFin);
-            
+    
             _proyectoRepo.Actualizar(proyecto);
         }
         

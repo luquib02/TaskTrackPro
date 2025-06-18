@@ -59,6 +59,11 @@ public class Proyecto
             {
                 throw new ArgumentException("La fecha de inicio no es válida.");
             }
+            // Agregar esta validación
+            if (value.Date < DateTime.Today)
+            {
+                throw new ArgumentException("La fecha de inicio no puede ser anterior a la fecha actual.");
+            }
             _fechaInicio = value;
         }
     }
