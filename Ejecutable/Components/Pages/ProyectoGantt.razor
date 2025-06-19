@@ -1,15 +1,35 @@
 @page "/proyectos/{IdProyecto:int}/gantt"
+@using System.Text
+@using System.Text.Json
 @using Dominio
 @inject SistemaServicio SistemaServicio
 @inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
 
-<PageTitle>@proyecto?.Nombre - Diagrama de Gantt</PageTitle>
+<PageTitle>@(proyecto?.Nombre ?? "Cargando...") - Diagrama de Gantt</PageTitle>
 
-@if (proyecto == null)
+@if (cargando)
 {
-    <p><em>Cargando proyecto...</em></p>
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Cargando diagrama de Gantt...</span>
+        </div>
+    </div>
 }
-else
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        <h4 class="alert-heading">Error</h4>
+        <p>@errorMessage</p>
+        <hr>
+        <p class="mb-0">
+            <a href="/proyectos/@IdProyecto" class="btn btn-primary">
+                <i class="oi oi-arrow-left"></i> Volver al Proyecto
+            </a>
+        </p>
+    </div>
+}
+else if (proyecto != null)
 {
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -19,26 +39,44 @@ else
         </ol>
     </nav>
 
-    <h1>Diagrama de Gantt - @proyecto.Nombre</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Diagrama de Gantt - @proyecto.Nombre</h1>
+        <div class="btn-group" role="group">
+            <button class="btn btn-outline-secondary" @onclick="VolverAProyecto">
+                <i class="oi oi-arrow-left"></i> Volver al Proyecto
+            </button>
+        </div>
+    </div>
     
     <div class="row mb-3">
         <div class="col-12">
-            <div class="btn-group" role="group">
-                <button class="btn btn-outline-primary" @onclick="ZoomIn">
+            <div class="btn-group me-3" role="group">
+                <button class="btn btn-outline-primary" @onclick="ZoomIn" disabled="@(nivelZoomActual >= nivelesZoom.Length - 1)">
                     <i class="oi oi-zoom-in"></i> Zoom In
                 </button>
-                <button class="btn btn-outline-primary" @onclick="ZoomOut">
+                <button class="btn btn-outline-primary" @onclick="ZoomOut" disabled="@(nivelZoomActual <= 0)">
                     <i class="oi oi-zoom-out"></i> Zoom Out
                 </button>
                 <button class="btn btn-outline-primary" @onclick="ZoomReset">
                     <i class="oi oi-target"></i> Restablecer
                 </button>
-                <button class="btn btn-outline-info ms-2" @onclick="ImprimirDiagrama">
-                    <i class="oi oi-print"></i> Imprimir/Exportar
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-info" type="button" @onclick="ToggleDropdown" disabled="@(!esLider)">
+                    <i class="oi oi-print"></i> Imprimir/Exportar <i class="oi oi-chevron-@(mostrarDropdown ? "top" : "bottom")"></i>
                 </button>
-                <button class="btn btn-outline-secondary ms-2" @onclick="VolverAProyecto">
-                    <i class="oi oi-arrow-left"></i> Volver al Proyecto
-                </button>
+                <div class="dropdown-menu @(mostrarDropdown ? "show" : "")" style="@(mostrarDropdown ? "display: block;" : "display: none;")">
+                    <a class="dropdown-item" href="#" @onclick="ImprimirDiagrama" @onclick:preventDefault="true">
+                        <i class="oi oi-print"></i> Imprimir
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="#" @onclick="ExportarCSV" @onclick:preventDefault="true">
+                        <i class="oi oi-data-transfer-download"></i> Exportar CSV
+                    </a>
+                    <a class="dropdown-item" href="#" @onclick="ExportarJSON" @onclick:preventDefault="true">
+                        <i class="oi oi-data-transfer-download"></i> Exportar JSON
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -47,28 +85,27 @@ else
         <div class="col-md-4 mb-4">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Panel de Estado</h5>
+                    <h5 class="mb-0">Panel de Información</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
                         <strong>Fecha de Inicio:</strong><br />
-                        @proyecto.FechaInicio.ToShortDateString()
+                        <span class="badge bg-info">@proyecto.FechaInicio.ToShortDateString()</span>
                     </div>
                     <div class="mb-3">
                         <strong>Fecha de Finalización Estimada:</strong><br />
-                        @fechaFinalizacion.ToShortDateString()
+                        <span class="badge bg-warning">@fechaFinalizacion.ToShortDateString()</span>
                     </div>
                     <div class="mb-3">
                         <strong>Duración Total:</strong><br />
-                        @((fechaFinalizacion - proyecto.FechaInicio).Days) días
+                        <span class="badge bg-secondary">@diasTotales días</span>
                     </div>
                     <div class="mb-3">
                         <strong>Progreso del Proyecto:</strong>
-                        <div class="progress">
+                        <div class="progress mt-2">
                             @{
                                 var diasTranscurridos = Math.Max(0, (DateTime.Today - proyecto.FechaInicio).Days);
-                                var porcentajeProgreso = diasTotales > 0 ? (diasTranscurridos * 100.0 / diasTotales) : 0;
-                                porcentajeProgreso = Math.Min(100, Math.Max(0, porcentajeProgreso));
+                                var porcentajeProgreso = diasTotales > 0 ? Math.Min(100, Math.Max(0, (diasTranscurridos * 100.0 / diasTotales))) : 0;
                             }
                             <div class="progress-bar @(porcentajeProgreso > 100 ? "bg-danger" : "bg-success")" 
                                  role="progressbar" 
@@ -81,53 +118,65 @@ else
                         </div>
                         <small class="text-muted">@diasTranscurridos de @diasTotales días transcurridos</small>
                     </div>
+                    
                     <hr />
+                    
                     <div class="mb-3">
-                        <strong>Tareas Críticas:</strong><br />
-                        @tareasCriticas.Count de @tareas.Count tareas
+                        <strong>Estadísticas de Tareas:</strong>
+                        <ul class="list-unstyled mt-2">
+                            <li><span class="badge bg-secondary me-2">@tareas.Count</span> Total de tareas</li>
+                            <li><span class="badge bg-danger me-2">@tareasCriticas.Count</span> Tareas críticas</li>
+                            <li><span class="badge bg-success me-2">@tareasCompletadas</span> Completadas</li>
+                            <li><span class="badge bg-info me-2">@tareasNoClickas.Count</span> Con holgura</li>
+                        </ul>
                     </div>
+                    
                     @if (tareasCriticas.Any())
                     {
-                        <ul class="list-unstyled">
-                            @foreach (var tarea in tareasCriticas)
-                            {
-                                <li>
-                                    <span class="badge bg-danger me-1">Crítica</span>
-                                    @tarea.Titulo
-                                </li>
-                            }
-                        </ul>
+                        <div class="mb-3">
+                            <strong>Ruta Crítica:</strong>
+                            <div class="mt-2">
+                                @foreach (var tarea in tareasCriticas.Take(5))
+                                {
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <small>@tarea.Titulo</small>
+                                        <span class="badge bg-danger">@tarea.Duracion d</span>
+                                    </div>
+                                }
+                                @if (tareasCriticas.Count > 5)
+                                {
+                                    <small class="text-muted">... y @(tareasCriticas.Count - 5) más</small>
+                                }
+                            </div>
+                        </div>
                     }
-                    <hr />
-                    <div class="mb-3">
-                        <strong>Tareas con Holgura:</strong><br />
-                        @tareasNoClickas.Count tareas
-                    </div>
+                    
                     @if (tareasNoClickas.Any())
                     {
-                        <label class="form-label">Seleccione una tarea para ver su holgura:</label>
-                        <InputSelect @bind-Value="tareaSeleccionadaId" class="form-select">
-                            <option value="0">-- Seleccione una tarea --</option>
-                            @foreach (var tarea in tareasNoClickas)
+                        <div class="mb-3">
+                            <strong>Tareas con Holgura:</strong>
+                            <select @bind="tareaSeleccionadaId" class="form-select form-select-sm mt-2">
+                                <option value="0">-- Seleccione una tarea --</option>
+                                @foreach (var tarea in tareasNoClickas)
+                                {
+                                    <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                }
+                            </select>
+                            
+                            @if (tareaSeleccionadaId != 0)
                             {
-                                <option value="@tarea.GetHashCode()">@tarea.Titulo</option>
+                                var tareaSeleccionada = tareasNoClickas.FirstOrDefault(t => t.GetHashCode() == tareaSeleccionadaId);
+                                if (tareaSeleccionada != null)
+                                {
+                                    var holgura = CalcularHolguraTarea(tareaSeleccionada);
+                                    <div class="alert alert-info mt-2 p-2">
+                                        <strong>@tareaSeleccionada.Titulo</strong><br />
+                                        <span class="badge bg-info">Holgura: @holgura días</span><br />
+                                        <small>Puede demorarse @holgura días sin afectar la fecha final.</small>
+                                    </div>
+                                }
                             }
-                        </InputSelect>
-                        
-                        @if (tareaSeleccionadaId != 0)
-                        {
-                            var tareaSeleccionada = tareasNoClickas.FirstOrDefault(t => t.GetHashCode() == tareaSeleccionadaId);
-                            if (tareaSeleccionada != null)
-                            {
-                                var holgura = SistemaServicio.CalcularHolguraTarea(IdProyecto, tareaSeleccionada);
-                                var inicioTarea = ObtenerFechaInicioTarea(tareaSeleccionada);
-                                <div class="alert alert-info mt-3">
-                                    <strong>@tareaSeleccionada.Titulo</strong><br />
-                                    Holgura: <strong>@holgura días</strong><br />
-                                    <small>Esta tarea puede demorarse hasta @holgura días sin afectar la fecha final del proyecto.</small><br />
-                                </div>
-                            }
-                        }
+                        </div>
                     }
                 </div>
             </div>
@@ -135,56 +184,86 @@ else
         
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Diagrama de Gantt</h5>
+                    <small class="text-muted">Escala: @escalaPixeles px/día</small>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     @if (!tareas.Any())
                     {
-                        <p class="text-muted">No hay tareas en este proyecto.</p>
+                        <div class="text-center py-5">
+                            <i class="oi oi-task text-muted" style="font-size: 3rem;"></i>
+                            <h6 class="text-muted mt-2">No hay tareas en este proyecto</h6>
+                            <p class="text-muted">Agregue tareas al proyecto para ver el diagrama de Gantt</p>
+                        </div>
                     }
                     else
                     {
-                        <div class="gantt-container">
+                        <div class="gantt-container" id="gantt-container">
+                            <!-- Encabezado del Gantt -->
                             <div class="gantt-header">
-                                <div class="gantt-task-list-header"></div>
+                                <div class="gantt-task-list-header">
+                                    <strong>Tareas</strong>
+                                </div>
                                 <div class="gantt-timeline-header">
                                     @for (int i = 0; i <= diasTotales; i += 7)
                                     {
-                                        <div class="gantt-week">Semana @((i / 7) + 1)</div>
+                                        <div class="gantt-week" style="width: @(7 * escalaPixeles)px;">
+                                            Semana @((i / 7) + 1)
+                                        </div>
                                     }
                                 </div>
                             </div>
                             
+                            <!-- Filas de tareas -->
                             @foreach (var tarea in tareasOrdenadas)
                             {
                                 var esCritica = tareasCriticas.Contains(tarea);
                                 var inicioTarea = ObtenerFechaInicioTarea(tarea);
-                                var diasDesdeInicio = (inicioTarea - proyecto.FechaInicio).Days;
+                                var diasDesdeInicio = Math.Max(0, (inicioTarea - proyecto.FechaInicio).Days);
                                 
                                 <div class="gantt-row @(esCritica ? "tarea-critica" : "")">
                                     <div class="gantt-task-info">
-                                        <span title="@tarea.Descripcion">@tarea.Titulo</span>
-                                        <small class="text-muted d-block">@tarea.Duracion días</small>
+                                        <div class="task-title" title="@tarea.Descripcion">
+                                            @tarea.Titulo
+                                        </div>
+                                        <small class="text-muted">
+                                            @tarea.Duracion días | @tarea.Estado.ToString()
+                                        </small>
+                                        @if (esCritica)
+                                        {
+                                            <span class="badge bg-danger badge-sm">Crítica</span>
+                                        }
                                     </div>
                                     <div class="gantt-timeline">
-                                        <div class="gantt-bar @(esCritica ? "bar-critica" : "bar-normal")"
-                                             style="left: @((diasDesdeInicio * escalaPixeles))px; width: @((tarea.Duracion * escalaPixeles))px;">
-                                            <span class="gantt-bar-label">@tarea.Duracion d</span>
+                                        <!-- Barra de la tarea -->
+                                        <div class="gantt-bar @(esCritica ? "bar-critica" : "bar-normal") @GetBarStatusClass(tarea)"
+                                             style="left: @((diasDesdeInicio * escalaPixeles))px; width: @((tarea.Duracion * escalaPixeles))px;"
+                                             title="@tarea.Titulo: @tarea.Duracion días (@inicioTarea.ToShortDateString() - @inicioTarea.AddDays(tarea.Duracion).ToShortDateString())">
+                                            <span class="gantt-bar-label">@tarea.Titulo</span>
                                         </div>
+                                        
+                                        <!-- Dependencias -->
                                         @foreach (var dependencia in tarea.Dependencias)
                                         {
                                             var tipoDep = tarea.ObtenerTipoDependencia(dependencia);
                                             var inicioDep = ObtenerFechaInicioTarea(dependencia);
+                                            var finDep = inicioDep.AddDays(dependencia.Duracion);
                                             
-                                            if (tipoDep == Tarea.TipoDependencia.FinAInicio)
+                                            @if (tipoDep == Tarea.TipoDependencia.FinAInicio)
                                             {
-                                                var finDep = inicioDep.AddDays(dependencia.Duracion);
                                                 var diasDesdeDep = (finDep - proyecto.FechaInicio).Days;
+                                                var longitudFlecha = Math.Max(10, (diasDesdeInicio - diasDesdeDep) * escalaPixeles);
                                                 
                                                 <svg class="gantt-dependency" 
-                                                     style="position: absolute; left: @((diasDesdeDep * escalaPixeles))px; top: 0; width: @(((diasDesdeInicio - diasDesdeDep) * escalaPixeles))px; height: 40px;">
-                                                    <path d="M 0 20 L @(((diasDesdeInicio - diasDesdeDep) * escalaPixeles)) 20"
+                                                     style="position: absolute; left: @((diasDesdeDep * escalaPixeles))px; top: 20px; width: @longitudFlecha px; height: 20px; pointer-events: none;">
+                                                    <defs>
+                                                        <marker id="arrowhead-@(esCritica ? "critica" : "normal")" markerWidth="8" markerHeight="6" 
+                                                                refX="8" refY="3" orient="auto">
+                                                            <polygon points="0 0, 8 3, 0 6" fill="@(esCritica ? "#dc3545" : "#6c757d")" />
+                                                        </marker>
+                                                    </defs>
+                                                    <path d="M 0 10 L @(longitudFlecha - 8) 10"
                                                           stroke="@(esCritica ? "#dc3545" : "#6c757d")" 
                                                           stroke-width="2" 
                                                           fill="none"
@@ -194,10 +273,17 @@ else
                                             else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
                                             {
                                                 var diasDesdeDepInicio = (inicioDep - proyecto.FechaInicio).Days;
+                                                var longitudFlecha = Math.Max(10, (diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles);
                                                 
                                                 <svg class="gantt-dependency" 
-                                                     style="position: absolute; left: @((diasDesdeDepInicio * escalaPixeles))px; top: 0; width: @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles))px; height: 40px;">
-                                                    <path d="M 0 10 Q 0 20 10 20 L @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles - 10)) 20 Q @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles)) 20 @(((diasDesdeInicio - diasDesdeDepInicio) * escalaPixeles)) 30"
+                                                     style="position: absolute; left: @((diasDesdeDepInicio * escalaPixeles))px; top: 5px; width: @longitudFlecha px; height: 30px; pointer-events: none;">
+                                                    <defs>
+                                                        <marker id="arrowhead-ss-@(esCritica ? "critica" : "normal")" markerWidth="8" markerHeight="6" 
+                                                                refX="8" refY="3" orient="auto">
+                                                            <polygon points="0 0, 8 3, 0 6" fill="@(esCritica ? "#dc3545" : "#28a745")" />
+                                                        </marker>
+                                                    </defs>
+                                                    <path d="M 0 5 Q 0 15 10 15 L @(longitudFlecha - 18) 15 Q @(longitudFlecha - 8) 15 @(longitudFlecha - 8) 25"
                                                           stroke="@(esCritica ? "#dc3545" : "#28a745")" 
                                                           stroke-width="2" 
                                                           fill="none"
@@ -214,43 +300,26 @@ else
                             @if (DateTime.Today >= proyecto.FechaInicio && DateTime.Today <= fechaFinalizacion)
                             {
                                 var diasHoy = (DateTime.Today - proyecto.FechaInicio).Days;
-                                <div class="today-line" style="left: @((diasHoy * escalaPixeles))px;">
+                                <div class="today-line" style="left: @((diasHoy * escalaPixeles + 200))px;">
                                     <div class="today-line-label">Hoy</div>
                                 </div>
                             }
-                            
-                            <!-- Marcadores de flecha para dependencias -->
-                            <svg style="position: absolute; width: 0; height: 0;">
-                                <defs>
-                                    <marker id="arrowhead-critica" markerWidth="10" markerHeight="7" 
-                                            refX="10" refY="3.5" orient="auto">
-                                        <polygon points="0 0, 10 3.5, 0 7" fill="#dc3545" />
-                                    </marker>
-                                    <marker id="arrowhead-normal" markerWidth="10" markerHeight="7" 
-                                            refX="10" refY="3.5" orient="auto">
-                                        <polygon points="0 0, 10 3.5, 0 7" fill="#6c757d" />
-                                    </marker>
-                                    <marker id="arrowhead-ss-critica" markerWidth="10" markerHeight="7" 
-                                            refX="10" refY="3.5" orient="auto">
-                                        <polygon points="0 0, 10 3.5, 0 7" fill="#dc3545" />
-                                    </marker>
-                                    <marker id="arrowhead-ss-normal" markerWidth="10" markerHeight="7" 
-                                            refX="10" refY="3.5" orient="auto">
-                                        <polygon points="0 0, 10 3.5, 0 7" fill="#28a745" />
-                                    </marker>
-                                </defs>
-                            </svg>
                         </div>
                     }
                 </div>
-                <div class="card-footer">
-                    <div class="d-flex align-items-center flex-wrap">
-                        <span class="badge bg-danger me-2">Tarea Crítica</span>
-                        <span class="badge bg-secondary me-2">Tarea Normal</span>
-                        <span class="me-2"><strong>→</strong> Dependencia Fin a Inicio (FS)</span>
-                        <span class="me-2"><strong style="color: #28a745;">- - →</strong> Dependencia Inicio a Inicio (SS)</span>
+                
+                @if (tareas.Any())
+                {
+                    <div class="card-footer">
+                        <div class="d-flex align-items-center flex-wrap gap-3">
+                            <div><span class="badge bg-danger me-1"></span> Tarea Crítica</div>
+                            <div><span class="badge bg-secondary me-1"></span> Tarea Normal</div>
+                            <div><span class="badge bg-success me-1"></span> Completada</div>
+                            <div><strong style="color: #6c757d;">→</strong> Dependencia Fin a Inicio (FS)</div>
+                            <div><strong style="color: #28a745;">- - →</strong> Dependencia Inicio a Inicio (SS)</div>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </div>
     </div>
@@ -260,50 +329,67 @@ else
     .gantt-container {
         position: relative;
         overflow-x: auto;
+        overflow-y: visible;
         min-height: 400px;
         background: linear-gradient(to right, #f8f9fa 1px, transparent 1px);
         background-size: 16px 100%;
+        border: 1px solid #dee2e6;
     }
     
     .gantt-header {
         display: flex;
         border-bottom: 2px solid #dee2e6;
-        margin-bottom: 10px;
         background-color: white;
         position: sticky;
         top: 0;
         z-index: 10;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     
     .gantt-task-list-header {
         width: 200px;
         flex-shrink: 0;
-        padding: 10px;
+        padding: 15px 10px;
         font-weight: bold;
-        background-color: white;
+        background-color: #f8f9fa;
+        border-right: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
     }
     
     .gantt-timeline-header {
         display: flex;
         padding: 10px 0;
         background-color: white;
+        overflow-x: auto;
     }
     
     .gantt-week {
-        width: 112px; /* 7 días * 16px */
         text-align: center;
         border-left: 1px solid #dee2e6;
         font-size: 0.875rem;
+        padding: 5px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
     }
     
     .gantt-row {
         display: flex;
-        min-height: 50px;
+        min-height: 60px;
         border-bottom: 1px solid #f0f0f0;
         position: relative;
+        transition: background-color 0.2s;
+    }
+    
+    .gantt-row:hover {
+        background-color: #f8f9fa;
     }
     
     .gantt-row.tarea-critica {
+        background-color: #fff5f5;
+    }
+    
+    .gantt-row.tarea-critica:hover {
         background-color: #ffebee;
     }
     
@@ -314,31 +400,47 @@ else
         display: flex;
         flex-direction: column;
         justify-content: center;
-        background-color: rgba(255, 255, 255, 0.9);
+        background-color: rgba(255, 255, 255, 0.95);
         position: sticky;
         left: 0;
         z-index: 5;
+        border-right: 1px solid #dee2e6;
+    }
+    
+    .task-title {
+        font-weight: 500;
+        font-size: 0.9rem;
+        line-height: 1.2;
+        margin-bottom: 4px;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     
     .gantt-timeline {
         position: relative;
         flex-grow: 1;
-        height: 50px;
+        height: 60px;
+        min-width: 400px;
     }
     
     .gantt-bar {
         position: absolute;
-        top: 15px;
+        top: 20px;
         height: 20px;
         border-radius: 4px;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        padding: 0 8px;
         font-size: 0.75rem;
         color: white;
         cursor: pointer;
-        transition: opacity 0.2s, transform 0.2s;
+        transition: all 0.2s;
         box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        overflow: hidden;
+        min-width: 20px;
     }
     
     .gantt-bar:hover {
@@ -355,15 +457,29 @@ else
         background-color: #6c757d;
     }
     
+    .bar-completada {
+        background-color: #28a745 !important;
+    }
+    
+    .bar-en-progreso {
+        background-color: #17a2b8 !important;
+    }
+    
+    .bar-retrasada {
+        background-color: #ffc107 !important;
+        color: #212529 !important;
+    }
+    
     .gantt-bar-label {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding: 0 5px;
+        font-weight: 500;
     }
     
     .gantt-dependency {
         pointer-events: none;
+        z-index: 1;
     }
     
     .today-line {
@@ -373,11 +489,12 @@ else
         width: 2px;
         background-color: #007bff;
         z-index: 8;
+        pointer-events: none;
     }
     
     .today-line-label {
         position: absolute;
-        top: -20px;
+        top: -25px;
         left: -15px;
         background-color: #007bff;
         color: white;
@@ -385,23 +502,43 @@ else
         border-radius: 4px;
         font-size: 0.75rem;
         font-weight: bold;
+        white-space: nowrap;
     }
     
-    .project-info-badge {
-        display: inline-block;
-        padding: 0.25rem 0.75rem;
-        margin: 0.25rem;
-        border-radius: 0.25rem;
-        font-size: 0.875rem;
+    .badge-sm {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.4rem;
     }
     
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .gantt-task-info {
+            width: 150px;
+        }
+        
+        .gantt-task-list-header {
+            width: 150px;
+        }
+        
+        .task-title {
+            max-width: 130px;
+        }
+        
+        .gantt-week {
+            font-size: 0.8rem;
+            padding: 3px;
+        }
+    }
+    
+    /* Print styles */
     @@media print {
-        .btn-group, .navbar {
+        .btn-group, .navbar, .breadcrumb {
             display: none !important;
         }
         
         .gantt-container {
             overflow: visible !important;
+            background: white !important;
         }
         
         .card {
@@ -423,21 +560,105 @@ else
     }
 </style>
 
+<script suppress-error="BL9992">
+    window.downloadFileLocal = function(base64Data, fileName, mimeType) {
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: mimeType });
+        
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = fileName;
+        link.click();
+        
+        window.URL.revokeObjectURL(link.href);
+    };
+</script>
+
 @code {
+    
     [Parameter] public int IdProyecto { get; set; }
 
+    // Estado principal
     private Proyecto? proyecto = null;
     private List<Tarea> tareas = new();
     private List<Tarea> tareasCriticas = new();
     private List<Tarea> tareasNoClickas = new();
     private List<Tarea> tareasOrdenadas = new();
     private DateTime fechaFinalizacion;
+    private bool cargando = true;
+    private string? errorMessage = null;
+    // Agregar esta variable después de las otras variables de estado
+    private bool mostrarDropdown = false;
+
+// Agregar este método
+    private void ToggleDropdown()
+    {
+        mostrarDropdown = !mostrarDropdown;
+    }
+
+// Modificar los métodos de exportación para cerrar el dropdown
+    private async Task ExportarCSV()
+    {
+        mostrarDropdown = false; // Cerrar dropdown
+        try
+        {
+            var csv = GenerarCSV();
+            await DescargarArchivo(csv, "proyectos_tareas.csv", "text/csv");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al exportar CSV: {ex.Message}");
+        }
+    }
+
+    private async Task ExportarJSON()
+    {
+        mostrarDropdown = false; // Cerrar dropdown
+        try
+        {
+            var json = GenerarJSON();
+            await DescargarArchivo(json, "proyectos_tareas.json", "application/json");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al exportar JSON: {ex.Message}");
+        }
+    }
+
+// Modificar ImprimirDiagrama también
+    private async Task ImprimirDiagrama()
+    {
+        mostrarDropdown = false; // Cerrar dropdown
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("window.print");
+        }
+        catch
+        {
+            // Fallback si JS no está disponible
+        }
+    }
+    
+    // Agregar después de las variables existentes
+    private bool esLider = false;
+    private List<Proyecto> todosLosProyectos = new();
+    
+    // Estadísticas
     private int diasTotales = 0;
-    private double escalaPixeles = 16;
+    private int tareasCompletadas = 0;
     private int tareaSeleccionadaId = 0;
     
-    private readonly double[] nivelesZoom = { 8, 12, 16, 24, 32 };
-    private int nivelZoomActual = 2;
+    // Configuración de zoom
+    private readonly double[] nivelesZoom = { 8, 12, 16, 24, 32, 48 };
+    private int nivelZoomActual = 2; // Inicia en 16px
+    private double escalaPixeles = 16;
 
     protected override async Task OnInitializedAsync()
     {
@@ -448,25 +669,71 @@ else
     {
         try
         {
+            cargando = true;
+            errorMessage = null;
+
             if (SistemaServicio.UsuarioLogueado == null)
             {
                 NavigationManager.NavigateTo("/");
                 return;
             }
 
+            // Cargar datos del proyecto
             proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
+            // Agregar después de: proyecto = SistemaServicio.ObtenerProyecto(IdProyecto);
+            esLider = proyecto.EsLider(SistemaServicio.UsuarioLogueado.Id) || 
+                      SistemaServicio.UsuarioLogueado.Admin;
+
+// Si es líder, cargar todos sus proyectos
+            if (esLider)
+            {
+                todosLosProyectos = SistemaServicio.ObtenerProyectosUsuario()
+                    .OrderBy(p => p.FechaInicio)
+                    .ToList();
+            }
             tareas = SistemaServicio.ObtenerTareasProyecto(IdProyecto);
             tareasCriticas = SistemaServicio.CalcularRutaCritica(IdProyecto);
             fechaFinalizacion = SistemaServicio.CalcularFechaFinalizacionProyecto(IdProyecto);
             
+            // Calcular estadísticas
             tareasNoClickas = tareas.Where(t => !tareasCriticas.Contains(t)).ToList();
-            diasTotales = (int)(fechaFinalizacion - proyecto.FechaInicio).TotalDays;
+            diasTotales = Math.Max(1, (int)(fechaFinalizacion - proyecto.FechaInicio).TotalDays);
+            tareasCompletadas = tareas.Count(t => t.Estado == Tarea.EstadoTarea.COMPLETADA);
             
+            // Ordenar tareas topológicamente para el diagrama
             tareasOrdenadas = OrdenarTareasTopologicamente(tareas);
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
+            errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Error inesperado al cargar el diagrama de Gantt.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task DescargarArchivo(string contenido, string nombreArchivo, string tipoMime)
+    {
+        var bytes = System.Text.Encoding.UTF8.GetBytes(contenido);
+        var base64 = Convert.ToBase64String(bytes);
+        
+        await JSRuntime.InvokeVoidAsync("downloadFileLocal", base64, nombreArchivo, tipoMime);
+    }
+    
+    private int CalcularHolguraTarea(Tarea tarea)
+    {
+        try
+        {
+            return SistemaServicio.CalcularHolguraTarea(IdProyecto, tarea);
+        }
+        catch
+        {
+            return 0;
         }
     }
 
@@ -476,6 +743,7 @@ else
         {
             nivelZoomActual++;
             escalaPixeles = nivelesZoom[nivelZoomActual];
+            StateHasChanged();
         }
     }
 
@@ -485,6 +753,7 @@ else
         {
             nivelZoomActual--;
             escalaPixeles = nivelesZoom[nivelZoomActual];
+            StateHasChanged();
         }
     }
 
@@ -492,13 +761,9 @@ else
     {
         nivelZoomActual = 2;
         escalaPixeles = nivelesZoom[nivelZoomActual];
+        StateHasChanged();
     }
-
-    private void ImprimirDiagrama()
-    {
-        NavigationManager.NavigateTo($"javascript:window.print();", forceLoad: true);
-    }
-
+    
     private void VolverAProyecto()
     {
         NavigationManager.NavigateTo($"/proyectos/{IdProyecto}");
@@ -506,39 +771,70 @@ else
 
     private DateTime ObtenerFechaInicioTarea(Tarea tarea)
     {
-        if (!tarea.Dependencias.Any())
+        if (tarea == null || proyecto == null) 
+            return DateTime.Today;
+
+        try
         {
-            return proyecto.FechaInicio;
-        }
-        
-        var fechaMaxima = proyecto.FechaInicio;
-        foreach (var dependencia in tarea.Dependencias)
-        {
-            var tipoDep = tarea.ObtenerTipoDependencia(dependencia);
-            var inicioDep = ObtenerFechaInicioTarea(dependencia);
+            if (!tarea.Dependencias.Any())
+            {
+                return tarea.FechaInicioEstimada > proyecto.FechaInicio ? 
+                       tarea.FechaInicioEstimada : proyecto.FechaInicio;
+            }
             
-            if (tipoDep == Tarea.TipoDependencia.FinAInicio)
+            var fechaMaxima = proyecto.FechaInicio;
+            
+            foreach (var dependencia in tarea.Dependencias)
             {
-                var finDep = inicioDep.AddDays(dependencia.Duracion);
-                if (finDep > fechaMaxima)
+                var tipoDep = tarea.ObtenerTipoDependencia(dependencia);
+                var inicioDep = ObtenerFechaInicioTarea(dependencia);
+                
+                if (tipoDep == Tarea.TipoDependencia.FinAInicio)
                 {
-                    fechaMaxima = finDep;
+                    var finDep = inicioDep.AddDays(dependencia.Duracion);
+                    if (finDep > fechaMaxima)
+                    {
+                        fechaMaxima = finDep;
+                    }
+                }
+                else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
+                {
+                    if (inicioDep > fechaMaxima)
+                    {
+                        fechaMaxima = inicioDep;
+                    }
                 }
             }
-            else if (tipoDep == Tarea.TipoDependencia.InicioAInicio)
+            
+            // Asegurar que no sea anterior a la fecha estimada de la tarea
+            if (tarea.FechaInicioEstimada > fechaMaxima)
             {
-                if (inicioDep > fechaMaxima)
-                {
-                    fechaMaxima = inicioDep;
-                }
+                fechaMaxima = tarea.FechaInicioEstimada;
             }
+            
+            return fechaMaxima;
         }
-        
-        return fechaMaxima;
+        catch
+        {
+            return tarea.FechaInicioEstimada;
+        }
+    }
+
+    private string GetBarStatusClass(Tarea tarea)
+    {
+        return tarea.Estado switch
+        {
+            Tarea.EstadoTarea.COMPLETADA => "bar-completada",
+            Tarea.EstadoTarea.EN_PROGRESO => "bar-en-progreso",
+            Tarea.EstadoTarea.RETRASADA => "bar-retrasada",
+            _ => ""
+        };
     }
 
     private List<Tarea> OrdenarTareasTopologicamente(List<Tarea> tareas)
     {
+        if (!tareas.Any()) return new List<Tarea>();
+
         var resultado = new List<Tarea>();
         var visitadas = new HashSet<Tarea>();
         var enProceso = new HashSet<Tarea>();
@@ -546,14 +842,14 @@ else
         void VisitarTarea(Tarea tarea)
         {
             if (enProceso.Contains(tarea))
-                return;
+                return; // Ciclo detectado, evitar bucle infinito
 
             if (visitadas.Contains(tarea))
                 return;
 
             enProceso.Add(tarea);
 
-            foreach (var dependencia in tarea.Dependencias)
+            foreach (var dependencia in tarea.Dependencias.Where(d => tareas.Contains(d)))
             {
                 VisitarTarea(dependencia);
             }
@@ -563,6 +859,17 @@ else
             resultado.Add(tarea);
         }
 
+        // Primero procesar tareas sin dependencias
+        var tareasSinDependencias = tareas.Where(t => !t.Dependencias.Any()).ToList();
+        foreach (var tarea in tareasSinDependencias)
+        {
+            if (!visitadas.Contains(tarea))
+            {
+                VisitarTarea(tarea);
+            }
+        }
+
+        // Luego procesar el resto
         foreach (var tarea in tareas)
         {
             if (!visitadas.Contains(tarea))
@@ -573,4 +880,118 @@ else
 
         return resultado;
     }
+    
+    
+
+private string GenerarCSV()
+{
+    var sb = new StringBuilder();
+    
+    foreach (var proy in todosLosProyectos)
+    {
+        // Línea del proyecto
+        sb.AppendLine($"{proy.Nombre},{proy.FechaInicio:dd/MM/yyyy}");
+        
+        // Obtener tareas del proyecto
+        var tareasProyecto = SistemaServicio.ObtenerTareasProyecto(proy.IdProyecto);
+        var rutaCriticaProyecto = SistemaServicio.CalcularRutaCritica(proy.IdProyecto);
+        
+        // Ordenar tareas por nombre descendente
+        var tareasOrdenadas = tareasProyecto.OrderByDescending(t => t.Titulo).ToList();
+        
+        foreach (var tarea in tareasOrdenadas)
+        {
+            var fechaInicioTarea = ObtenerFechaInicioTareaGeneral(tarea, proy);
+            var esCritica = rutaCriticaProyecto.Contains(tarea) ? "S" : "N";
+            
+            // Línea de la tarea
+            sb.Append($"  {tarea.Titulo},{fechaInicioTarea:dd/MM/yyyy},{esCritica}");
+            
+            // Agregar recursos
+            if (tarea.RecursosAsignados.Any())
+            {
+                sb.Append(" ");
+                var recursosTexto = tarea.RecursosAsignados
+                    .Select(r => r.Nombre)
+                    .ToList();
+                sb.Append(string.Join(" ", recursosTexto));
+            }
+            
+            sb.AppendLine();
+        }
+    }
+    
+    return sb.ToString();
+}
+
+private string GenerarJSON()
+{
+    var proyectosData = new List<object>();
+    
+    foreach (var proy in todosLosProyectos)
+    {
+        var tareasProyecto = SistemaServicio.ObtenerTareasProyecto(proy.IdProyecto);
+        var rutaCriticaProyecto = SistemaServicio.CalcularRutaCritica(proy.IdProyecto);
+        var tareasOrdenadas = tareasProyecto.OrderByDescending(t => t.Titulo).ToList();
+        
+        var tareasData = new List<object>();
+        foreach (var tarea in tareasOrdenadas)
+        {
+            var fechaInicioTarea = ObtenerFechaInicioTareaGeneral(tarea, proy);
+            var esCritica = rutaCriticaProyecto.Contains(tarea);
+            
+            tareasData.Add(new
+            {
+                titulo = tarea.Titulo,
+                fechaInicio = fechaInicioTarea.ToString("dd/MM/yyyy"),
+                duracion = tarea.Duracion,
+                esCritica = esCritica,
+                recursos = tarea.RecursosAsignados.Select(r => r.Nombre).ToList()
+            });
+        }
+        
+        proyectosData.Add(new
+        {
+            nombre = proy.Nombre,
+            fechaInicio = proy.FechaInicio.ToString("dd/MM/yyyy"),
+            tareas = tareasData
+        });
+    }
+    
+    return System.Text.Json.JsonSerializer.Serialize(proyectosData, new System.Text.Json.JsonSerializerOptions
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    });
+}
+
+private DateTime ObtenerFechaInicioTareaGeneral(Tarea tarea, Proyecto proy)
+{
+    // Versión simplificada del método existente para otros proyectos
+    if (!tarea.Dependencias.Any())
+    {
+        return tarea.FechaInicioEstimada > proy.FechaInicio ? 
+               tarea.FechaInicioEstimada : proy.FechaInicio;
+    }
+    
+    var fechaMaxima = proy.FechaInicio;
+    
+    foreach (var dependencia in tarea.Dependencias)
+    {
+        var inicioDep = ObtenerFechaInicioTareaGeneral(dependencia, proy);
+        var finDep = inicioDep.AddDays(dependencia.Duracion);
+        if (finDep > fechaMaxima)
+        {
+            fechaMaxima = finDep;
+        }
+    }
+    
+    if (tarea.FechaInicioEstimada > fechaMaxima)
+    {
+        fechaMaxima = tarea.FechaInicioEstimada;
+    }
+    
+    return fechaMaxima;
+}
+
 }

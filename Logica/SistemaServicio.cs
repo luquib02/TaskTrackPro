@@ -6,9 +6,6 @@ using System.Linq;
 
 namespace Logica
 {
-    /// <summary>
-    /// Servicio principal que coordina todas las operaciones del sistema TaskTrackPro
-    /// </summary>
     public class SistemaServicio
     {
         private readonly UsuarioServicio _usuarioServicio;
@@ -16,47 +13,26 @@ namespace Logica
         private readonly RecursoServicio _recursoServicio;
         private readonly TareaServicio _tareaServicio;
         private readonly NotificacionServicio _notificacionServicio;
+        private readonly GestionRecursoServicio _gestionRecursoServicio;
         
-        // Repositorios
-        private readonly UsuarioMemoria _usuarioRepo;
-        private readonly ProyectoMemoria _proyectoRepo;
-        private readonly RecursoMemoria _recursoRepo;
-        private readonly NotificacionMemoria _notificacionRepo;
-        
-        public SistemaServicio()
+        // Buscar el constructor y agregar el nuevo parámetro:
+        public SistemaServicio(
+            UsuarioServicio usuarioServicio,
+            ProyectoServicio proyectoServicio,
+            RecursoServicio recursoServicio,
+            TareaServicio tareaServicio,
+            NotificacionServicio notificacionServicio,
+            GestionRecursoServicio gestionRecursoServicio)  // <- Agregar este parámetro
         {
-            // Inicializar repositorios
-            _usuarioRepo = new UsuarioMemoria();
-            _proyectoRepo = new ProyectoMemoria();
-            _recursoRepo = new RecursoMemoria();
-            _notificacionRepo = new NotificacionMemoria();
-            
-            // Inicializar servicios
-            _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
-            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
-            _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
+            _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
+            _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
+            _recursoServicio = recursoServicio ?? throw new ArgumentNullException(nameof(recursoServicio));
+            _tareaServicio = tareaServicio ?? throw new ArgumentNullException(nameof(tareaServicio));
+            _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
+            _gestionRecursoServicio = gestionRecursoServicio ?? throw new ArgumentNullException(nameof(gestionRecursoServicio));  // <- Agregar esta línea
         }
         
-        // Constructor para testing
-        public SistemaServicio(UsuarioMemoria usuarioRepo, ProyectoMemoria proyectoRepo,
-            RecursoMemoria recursoRepo, NotificacionMemoria notificacionRepo)
-        {
-            _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
-            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
-            _recursoRepo = recursoRepo ?? throw new ArgumentNullException(nameof(recursoRepo));
-            _notificacionRepo = notificacionRepo ?? throw new ArgumentNullException(nameof(notificacionRepo));
-            
-            _usuarioServicio = new UsuarioServicio(_usuarioRepo, _notificacionRepo);
-            _notificacionServicio = new NotificacionServicio(_notificacionRepo, _usuarioServicio);
-            _proyectoServicio = new ProyectoServicio(_proyectoRepo, _usuarioServicio);
-            _recursoServicio = new RecursoServicio(_recursoRepo, _usuarioServicio, _proyectoRepo);
-            _tareaServicio = new TareaServicio(_proyectoServicio, _notificacionServicio, _usuarioServicio, _proyectoRepo);
-        }
-        
-        // Propiedades públicas
-        public Usuario UsuarioLogueado => _usuarioServicio.UsuarioLogueado;
+        public Usuario? UsuarioLogueado => _usuarioServicio.UsuarioLogueado;
         
         #region Gestión de Sesión
         
@@ -109,6 +85,7 @@ namespace Logica
         {
             _usuarioServicio.CambiarContrasena(id, nuevaContrasena);
         }
+        
         public void ActualizarPerfilPropio(string nombre, string apellido, string email)
         {
             _usuarioServicio.ActualizarPerfilPropio(nombre, apellido, email);
@@ -123,6 +100,7 @@ namespace Logica
         {
             return _usuarioServicio.ObtenerPerfilPropio();
         }
+        
         public string GenerarContrasenaAleatoria()
         {
             return _usuarioServicio.GenerarContrasenaAleatoria();
@@ -132,22 +110,28 @@ namespace Logica
         {
             return _usuarioServicio.ReiniciarContrasena(usuarioId);
         }
+        
         #endregion
         
         #region Gestión de Proyectos
         
         public Proyecto CrearProyecto(string nombre, string descripcion, DateTime fechaInicio,
-            DateTime fechaFin, List<Usuario> miembros = null)
+            DateTime fechaFin, List<Usuario> miembros = null, Usuario lider = null)
         {
-            var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros);
+            var proyecto = _proyectoServicio.CrearProyecto(nombre, descripcion, fechaInicio, fechaFin, miembros, lider);
             
-            // Notificar a los miembros sobre el nuevo proyecto
             if (miembros != null && miembros.Any())
             {
                 foreach (var miembro in miembros)
                 {
                     _notificacionServicio.NotificarNuevoMiembroProyecto(proyecto, miembro);
                 }
+            }
+            
+            if (lider != null && lider.Id != UsuarioLogueado.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(lider, 
+                    $"Has sido asignado como líder del proyecto '{proyecto.Nombre}'.");
             }
             
             return proyecto;
@@ -161,7 +145,6 @@ namespace Logica
             
             _proyectoServicio.ActualizarProyecto(proyectoId, nombre, descripcion, fechaInicio, fechaFin);
             
-            // Notificar si cambió la fecha de fin
             if (fechaFin != fechaFinAnterior)
             {
                 var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
@@ -184,12 +167,15 @@ namespace Logica
             return _proyectoServicio.ObtenerProyectosUsuario();
         }
         
+        public List<Proyecto> ObtenerTodosLosProyectos()
+        {
+            return _proyectoServicio.ObtenerTodosLosProyectos();
+        }
         
         public void AgregarMiembrosProyecto(int proyectoId, List<Usuario> nuevosmiembros)
         {
             _proyectoServicio.AgregarMiembros(proyectoId, nuevosmiembros);
             
-            // Notificar a los nuevos miembros
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             foreach (var miembro in nuevosmiembros)
             {
@@ -199,26 +185,83 @@ namespace Logica
         
         public void QuitarMiembrosProyecto(int proyectoId, List<Usuario> miembrosAQuitar)
         {
-            _proyectoServicio.QuitarMiembros(proyectoId, miembrosAQuitar);
+            try
+            {
+                _proyectoServicio.QuitarMiembros(proyectoId, miembrosAQuitar);
+                
+                var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+                foreach (var miembro in miembrosAQuitar)
+                {
+                    var mensaje = $"Has sido removido del proyecto '{proyecto.Nombre}'.";
+                    _notificacionServicio.NotificarPersonalizada(miembro, mensaje);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Error al quitar miembros del proyecto: {ex.Message}", ex);
+            }
+        }
+        
+        public void QuitarMiembroProyecto(int proyectoId, int usuarioId)
+        {
+            var usuario = _usuarioServicio.ObtenerUsuarioPorId(usuarioId);
+            QuitarMiembrosProyecto(proyectoId, new List<Usuario> { usuario });
         }
         
         public void CambiarAdministradorProyecto(int proyectoId, Usuario nuevoAdministrador)
         {
             _proyectoServicio.CambiarAdministrador(proyectoId, nuevoAdministrador);
         }
+
+        public void AsignarLiderProyecto(int proyectoId, Usuario nuevoLider)
+        {
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            var liderAnterior = proyecto.Roles.Lider;
+            
+            _proyectoServicio.AsignarLider(proyectoId, nuevoLider);
+            
+            if (nuevoLider.Id != UsuarioLogueado.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(nuevoLider,
+                    $"Has sido asignado como líder del proyecto '{proyecto.Nombre}'.");
+            }
+            
+            if (liderAnterior != null && liderAnterior.Id != nuevoLider.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(liderAnterior,
+                    $"Ya no eres el líder del proyecto '{proyecto.Nombre}'.");
+            }
+        }
+        
+        public void QuitarLiderProyecto(int proyectoId)
+        {
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
+            var liderAnterior = proyecto.Roles.Lider;
+            
+            _proyectoServicio.QuitarLider(proyectoId);
+            
+            if (liderAnterior != null && liderAnterior.Id != UsuarioLogueado.Id)
+            {
+                _notificacionServicio.NotificarPersonalizada(liderAnterior,
+                    $"Has sido removido como líder del proyecto '{proyecto.Nombre}'.");
+            }
+        }
         
         #endregion
         
         #region Gestión de Recursos
         
-        public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo)
+        // Buscar estos métodos y reemplazarlos:
+        public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo,
+            int cantidad = 1, DateTime? fechaDesde = null, DateTime? fechaHasta = null)
         {
-            return _recursoServicio.CrearRecurso(nombre, descripcion, tipo);
+            return _recursoServicio.CrearRecurso(nombre, descripcion, tipo, cantidad, fechaDesde, fechaHasta);
         }
-        
-        public void ActualizarRecurso(int recursoId, string nombre, string descripcion, TipoRecurso tipo)
+
+        public void ActualizarRecurso(int recursoId, string nombre, string descripcion, TipoRecurso tipo,
+            int cantidad, DateTime? fechaDesde = null, DateTime? fechaHasta = null)
         {
-            _recursoServicio.ActualizarRecurso(recursoId, nombre, descripcion, tipo);
+            _recursoServicio.ActualizarRecurso(recursoId, nombre, descripcion, tipo, cantidad, fechaDesde, fechaHasta);
         }
         
         public void EliminarRecurso(int recursoId)
@@ -246,14 +289,46 @@ namespace Logica
             return _recursoServicio.BuscarRecursosPorNombre(nombre);
         }
         
+        // Agregar después del método DesasignarRecursosTarea:
+        public AsignacionRecurso AsignarRecursoATareaConFechas(int proyectoId, int tareaId, int recursoId,
+            int cantidadRequerida, DateTime fechaInicio, DateTime fechaFin)
+        {
+            return _gestionRecursoServicio.AsignarRecursoATarea(proyectoId, tareaId, recursoId,
+                cantidadRequerida, fechaInicio, fechaFin);
+        }
+
+        public List<ConflictoRecurso> VerificarDisponibilidadRecurso(int recursoId, int cantidadRequerida,
+            DateTime fechaInicio, DateTime fechaFin)
+        {
+            return _gestionRecursoServicio.VerificarDisponibilidadRecurso(recursoId, cantidadRequerida,
+                fechaInicio, fechaFin);
+        }
+
+        public DateTime? CalcularProximaFechaDisponibleRecurso(int recursoId, int cantidadRequerida,
+            DateTime fechaInicioDeseada, int duracionDias)
+        {
+            return _gestionRecursoServicio.CalcularProximaFechaDisponible(recursoId, cantidadRequerida,
+                fechaInicioDeseada, duracionDias);
+        }
+
+        public List<AsignacionRecurso> ObtenerAsignacionesRecursosProyecto(int proyectoId)
+        {
+            return _gestionRecursoServicio.ObtenerAsignacionesProyecto(proyectoId);
+        }
+
+        public Dictionary<DateTime, Dictionary<int, int>> ObtenerDisponibilidadRecursosProyecto(int proyectoId)
+        {
+            return _gestionRecursoServicio.ObtenerDisponibilidadRecursosProyecto(proyectoId);
+        }
+        
         #endregion
         
         #region Gestión de Tareas
         
-        public void CrearTarea(int proyectoId, string titulo, string descripcion, int duracion,
+        public Tarea CrearTarea(int proyectoId, string titulo, string descripcion, int duracion,
             DateTime? fechaInicioEstimada = null)
         {
-            _tareaServicio.CrearTarea(proyectoId, titulo, descripcion, duracion, fechaInicioEstimada);
+            return _tareaServicio.CrearTarea(proyectoId, titulo, descripcion, duracion, fechaInicioEstimada);
         }
         
         public void ActualizarTarea(int proyectoId, Tarea tareaActualizada)
@@ -269,11 +344,6 @@ namespace Logica
         public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo)
         {
             _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, tipo);
-        }
-        
-        public void AgregarDependenciaTarea(int proyectoId, Tarea tarea, Tarea tareaPrevia)
-        {
-            _tareaServicio.AgregarDependencia(proyectoId, tarea, tareaPrevia, Tarea.TipoDependencia.FinAInicio);
         }
         
         public void AsignarRecursosTarea(int proyectoId, Tarea tarea, List<Recurso> recursos)
@@ -316,17 +386,6 @@ namespace Logica
         #endregion
         
         #region Notificaciones
-        
-        public void CrearNotificacionPersonalizada(Usuario usuario, string mensaje)
-        {
-            _notificacionServicio.NotificarPersonalizada(usuario, mensaje);
-        }
-        
-        public void NotificarRetrasoTarea(int proyectoId, Tarea tarea, int diasRetraso)
-        {
-            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            _notificacionServicio.NotificarRetrasoTarea(proyecto, tarea, diasRetraso);
-        }
         
         public List<Notificacion> ObtenerNotificacionesUsuario(int usuarioId)
         {
@@ -387,7 +446,8 @@ namespace Logica
                 TareasEnProgreso = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.EN_PROGRESO),
                 TareasRetrasadas = proyecto.Tareas.Count(t => t.Estado == Tarea.EstadoTarea.RETRASADA),
                 CantidadMiembros = proyecto.Roles.Miembros.Count,
-                AdministradorId = proyecto.ObtenerAdministradorId()
+                AdministradorId = proyecto.ObtenerAdministradorId(),
+                LiderId = proyecto.ObtenerLiderId()
             };
         }
         
@@ -412,26 +472,9 @@ namespace Logica
             return tareasConHolgura.OrderByDescending(t => t.Holgura).ToList();
         }
         
-        public ReporteProyecto GenerarReporteProyecto(int proyectoId)
-        {
-            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            var estadisticas = ObtenerEstadisticasProyecto(proyectoId);
-            var rutaCritica = CalcularRutaCritica(proyectoId);
-            var tareasConHolgura = ObtenerTareasConHolgura(proyectoId);
-            
-            return new ReporteProyecto
-            {
-                Proyecto = proyecto,
-                Estadisticas = estadisticas,
-                RutaCritica = rutaCritica,
-                TareasConHolgura = tareasConHolgura,
-                FechaGeneracion = DateTime.Now,
-                GeneradoPor = UsuarioLogueado?.ToString() ?? "Sistema"
-            };
-        }
-        
         #endregion
     }
+    
     public class EstadisticasProyecto
     {
         public int ProyectoId { get; set; }
@@ -447,6 +490,7 @@ namespace Logica
         public int Holgura { get; set; }
         public int CantidadMiembros { get; set; }
         public int AdministradorId { get; set; }
+        public int LiderId { get; set; }
     }
     
     public class TareaConHolgura

@@ -4,7 +4,7 @@ using JetBrains.Annotations;
 namespace DominioTest;
 
 [TestClass]
-[TestSubject(typeof(Roles))]
+[TestSubject(typeof(Notificacion))]
 public class NotificacionTest
 {
 [TestMethod]

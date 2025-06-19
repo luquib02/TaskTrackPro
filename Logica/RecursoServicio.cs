@@ -9,14 +9,15 @@ namespace Logica
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
         
-        public RecursoServicio(RecursoMemoria recursoRepo, UsuarioServicio usuarioServicio, ProyectoMemoria proyectoRepo)
+        public RecursoServicio(RecursoMemoria recursoRepo, ProyectoMemoria proyectoRepo, UsuarioServicio usuarioServicio)
         {
             _recursoRepo = recursoRepo ?? throw new ArgumentNullException(nameof(recursoRepo));
-            _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
             _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         
-        public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo)
+        public Recurso CrearRecurso(string nombre, string descripcion, TipoRecurso tipo, 
+            int cantidad = 1, DateTime? fechaDesde = null, DateTime? fechaHasta = null)
         {
             ValidarPermisoAdministrador();
             
@@ -24,13 +25,17 @@ namespace Logica
             {
                 Nombre = nombre,
                 Descripcion = descripcion,
-                Tipo = tipo
+                Tipo = tipo,
+                Cantidad = cantidad,
+                FechaDisponibleDesde = fechaDesde,
+                FechaDisponibleHasta = fechaHasta
             };
             
             return _recursoRepo.Agregar(nuevoRecurso);
         }
         
-        public void ActualizarRecurso(int recursoId, string nombre, string descripcion, TipoRecurso tipo)
+        public void ActualizarRecurso(int recursoId, string nombre, string descripcion, TipoRecurso tipo,
+            int cantidad, DateTime? fechaDesde = null, DateTime? fechaHasta = null)
         {
             ValidarPermisoAdministrador();
             
@@ -42,6 +47,9 @@ namespace Logica
             recurso.Nombre = nombre;
             recurso.Descripcion = descripcion;
             recurso.Tipo = tipo;
+            recurso.Cantidad = cantidad;
+            recurso.FechaDisponibleDesde = fechaDesde;
+            recurso.FechaDisponibleHasta = fechaHasta;
             
             _recursoRepo.Actualizar(recurso);
         }

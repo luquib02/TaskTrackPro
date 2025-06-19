@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using BCrypt.Net;
+
 namespace Dominio;
 
 public class Usuario
@@ -11,7 +13,7 @@ public class Usuario
     public bool Admin { get; private set; }
     public string Contrasena { get; private set; }
     
-    private readonly List<Notificacion> _notificaciones = new List<Notificacion>();
+    private List<Notificacion> _notificaciones = new List<Notificacion>();
     
     public Usuario(int id, bool esAdmin, string nombre, string apellido, string email, 
                    DateTime fechaNacimiento, string contrasena)
@@ -28,7 +30,7 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         FechaNacimiento = fechaNacimiento;
-        Contrasena = contrasena;
+        Contrasena = HashearContrasena(contrasena);
         Admin = esAdmin;
     }
     
@@ -70,7 +72,7 @@ public class Usuario
     {
         ValidarLongitudContrasena(contrasena);
         ValidarRequisitoContrasena(contrasena);
-        Contrasena = contrasena;
+        Contrasena = HashearContrasena(contrasena);
     }
 
     public void DarAdmin()
@@ -87,7 +89,7 @@ public class Usuario
     {
         ValidarLongitudContrasena(nuevaContrasena);
         ValidarRequisitoContrasena(nuevaContrasena);
-        Contrasena = nuevaContrasena;
+        Contrasena = HashearContrasena(nuevaContrasena);
     }
 
     public void ModificarNombre(string nuevoNombre)
@@ -112,6 +114,7 @@ public class Usuario
     {
         Admin = esAdmin;
     }
+    
     public void AgregarNotificacion(Notificacion notificacion)
     {
         if (notificacion == null)
@@ -123,6 +126,12 @@ public class Usuario
     public List<Notificacion> ObtenerNotificaciones()
     {
         return _notificaciones.ToList();
+    }
+
+    public List<Notificacion> Notificaciones
+    {
+        get { return _notificaciones; }
+        set { _notificaciones = value; }
     }
 
     public List<Notificacion> ObtenerNotificacionesNoLeidas()
@@ -138,7 +147,30 @@ public class Usuario
     
     public bool VerificarContrasena(string contrasena)
     {
-        return Contrasena == contrasena;
+        if (string.IsNullOrWhiteSpace(contrasena))
+            return false;
+            
+        try
+        {
+            return BCrypt.Net.BCrypt.Verify(contrasena, Contrasena);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+    
+    private string HashearContrasena(string contrasena)
+    {
+        return BCrypt.Net.BCrypt.HashPassword(contrasena, 12);
+    }
+    
+    internal void EstablecerHashContrasena(string hashContrasena)
+    {
+        if (string.IsNullOrWhiteSpace(hashContrasena))
+            throw new ArgumentException("El hash de contraseña no puede estar vacío.");
+            
+        Contrasena = hashContrasena;
     }
 
     public override bool Equals(object obj)

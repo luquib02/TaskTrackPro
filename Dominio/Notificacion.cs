@@ -5,17 +5,22 @@ namespace Dominio;
 public class Notificacion
 {
     public int idNotificacion { get; set; }
+    public int idUsuario { get; set; }
     private string? _mensaje;
-    private bool _estado;        //false = no leido
+    private bool _estadoLectura;
     private DateTime _fecha;
 
+    public Notificacion()
+    {
+        _estadoLectura = false;
+    }
     public Notificacion(string mensaje, DateTime fecha)
     {
         EstablecerMensaje(mensaje);
         Estado = false;
         EstablecerFecha(fecha);
     }
-    
+    public virtual Usuario Usuario { get; set; } 
     public string Mensaje
     {
         get => _mensaje;
@@ -38,8 +43,8 @@ public class Notificacion
     }
     public bool Estado
     {
-        get => _estado;
-        private set => _estado = value;
+        get => _estadoLectura;
+        private set => _estadoLectura = value;
     }
     public void ActualizarEstado()
     {

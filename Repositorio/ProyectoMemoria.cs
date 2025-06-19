@@ -1,84 +1,389 @@
 using Dominio;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repositorio
 {
     public class ProyectoMemoria
     {
-        private List<Proyecto> _proyectos;
+        private readonly IDbContextFactory<SqlContext> _contextFactory;
 
-        public ProyectoMemoria()
+        public ProyectoMemoria(IDbContextFactory<SqlContext> contextFactory)
         {
-            _proyectos = new List<Proyecto>();
+            _contextFactory = contextFactory;
         }
 
-        public Proyecto Agregar(Proyecto proyecto)
-        {
-            int nuevoId = _proyectos.Count > 0 
-                ? _proyectos.Max(p => p.IdProyecto) + 1 
-                : 1;
+       public Proyecto Agregar(Proyecto proyecto)
+       {
+            using var contexto = _contextFactory.CreateDbContext();
             
-            proyecto.IdProyecto = nuevoId;
-            _proyectos.Add(proyecto);
+            
+            if (proyecto == null)
+                throw new ArgumentNullException(nameof(proyecto));
+            
+            if (proyecto.Roles?.Manager == null)
+                throw new InvalidOperationException("El proyecto debe tener un manager asignado.");
+            
+        
+            var managerRastreado = contexto.Usuarios.Find(proyecto.Roles.Manager.Id);
+            if (managerRastreado == null)
+                throw new InvalidOperationException($"El usuario manager con ID {proyecto.Roles.Manager.Id} no existe.");
+            
+            proyecto.Roles.Manager = managerRastreado;
+            
+            if (proyecto.Roles.Lider != null)
+            {
+                var liderRastreado = contexto.Usuarios.Find(proyecto.Roles.Lider.Id);
+                if (liderRastreado == null)
+                    throw new InvalidOperationException($"El usuario líder con ID {proyecto.Roles.Lider.Id} no existe.");
+                
+                proyecto.Roles.AgregarLider(liderRastreado);
+            }
+            
+            if (proyecto.Roles.MiembrosNavegacion?.Any() == true)
+            {
+                var miembrosRastreados = new List<Usuario>();
+                foreach (var miembro in proyecto.Roles.MiembrosNavegacion.ToList())
+                {
+                    var miembroRastreado = contexto.Usuarios.Find(miembro.Id);
+                    if (miembroRastreado != null)
+                    {
+                        miembrosRastreados.Add(miembroRastreado);
+                    }
+                }
+                
+                proyecto.Roles.MiembrosNavegacion.Clear();
+                foreach (var miembro in miembrosRastreados)
+                {
+                    proyecto.Roles.MiembrosNavegacion.Add(miembro);
+                }
+            }
+            
+            contexto.Proyectos.Add(proyecto);
+            
+            contexto.SaveChanges();
             
             return proyecto;
         }
-
-        public Proyecto ObtenerPorId(int id)
+       
+        public Usuario? MiembroEnBd(Usuario usuario)
         {
-            return _proyectos.FirstOrDefault(p => p.IdProyecto == id);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Find(usuario.Id);
+        }
+        
+        public bool QuitarMiembrosDirecto(int proyectoId, List<int> idsUsuariosAQuitar)
+        {
+            try
+            {
+                using var contexto = _contextFactory.CreateDbContext();
+                
+                var proyecto = contexto.Proyectos
+                    .Include(p => p.Roles)
+                    .ThenInclude(r => r.MiembrosNavegacion)
+                    .FirstOrDefault(p => p.IdProyecto == proyectoId);
+        
+                if (proyecto?.Roles == null)
+                    return false;
+                
+                var miembrosARemover = proyecto.Roles.MiembrosNavegacion
+                    .Where(m => idsUsuariosAQuitar.Contains(m.Id))
+                    .ToList();
+                
+                foreach (var miembro in miembrosARemover)
+                {
+                    proyecto.Roles.MiembrosNavegacion.Remove(miembro);
+                }
+        
+                contexto.SaveChanges();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error quitando miembros: {ex.Message}");
+                return false;
+            }
+        }
+        
+        public Proyecto? ObtenerPorId(int id)
+        {
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Proyectos
+                .Include(p => p.Roles)
+                .ThenInclude(r => r.Manager)
+                .Include(p => p.Roles)
+                .ThenInclude(r => r.Lider)
+                .Include(p => p.Roles)
+                .ThenInclude(r => r.MiembrosNavegacion)
+                .Include(p => p.Tareas)
+                .ThenInclude(t => t.RecursosAsignadosNavegacion)
+                .Include(p => p.Tareas)
+                .ThenInclude(t => t.DependenciasNavegacion)
+                .FirstOrDefault(p => p.IdProyecto == id);
         }
 
         public List<Proyecto> ObtenerTodos()
         {
-            return _proyectos.ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Proyectos
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Manager)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Lider)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.MiembrosNavegacion)
+                .Include(p => p.Tareas)
+                .ToList();
         }
 
+        
+        
         public List<Proyecto> ObtenerPorAdministrador(int administradorId)
         {
-            return _proyectos.Where(p => p.Roles.Manager.Id == administradorId).ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Proyectos
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Manager)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Lider)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.MiembrosNavegacion)
+                .Include(p => p.Tareas)
+                .Where(p => p.Roles.Manager.Id == administradorId)
+                .ToList();
         }
-
+        
         public List<Proyecto> ObtenerPorMiembro(int miembroId)
         {
-            return _proyectos.Where(p => p.Roles.Miembros.Any(miembro => miembro.Id == miembroId)).ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Proyectos
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Manager)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Lider)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.MiembrosNavegacion)
+                .Include(p => p.Tareas)
+                .Where(p => p.Roles.MiembrosNavegacion.Any(miembro => miembro.Id == miembroId))
+                .ToList();
+        }
+        
+        public List<Proyecto> ObtenerPorLider(int liderId)
+        {
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Proyectos
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Manager)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.Lider)
+                .Include(p => p.Roles)
+                    .ThenInclude(r => r.MiembrosNavegacion)
+                .Include(p => p.Tareas)
+                .Where(p => p.Roles.Lider != null && p.Roles.Lider.Id == liderId)
+                .ToList();
         }
 
         public bool Actualizar(Proyecto proyectoActualizado)
+{
+    try
+    {
+        using var contexto = _contextFactory.CreateDbContext();
+        
+        // Obtener el proyecto existente con todas sus relaciones
+        var proyectoExistente = contexto.Proyectos
+            .Include(p => p.Roles)
+                .ThenInclude(r => r.Manager)
+            .Include(p => p.Roles)
+                .ThenInclude(r => r.Lider)
+            .Include(p => p.Roles)
+                .ThenInclude(r => r.MiembrosNavegacion)
+            .Include(p => p.Tareas)
+                .ThenInclude(t => t.RecursosAsignadosNavegacion)
+            .Include(p => p.Tareas)
+                .ThenInclude(t => t.DependenciasNavegacion)
+            .FirstOrDefault(p => p.IdProyecto == proyectoActualizado.IdProyecto);
+        
+        if (proyectoExistente == null)
         {
-            var indice = _proyectos.FindIndex(p => p.IdProyecto == proyectoActualizado.IdProyecto);
-            
-            if (indice == -1)
+            return false;
+        }
+        
+        // Actualizar propiedades escalares del proyecto
+        contexto.Entry(proyectoExistente).CurrentValues.SetValues(proyectoActualizado);
+        
+        // Actualizar Roles si existe
+        if (proyectoActualizado.Roles != null && proyectoExistente.Roles != null)
+        {
+            // Actualizar el Manager si cambió
+            if (proyectoActualizado.Roles.Manager != null)
             {
-                return false;
+                var nuevoManager = contexto.Usuarios.Find(proyectoActualizado.Roles.Manager.Id);
+                if (nuevoManager != null)
+                {
+                    proyectoExistente.Roles.Manager = nuevoManager;
+                }
             }
             
-            _proyectos[indice] = proyectoActualizado;
-            return true;
+            // Actualizar el Líder
+            if (proyectoActualizado.Roles.Lider != null)
+            {
+                var nuevoLider = contexto.Usuarios.Find(proyectoActualizado.Roles.Lider.Id);
+                if (nuevoLider != null)
+                {
+                    proyectoExistente.Roles.AgregarLider(nuevoLider);
+                }
+            }
+            else
+            {
+                // Si no hay líder, quitarlo
+                proyectoExistente.Roles.QuitarLider();
+            }
+            
+            // IMPORTANTE: NO limpiar la colección existente, solo sincronizar
+            // Obtener IDs actuales y nuevos
+            var idsActuales = proyectoExistente.Roles.MiembrosNavegacion.Select(m => m.Id).ToList();
+            var idsNuevos = proyectoActualizado.Roles.MiembrosNavegacion.Select(m => m.Id).ToList();
+            
+            // Remover miembros que ya no están
+            var idsARemover = idsActuales.Except(idsNuevos).ToList();
+            var miembrosARemover = proyectoExistente.Roles.MiembrosNavegacion
+                .Where(m => idsARemover.Contains(m.Id))
+                .ToList();
+            
+            foreach (var miembro in miembrosARemover)
+            {
+                proyectoExistente.Roles.MiembrosNavegacion.Remove(miembro);
+            }
+            
+            // Agregar nuevos miembros
+            var idsAAgregar = idsNuevos.Except(idsActuales).ToList();
+            foreach (var id in idsAAgregar)
+            {
+                var miembroRastreado = contexto.Usuarios.Find(id);
+                if (miembroRastreado != null)
+                {
+                    proyectoExistente.Roles.MiembrosNavegacion.Add(miembroRastreado);
+                }
+            }
         }
-
+        
+        // Actualizar Tareas (el resto del código permanece igual)
+        if (proyectoActualizado.Tareas != null)
+        {
+            // Eliminar tareas que ya no están
+                    var tareasAEliminar = proyectoExistente.Tareas
+                        .Where(t => !proyectoActualizado.Tareas.Any(ta => ta.Id == t.Id))
+                        .ToList();
+                    
+                    foreach (var tarea in tareasAEliminar)
+                    {
+                        proyectoExistente.Tareas.Remove(tarea);
+                    }
+                    
+                    // Actualizar o agregar tareas
+                    foreach (var tareaActualizada in proyectoActualizado.Tareas)
+                    {
+                        var tareaExistente = proyectoExistente.Tareas
+                            .FirstOrDefault(t => t.Id == tareaActualizada.Id);
+                        
+                        if (tareaExistente != null)
+                        {
+                            // Actualizar propiedades de la tarea existente
+                            contexto.Entry(tareaExistente).CurrentValues.SetValues(tareaActualizada);
+                            
+                            // Actualizar recursos asignados
+                            tareaExistente.RecursosAsignadosNavegacion.Clear();
+                            foreach (var recurso in tareaActualizada.RecursosAsignadosNavegacion)
+                            {
+                                var recursoRastreado = contexto.Recursos.Find(recurso.IdRecurso);
+                                if (recursoRastreado != null)
+                                {
+                                    tareaExistente.RecursosAsignadosNavegacion.Add(recursoRastreado);
+                                }
+                            }
+                            
+                            // Actualizar dependencias
+                            tareaExistente.DependenciasNavegacion.Clear();
+                            foreach (var dependencia in tareaActualizada.DependenciasNavegacion)
+                            {
+                                var dependenciaRastreada = proyectoExistente.Tareas
+                                    .FirstOrDefault(t => t.Id == dependencia.Id);
+                                if (dependenciaRastreada != null)
+                                {
+                                    tareaExistente.DependenciasNavegacion.Add(dependenciaRastreada);
+                                }
+                            }
+                        }
+                        else if (tareaActualizada.Id == 0)
+                        {
+                            // Es una tarea nueva
+                            tareaActualizada.ProyectoId = proyectoExistente.IdProyecto;
+                            proyectoExistente.Tareas.Add(tareaActualizada);
+                        }
+                    }
+        }
+        
+        contexto.SaveChanges();
+        return true;
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error actualizando proyecto: {ex.Message}");
+        Console.WriteLine($"StackTrace: {ex.StackTrace}");
+        return false;
+    }
+}
+        
         public bool Eliminar(int id)
         {
-            var proyecto = _proyectos.FirstOrDefault(p => p.IdProyecto == id);
-            
-            if (proyecto == null)
+            try
+            {
+                using var contexto = _contextFactory.CreateDbContext();
+                var proyecto = contexto.Proyectos
+                    .Include(p => p.Roles)
+                    .Include(p => p.Tareas)
+                        .ThenInclude(t => t.RecursosAsignadosNavegacion)
+                    .FirstOrDefault(p => p.IdProyecto == id);
+                
+                if (proyecto == null)
+                {
+                    return false;
+                }
+                
+                // EF se encarga de eliminar las entidades relacionadas en cascada
+                contexto.Proyectos.Remove(proyecto);
+                contexto.SaveChanges();
+                
+                return true;
+            }
+            catch
             {
                 return false;
             }
-            
-            return _proyectos.Remove(proyecto);
         }
 
         public bool AgregarTareaAProyecto(int proyectoId, Tarea tarea)
         {
-            var proyecto = ObtenerPorId(proyectoId);
-            
-            if (proyecto == null)
+            try
+            {
+                using var contexto = _contextFactory.CreateDbContext();
+                var proyecto = contexto.Proyectos
+                    .Include(p => p.Tareas)
+                    .FirstOrDefault(p => p.IdProyecto == proyectoId);
+                
+                if (proyecto == null)
+                {
+                    return false;
+                }
+                
+                proyecto.agregarTarea(tarea);
+                contexto.SaveChanges();
+                
+                return true;
+            }
+            catch
             {
                 return false;
             }
-            
-            proyecto.agregarTarea(tarea);
-            return true;
         }
     }
 }

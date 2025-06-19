@@ -1,77 +1,79 @@
 using Dominio;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repositorio
 {
     public class RecursoMemoria
     {
-        private List<Recurso> _recursos;
+        private readonly IDbContextFactory<SqlContext> _contextFactory;
 
-        public RecursoMemoria()
+        public RecursoMemoria(IDbContextFactory<SqlContext> contextFactory)
         {
-            _recursos = new List<Recurso>();
+            _contextFactory = contextFactory;
         }
 
         public Recurso Agregar(Recurso recurso)
         {
-            int nuevoId = _recursos.Count > 0 
-                ? _recursos.Max(r => r.IdRecurso) + 1 
-                : 1;
-            
-            recurso.IdRecurso = nuevoId;
-            _recursos.Add(recurso);
-            
+            using var contexto = _contextFactory.CreateDbContext();
+            contexto.Recursos.Add(recurso);
+            contexto.SaveChanges();
             return recurso;
         }
 
-        public Recurso ObtenerPorId(int id)
+        public Recurso? ObtenerPorId(int id)
         {
-            return _recursos.FirstOrDefault(r => r.IdRecurso == id);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Recursos.Find(id);
         }
 
         public List<Recurso> ObtenerTodos()
         {
-            return _recursos.ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Recursos.ToList();
         }
 
         public List<Recurso> ObtenerPorTipo(TipoRecurso tipo)
         {
-            return _recursos.Where(r => r.Tipo == tipo).ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Recursos
+                .Where(r => r.Tipo == tipo)
+                .ToList();
         }
 
         public bool Actualizar(Recurso recursoActualizado)
         {
-            var indice = _recursos.FindIndex(r => r.IdRecurso == recursoActualizado.IdRecurso);
-            
-            if (indice == -1)
+            try
+            {
+                using var contexto = _contextFactory.CreateDbContext();
+                contexto.Recursos.Update(recursoActualizado);
+                contexto.SaveChanges();
+                return true;
+            }
+            catch
             {
                 return false;
             }
-            
-            _recursos[indice] = recursoActualizado;
-            return true;
         }
 
         public bool Eliminar(int id)
         {
-            var recurso = _recursos.FirstOrDefault(r => r.IdRecurso == id);
-            
-            if (recurso == null)
-            {
-                return false;
-            }
-            
-            return _recursos.Remove(recurso);
+            using var contexto = _contextFactory.CreateDbContext();
+            var recurso = contexto.Recursos.Find(id);
+            if (recurso == null) return false;
+
+            contexto.Recursos.Remove(recurso);
+            contexto.SaveChanges();
+            return true;
         }
 
         public List<Recurso> BuscarPorNombre(string nombre)
         {
             if (string.IsNullOrEmpty(nombre))
-            {
                 return new List<Recurso>();
-            }
 
-            return _recursos
-                .Where(r => r.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase))
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Recursos
+                .Where(r => r.Nombre.Contains(nombre))
                 .ToList();
         }
     }

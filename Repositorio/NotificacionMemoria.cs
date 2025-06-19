@@ -1,65 +1,59 @@
 using Dominio;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repositorio
 {
     public class NotificacionMemoria
     {
-        private List<Notificacion> _notificaciones;
-        private Dictionary<int, List<int>> _notificacionesPorUsuario; 
+        private readonly IDbContextFactory<SqlContext> _contextFactory;
 
-        public NotificacionMemoria()
+        public NotificacionMemoria(IDbContextFactory<SqlContext> contextFactory)
         {
-            _notificaciones = new List<Notificacion>();
-            _notificacionesPorUsuario = new Dictionary<int, List<int>>();
+            _contextFactory = contextFactory;
         }
 
         public Notificacion Agregar(Notificacion notificacion, int usuarioId)
         {
-            int nuevoId = _notificaciones.Count > 0 
-                ? _notificaciones.Max(n => n.idNotificacion) + 1 
-                : 1;
-            
-            notificacion.idNotificacion = nuevoId;
-            _notificaciones.Add(notificacion);
-            if (!_notificacionesPorUsuario.ContainsKey(usuarioId))
-            {
-                _notificacionesPorUsuario[usuarioId] = new List<int>();
-            }
-            
-            _notificacionesPorUsuario[usuarioId].Add(nuevoId);
+            using var contexto = _contextFactory.CreateDbContext();
+            notificacion.idUsuario = usuarioId;
+            contexto.Notificaciones.Add(notificacion);
+            contexto.SaveChanges();
             
             return notificacion;
         }
 
-        public Notificacion ObtenerPorId(int id)
+        public Notificacion? ObtenerPorId(int id)
         {
-            return _notificaciones.FirstOrDefault(n => n.idNotificacion == id);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Notificaciones
+                .Include(n => n.Usuario)
+                .FirstOrDefault(n => n.idNotificacion == id);
         }
 
         public List<Notificacion> ObtenerPorUsuario(int usuarioId)
         {
-            if (!_notificacionesPorUsuario.ContainsKey(usuarioId))
-            {
-                return new List<Notificacion>();
-            }
-
-            var idsNotificaciones = _notificacionesPorUsuario[usuarioId];
-            return _notificaciones
-                .Where(n => idsNotificaciones.Contains(n.idNotificacion))
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Notificaciones
+                .Include(n => n.Usuario)
+                .Where(n => n.idUsuario == usuarioId)
                 .OrderByDescending(n => n.Fecha)
                 .ToList();
         }
 
         public List<Notificacion> ObtenerNoLeidasPorUsuario(int usuarioId)
         {
-            return ObtenerPorUsuario(usuarioId)
-                .Where(n => !n.Estado)
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Notificaciones
+                .Include(n => n.Usuario)
+                .Where(n => n.idUsuario == usuarioId && !n.Estado)
+                .OrderByDescending(n => n.Fecha)
                 .ToList();
         }
 
         public bool MarcarComoLeida(int notificacionId)
         {
-            var notificacion = ObtenerPorId(notificacionId);
+            using var contexto = _contextFactory.CreateDbContext();
+            var notificacion = contexto.Notificaciones.Find(notificacionId);
             
             if (notificacion == null)
             {
@@ -67,48 +61,42 @@ namespace Repositorio
             }
             
             notificacion.ActualizarEstado();
+            contexto.SaveChanges();
             return true;
         }
 
         public bool Eliminar(int notificacionId)
         {
-            var notificacion = _notificaciones.FirstOrDefault(n => n.idNotificacion == notificacionId);
+            using var contexto = _contextFactory.CreateDbContext();
+            var notificacion = contexto.Notificaciones.Find(notificacionId);
             
             if (notificacion == null)
             {
                 return false;
             }
             
-            _notificaciones.Remove(notificacion);
-            
-            foreach (var kvp in _notificacionesPorUsuario)
-            {
-                kvp.Value.Remove(notificacionId);
-            }
+            contexto.Notificaciones.Remove(notificacion);
+            contexto.SaveChanges();
             
             return true;
         }
 
         public void EliminarTodasPorUsuario(int usuarioId)
         {
-            if (!_notificacionesPorUsuario.ContainsKey(usuarioId))
-            {
-                return;
-            }
-
-            var idsAEliminar = _notificacionesPorUsuario[usuarioId].ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            var notificaciones = contexto.Notificaciones
+                .Where(n => n.idUsuario == usuarioId)
+                .ToList();
             
-            foreach (var id in idsAEliminar)
-            {
-                Eliminar(id);
-            }
-            
-            _notificacionesPorUsuario.Remove(usuarioId);
+            contexto.Notificaciones.RemoveRange(notificaciones);
+            contexto.SaveChanges();
         }
 
         public int ContarNoLeidasPorUsuario(int usuarioId)
         {
-            return ObtenerNoLeidasPorUsuario(usuarioId).Count;
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Notificaciones
+                .Count(n => n.idUsuario == usuarioId && !n.Estado);
         }
     }
 }

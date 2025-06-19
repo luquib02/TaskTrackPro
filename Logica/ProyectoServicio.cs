@@ -7,56 +7,119 @@ namespace Logica
     {
         private readonly ProyectoMemoria _proyectoRepo;
         private readonly UsuarioServicio _usuarioServicio;
+        private readonly UsuarioMemoria _usuarioRepo;
         
-        public ProyectoServicio(ProyectoMemoria proyectoRepo, UsuarioServicio usuarioServicio)
+        public ProyectoServicio(ProyectoMemoria proyectoRepo, UsuarioMemoria usuarioRepo, UsuarioServicio usuarioServicio)
         {
             _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _usuarioRepo = usuarioRepo ?? throw new ArgumentNullException(nameof(usuarioRepo));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
         }
         
         public Proyecto CrearProyecto(string nombre, string descripcion, DateTime fechaInicio,
-            DateTime fechaFin, List<Usuario> miembros = null)
+            DateTime fechaFin, List<Usuario> miembros = null, Usuario lider = null)
         {
-            ValidarUsuarioLogueado();
+            if (string.IsNullOrWhiteSpace(nombre))
+                throw new ArgumentException("El nombre del proyecto no puede estar vacío.");
+    
+            if (string.IsNullOrWhiteSpace(descripcion))
+                throw new ArgumentException("La descripción del proyecto no puede estar vacía.");
+            
+            if (fechaInicio.Date < DateTime.Today)
+                throw new ArgumentException("La fecha de inicio no puede ser anterior a la fecha actual.");
+    
+            if (fechaFin <= fechaInicio)
+                throw new ArgumentException("La fecha de fin debe ser posterior a la fecha de inicio.");
+    
+            if (fechaFin.Date <= DateTime.Today)
+                throw new ArgumentException("La fecha de fin debe ser posterior a la fecha actual.");
+            
+            var usuarioManager = _usuarioRepo.ObtenerPorId(_usuarioServicio.UsuarioLogueado.Id);
+
+            if (usuarioManager == null)
+            {
+                throw new InvalidOperationException($"El usuario con ID {_usuarioServicio.UsuarioLogueado.Id} no existe en la base de datos.");
+            }
             
             var nuevoProyecto = new Proyecto();
             nuevoProyecto.ModificarNombre(nombre);
             nuevoProyecto.ModificarDescripcion(descripcion);
             nuevoProyecto.ModificarFechaInicio(fechaInicio);
             nuevoProyecto.ModificarFechaFin(fechaFin);
+        
+            var roles = new Roles(usuarioManager);
             
-            // Establecer roles - el creador es el administrador del proyecto
-            var roles = new Roles(_usuarioServicio.UsuarioLogueado);
+            if (lider != null)
+            {
+                var liderRastreado = _usuarioRepo.ObtenerPorId(lider.Id);
+                if (liderRastreado == null)
+                    throw new InvalidOperationException($"El usuario líder con ID {lider.Id} no existe.");
+                
+                roles.AgregarLider(liderRastreado);
+                
+                if (liderRastreado.Id != usuarioManager.Id)
+                {
+                    roles.AgregarMiembro(new List<Usuario> { liderRastreado });
+                }
+            }
+
             if (miembros != null && miembros.Any())
             {
-                roles.AgregarMiembro(miembros);
+                var miembrosValidados = new List<Usuario>();
+                foreach (var miembro in miembros)
+                {
+                    var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
+                    if (miembroEnBd != null && miembroEnBd.Id != usuarioManager.Id)
+                    {
+                        miembrosValidados.Add(miembroEnBd);
+                    }
+                }
+        
+                if (miembrosValidados.Any())
+                {
+                    roles.AgregarMiembro(miembrosValidados);
+                }
             }
+
             nuevoProyecto.Roles = roles;
-            
             return _proyectoRepo.Agregar(nuevoProyecto);
         }
+
         
         public void ActualizarProyecto(int proyectoId, string nombre, string descripcion,
             DateTime fechaInicio, DateTime fechaFin)
         {
             ValidarUsuarioLogueado();
-            
+    
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
             
+            if (proyecto.FechaInicio > DateTime.Today && fechaInicio.Date < DateTime.Today)
+            {
+                throw new ArgumentException("No se puede cambiar la fecha de inicio a una fecha pasada para un proyecto que aún no ha comenzado.");
+            }
+    
+            if (fechaFin <= fechaInicio)
+            {
+                throw new ArgumentException("La fecha de fin debe ser posterior a la fecha de inicio.");
+            }
+            
+            if (fechaInicio <= DateTime.Today && fechaFin.Date < DateTime.Today)
+            {
+                throw new ArgumentException("La fecha de fin no puede ser anterior a la fecha actual para un proyecto activo.");
+            }
+    
             proyecto.ModificarNombre(nombre);
             proyecto.ModificarDescripcion(descripcion);
             proyecto.ModificarFechaInicio(fechaInicio);
             proyecto.ModificarFechaFin(fechaFin);
-            
+    
             _proyectoRepo.Actualizar(proyecto);
         }
         
         public void EliminarProyecto(int proyectoId)
         {
             ValidarUsuarioLogueado();
-            
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
             if (!_proyectoRepo.Eliminar(proyectoId))
                 throw new InvalidOperationException("No se pudo eliminar el proyecto.");
         }
@@ -79,6 +142,9 @@ namespace Logica
             proyectos.AddRange(_proyectoRepo.ObtenerPorMiembro(usuario.Id)
                 .Where(p => !proyectos.Any(proj => proj.IdProyecto == p.IdProyecto)));
             
+            proyectos.AddRange(_proyectoRepo.ObtenerPorLider(usuario.Id)
+                .Where(p => !proyectos.Any(proj => proj.IdProyecto == p.IdProyecto)));
+            
             return proyectos;
         }
         
@@ -92,32 +158,105 @@ namespace Logica
             return _proyectoRepo.ObtenerTodos();
         }
         
+
         public void AgregarMiembros(int proyectoId, List<Usuario> nuevosmiembros)
         {
             ValidarUsuarioLogueado();
-            
+
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
+
             if (nuevosmiembros == null || !nuevosmiembros.Any())
                 throw new ArgumentException("La lista de miembros no puede estar vacía.");
-                
-            proyecto.Roles.AgregarMiembro(nuevosmiembros);
-            _proyectoRepo.Actualizar(proyecto);
+            
+            var miembrosRastreados = new List<Usuario>();
+            foreach (var miembro in nuevosmiembros)
+            {
+                var miembroEnBd = _usuarioRepo.ObtenerPorId(miembro.Id);
+                if (miembroEnBd != null)
+                {
+                    miembrosRastreados.Add(miembroEnBd);
+                }
+            }
+
+            if (miembrosRastreados.Any())
+            {
+                proyecto.Roles.AgregarMiembro(miembrosRastreados);
+                _proyectoRepo.Actualizar(proyecto);
+            }
         }
         
         public void QuitarMiembros(int proyectoId, List<Usuario> miembrosAQuitar)
         {
             ValidarUsuarioLogueado();
             
-            var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
             if (miembrosAQuitar == null || !miembrosAQuitar.Any())
                 throw new ArgumentException("La lista de miembros a quitar no puede estar vacía.");
-                
-            proyecto.Roles.QuitarMiembros(miembrosAQuitar);
+            
+            var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
+            
+            var managerId = proyecto.Roles?.Manager?.Id ?? 0;
+            var idsAQuitar = miembrosAQuitar.Select(m => m.Id).ToList();
+            
+            if (idsAQuitar.Contains(managerId))
+            {
+                throw new InvalidOperationException("No se puede quitar al manager del proyecto. Debe cambiar el manager primero.");
+            }
+            
+            var liderId = proyecto.Roles?.Lider?.Id ?? 0;
+            if (liderId != 0 && idsAQuitar.Contains(liderId))
+            {
+                throw new InvalidOperationException("No se puede quitar al líder del proyecto. Debe cambiar o quitar el líder primero.");
+            }
+            
+            var miembrosActuales = proyecto.Roles.MiembrosNavegacion.Select(m => m.Id).ToList();
+            var idsValidosAQuitar = idsAQuitar.Where(id => miembrosActuales.Contains(id)).ToList();
+            
+            if (!idsValidosAQuitar.Any())
+            {
+                throw new InvalidOperationException("Ninguno de los usuarios especificados es miembro del proyecto.");
+            }
+
+            var nuevosMiembros = proyecto.Roles.MiembrosNavegacion
+                .Where(m => !idsValidosAQuitar.Contains(m.Id))
+                .ToList();
+            
+            proyecto.Roles.MiembrosNavegacion.Clear();
+            foreach (var miembro in nuevosMiembros)
+            {
+                proyecto.Roles.MiembrosNavegacion.Add(miembro);
+            }
+            
             _proyectoRepo.Actualizar(proyecto);
+            
         }
         
+        public void QuitarMiembro(int proyectoId, int usuarioId)
+        {
+            ValidarUsuarioLogueado();
+            
+            var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
+            
+            if (proyecto.Roles?.Manager?.Id == usuarioId)
+            {
+                throw new InvalidOperationException("No se puede quitar al manager del proyecto. Debe cambiar el manager primero.");
+            }
+            
+            if (proyecto.Roles?.Lider?.Id == usuarioId)
+            {
+                throw new InvalidOperationException("No se puede quitar al líder del proyecto. Debe cambiar o quitar el líder primero.");
+            }
+            
+            var miembroAQuitar = proyecto.Roles.MiembrosNavegacion.FirstOrDefault(m => m.Id == usuarioId);
+            
+            if (miembroAQuitar == null)
+            {
+                throw new InvalidOperationException("El usuario no es miembro del proyecto.");
+            }
+            
+            proyecto.Roles.MiembrosNavegacion.Remove(miembroAQuitar);
+            _proyectoRepo.Actualizar(proyecto);
+        }
+                
         public void CambiarAdministrador(int proyectoId, Usuario nuevoAdministrador)
         {
             ValidarUsuarioLogueado();
@@ -130,32 +269,69 @@ namespace Logica
             proyecto.Roles.EstablecerProjectManager(nuevoAdministrador);
             _proyectoRepo.Actualizar(proyecto);
         }
-        
-        public void AgregarTarea(int proyectoId, Tarea tarea)
+
+        public void AsignarLider(int proyectoId, Usuario nuevoLider)
         {
             ValidarUsuarioLogueado();
+            var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
+            if (nuevoLider == null)
+            {
+                throw new ArgumentException("El nuevo líder no puede ser nulo.");
+            }
             
+            var liderRastreado = _usuarioRepo.ObtenerPorId(nuevoLider.Id);
+            if (liderRastreado == null)
+            {
+                throw new InvalidOperationException($"El usuario con ID {nuevoLider.Id} no existe.");
+            }
+            
+            proyecto.Roles.AgregarLider(liderRastreado);
+            
+            if (!proyecto.Roles.MiembrosNavegacion.Any(m => m.Id == liderRastreado.Id))
+            {
+                proyecto.Roles.AgregarMiembro(new List<Usuario> { liderRastreado });
+            }
+            
+            _proyectoRepo.Actualizar(proyecto);
+        }
+        
+        public void QuitarLider(int proyectoId)
+        {
+            ValidarUsuarioLogueado();
             var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
             
+            if (proyecto.Roles.Lider == null)
+            {
+                throw new InvalidOperationException("El proyecto no tiene un líder asignado.");
+            }
+            
+            proyecto.Roles.QuitarLider();
+            _proyectoRepo.Actualizar(proyecto);
+        }
+        
+        public Tarea AgregarTarea(int proyectoId, Tarea tarea)
+        {
+            ValidarUsuarioLogueado();
+    
+            var proyecto = ObtenerProyectoConPermisoTareas(proyectoId);
+    
             if (tarea == null)
                 throw new ArgumentException("La tarea no puede ser nula.");
-                
+            
+            tarea.ProyectoId = proyectoId;
+    
             proyecto.agregarTarea(tarea);
             _proyectoRepo.Actualizar(proyecto);
+            
+            proyecto = _proyectoRepo.ObtenerPorId(proyectoId);
+            
+            var tareaConId = proyecto.Tareas
+                .OrderByDescending(t => t.Id)
+                .FirstOrDefault(t => t.Titulo == tarea.Titulo && t.Descripcion == tarea.Descripcion);
+    
+            return tareaConId;
         }
         
-        public void QuitarTarea(int proyectoId, Tarea tarea)
-        {
-            ValidarUsuarioLogueado();
-            
-            var proyecto = ObtenerProyectoConPermiso(proyectoId, true);
-            
-            if (tarea == null)
-                throw new ArgumentException("La tarea no puede ser nula.");
-                
-            proyecto.quitarTarea(tarea);
-            _proyectoRepo.Actualizar(proyecto);
-        }
         
         public List<Tarea> ObtenerTareasProyecto(int proyectoId)
         {
@@ -165,7 +341,6 @@ namespace Logica
             return proyecto.Tareas;
         }
         
-        // Métodos helper
         private void ValidarUsuarioLogueado()
         {
             if (_usuarioServicio.UsuarioLogueado == null)
@@ -194,6 +369,24 @@ namespace Logica
                 if (!proyecto.PuedeLeer(usuario.Id))
                     throw new InvalidOperationException("No tiene permisos para ver este proyecto.");
             }
+            
+            return proyecto;
+        }
+        
+        private Proyecto ObtenerProyectoConPermisoTareas(int proyectoId)
+        {
+            var proyecto = _proyectoRepo.ObtenerPorId(proyectoId);
+            
+            if (proyecto == null)
+                throw new InvalidOperationException("Proyecto no encontrado.");
+                
+            var usuario = _usuarioServicio.UsuarioLogueado;
+            
+            if (usuario.Admin)
+                return proyecto;
+                
+            if (!proyecto.PuedeModificarTareas(usuario.Id))
+                throw new InvalidOperationException("No tiene permisos para modificar las tareas de este proyecto.");
             
             return proyecto;
         }

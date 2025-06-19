@@ -13,17 +13,24 @@
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Sistema/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Debug/net8.0/Dominio.assets.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/Dominio.csproj.nuget.g.props" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.model.nuget.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Dominio/obj/rider.project.restore.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfo.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.AssemblyInfoInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Debug/net8.0/Ejecutable.assets.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.dgspec.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/Ejecutable.csproj.nuget.g.props" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.assets.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.model.nuget.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/NotificacionServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/NotificacionServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/ProyectoServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/ProyectoServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/RecursoServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/RecursoServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/TareaServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/TareaServicioTest.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" beforeDir="false" afterPath="$PROJECT_DIR$/LogicaTest/UsuarioServicioTest.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/Ejecutable/obj/rider.project.restore.info" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,10 +40,17 @@
   <component name="DpaMonitoringSettings">
     <option name="firstShow" value="false" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="JavaScript File" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main-hotfix-test" />
+        <entry key="$PROJECT_DIR$" value="develop-FixVistaProyectoAdmin" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -50,29 +64,33 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/IngSoft-DA1/290790_310417_297560.git&quot;,
-    &quot;accountId&quot;: &quot;30a24651-c09a-4d0d-90d3-ac3d720e0bba&quot;
+    &quot;accountId&quot;: &quot;dfa4a3b8-7353-4db8-9d2d-e6e48897b576&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$USER_HOME$/AppData/Local/Symbols/src/dotnet/aspnetcore/009e1ccafde4086ea52999e878f6e7aa5a7c4ccf/src/Components/Components/src/ComponentBase.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/0f73968de5cdfe0aa57817b8dd2a3c5d1db615ba4ae4629a5af59bb6c8922/RemoteNavigationManager.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/7d81b2d4f22bee75e5438c707251ae43cb0974c207db91ffc159118c84b4eb9/ServiceProvider.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/45ada8c418664ff394ffd30455aab498c90910/4d/41b3133f/ICollection`1.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/6957a62d02f34d0db3f2e99ce485646d20ae38/50/0f90857d/SingleQueryingEnumerable`1.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/368712a51cc72794b906b8b77f4f3b13bc94182aa69ecb476e6e95b0564ca5/ClrPropertySetter.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/36f346b6c0454bc8a6afa7aed38119fe5bbffcc983298d9bfa4dbd5f49461f/Monitor.CoreCLR.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/413341ec7da6e42cb630e52ba9208edacb2e7267da1d9296f51628fcd35e81d9/SingleQueryingEnumerable.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/5555235f537c73bad3ed5397fa951468367fe360f4a1d75c13a4da898eaef3/Renderer.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/90df34c4a183263cb3c90f9ed4c5fff3233e437ecb369276f451d280eab3/AnyAll.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/98e55f96229516a539b837cd21310d18bc51039ebc76ff7c18ad578db4445/DbSetInitializer.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/a360c7589ee5ab6c7d46272e049ae4c2b1551db251193539f9ad85ccd7b15/ComponentState.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/b7208b3f72528d22781d25fde9a55271bdf2b5aade4f03b1324579a25493cd8/List.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/eec42b348aca8ff6b7b9e35fa211815c164be7994f977f8db210c838a23cf5/SqlServerHistoryRepository.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/fe1e66e174729fcc9f77713dd32602a59258866b1352c592572783d3dd3d029/IDbContextFactory.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/App.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Layout/NavMenu.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Pages/Home.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Ejecutable/Components/Pages/Login.razor" root0="FORCE_HIGHLIGHTING" root1="FORCE_HIGHLIGHTING" root2="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Ejecutable/Program.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Logica/NotificacionServicio.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Logica/SistemaServicio.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Logica/TareaServicio.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/tinch/RiderProjects/290790_310417_297560/Logica/UsuarioServicio.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Repositorio/UsuarioMemoria.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/RepositorioTest/Class1.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
@@ -89,20 +107,20 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
-    &quot;.NET Launch Settings Profile.Ejecutable: http.executor&quot;: &quot;Run&quot;,
-    &quot;.NET Launch Settings Profile.Ejecutable: https.executor&quot;: &quot;Run&quot;,
-    &quot;0624ce21-6fcd-4299-bbdd-dd8d60a46a4f.executor&quot;: &quot;Debug&quot;,
-    &quot;63558d6a-da34-4d1a-a13d-15d528efb1c0.executor&quot;: &quot;Debug&quot;,
+    &quot;.NET Launch Settings Profile.Ejecutable: IIS Express.executor&quot;: &quot;Run&quot;,
+    &quot;.NET Launch Settings Profile.Ejecutable: http.executor&quot;: &quot;Debug&quot;,
+    &quot;.NET Launch Settings Profile.Ejecutable: https.executor&quot;: &quot;Debug&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;cae3a02e-9ea8-46de-be29-153be76ea9cf.executor&quot;: &quot;Debug&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop-featureRecursosLimitados&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;configurable.tailwindcss&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;RiderUnitTestingPageId&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -118,6 +136,7 @@
       <option name="SHOW_IIS_EXPRESS_OUTPUT" value="0" />
       <option name="SEND_DEBUG_REQUEST" value="1" />
       <option name="ADDITIONAL_IIS_EXPRESS_ARGUMENTS" value="" />
+      <option name="RUNTIME_TYPE" value="coreclr" />
       <method v="2">
         <option name="Build" />
       </method>
@@ -174,7 +193,66 @@
       <workItem from="1745454134580" duration="1267000" />
       <workItem from="1746022407234" duration="8470000" />
       <workItem from="1746655009404" duration="2006000" />
+      <workItem from="1747092433943" duration="990000" />
+      <workItem from="1747093456221" duration="91000" />
+      <workItem from="1747093572608" duration="967000" />
+      <workItem from="1747244205820" duration="7013000" />
+      <workItem from="1747315106132" duration="5372000" />
+      <workItem from="1749643065752" duration="3641000" />
+      <workItem from="1749950214865" duration="3736000" />
+      <workItem from="1750172081230" duration="9187000" />
+      <workItem from="1750191089258" duration="1759000" />
+      <workItem from="1750268709321" duration="308000" />
     </task>
+    <task id="LOCAL-00001" summary="Merge con develop-encriptacionContraseña">
+      <option name="closed" value="true" />
+      <created>1749937543259</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1749937543259</updated>
+    </task>
+    <task id="LOCAL-00002" summary="VERDE: Implementación de código para Lider en Roles.cs&#10;REFACTORIZACIÓN: RolesTest estaba mal configurado su TestInitialize y no ejecutaba tests.">
+      <option name="closed" value="true" />
+      <created>1750173966157</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1750173966157</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Creo nueva rama desde un commit mas estable para solucionar el problema">
+      <option name="closed" value="true" />
+      <created>1750246993027</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1750246993027</updated>
+    </task>
+    <task id="LOCAL-00004" summary="implementacion completa de la exportacion.">
+      <option name="closed" value="true" />
+      <created>1750266542620</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1750266542620</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Se arregló problema: No se pueden asignar o modificar recursos a tarea existente">
+      <option name="closed" value="true" />
+      <created>1750267539464</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1750267539464</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Funcion implementada puntos: &#10;* Si dos o más tareas requieren simultáneamente un recurso que no tiene capacidad suficiente (por ejemplo, el mismo programador o la misma licencia de software), el sistema debe notificar un conflicto.&#10;* Cuando múltiples tareas utilizan un recurso en el mismo tiempo, el sistema debe reservar la disponibilidad del recurso ponderando la creación de la tarea. (p. Ej: Tarea A utiliza el recurso X 11/03/2025 al 12/03/2025, si otra tarea B lo necesita en el mismo periodo, el sistema debe asignarlo desde la fecha de fin del recurso A.&#10;Redistribuir los recursos si hay otros equivalentes disponibles.&#10;* Cuando la falta o indisponibilidad de un recurso impida el inicio de una tarea en su fecha más temprana, la tarea se retrasará y ello impactará el cálculo de su fecha de finalización.&#10;* Debe actualizarse la Ruta Crítica y las holguras si una tarea crítica se ve afectada por la indisponibilidad de un recurso.&#10;Panel de Recursos en el Proyecto&#10;* Se mostrará un panel que indique, por proyecto, la disponibilidad y el nivel de uso de cada recurso en fechas específicas.&#10;* De esta manera, los administradores podrán visualizar rápidamente posibles cuellos de botella o conflictos de asignación.">
+      <option name="closed" value="true" />
+      <created>1750278176529</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1750278176529</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -195,38 +273,21 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+    <MESSAGE value="Merge con develop-encriptacionContraseña" />
+    <MESSAGE value="VERDE: Implementación de código para Lider en Roles.cs&#10;REFACTORIZACIÓN: RolesTest estaba mal configurado su TestInitialize y no ejecutaba tests." />
+    <MESSAGE value="Creo nueva rama desde un commit mas estable para solucionar el problema" />
+    <MESSAGE value="implementacion completa de la exportacion." />
+    <MESSAGE value="Se arregló problema: No se pueden asignar o modificar recursos a tarea existente" />
+    <MESSAGE value="Funcion implementada puntos: &#10;* Si dos o más tareas requieren simultáneamente un recurso que no tiene capacidad suficiente (por ejemplo, el mismo programador o la misma licencia de software), el sistema debe notificar un conflicto.&#10;* Cuando múltiples tareas utilizan un recurso en el mismo tiempo, el sistema debe reservar la disponibilidad del recurso ponderando la creación de la tarea. (p. Ej: Tarea A utiliza el recurso X 11/03/2025 al 12/03/2025, si otra tarea B lo necesita en el mismo periodo, el sistema debe asignarlo desde la fecha de fin del recurso A.&#10;Redistribuir los recursos si hay otros equivalentes disponibles.&#10;* Cuando la falta o indisponibilidad de un recurso impida el inicio de una tarea en su fecha más temprana, la tarea se retrasará y ello impactará el cálculo de su fecha de finalización.&#10;* Debe actualizarse la Ruta Crítica y las holguras si una tarea crítica se ve afectada por la indisponibilidad de un recurso.&#10;Panel de Recursos en el Proyecto&#10;* Se mostrará un panel que indique, por proyecto, la disponibilidad y el nivel de uso de cada recurso en fechas específicas.&#10;* De esta manera, los administradores podrán visualizar rápidamente posibles cuellos de botella o conflictos de asignación." />
+    <option name="LAST_COMMIT_MESSAGE" value="Funcion implementada puntos: &#10;* Si dos o más tareas requieren simultáneamente un recurso que no tiene capacidad suficiente (por ejemplo, el mismo programador o la misma licencia de software), el sistema debe notificar un conflicto.&#10;* Cuando múltiples tareas utilizan un recurso en el mismo tiempo, el sistema debe reservar la disponibilidad del recurso ponderando la creación de la tarea. (p. Ej: Tarea A utiliza el recurso X 11/03/2025 al 12/03/2025, si otra tarea B lo necesita en el mismo periodo, el sistema debe asignarlo desde la fecha de fin del recurso A.&#10;Redistribuir los recursos si hay otros equivalentes disponibles.&#10;* Cuando la falta o indisponibilidad de un recurso impida el inicio de una tarea en su fecha más temprana, la tarea se retrasará y ello impactará el cálculo de su fecha de finalización.&#10;* Debe actualizarse la Ruta Crítica y las holguras si una tarea crítica se ve afectada por la indisponibilidad de un recurso.&#10;Panel de Recursos en el Proyecto&#10;* Se mostrará un panel que indique, por proyecto, la disponibilidad y el nivel de uso de cada recurso en fechas específicas.&#10;* De esta manera, los administradores podrán visualizar rápidamente posibles cuellos de botella o conflictos de asignación." />
   </component>
   <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/LogicaTest/SistemaServicioTest.cs</url>
-          <line>264</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\LogicaTest\SistemaServicioTest.cs" containingFunctionPresentation="Method 'ActualizarTarea_TareaCritica_DebeNotificar'">
-            <startOffsets>
-              <option value="10068" />
-            </startOffsets>
-            <endOffsets>
-              <option value="10069" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="1" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="DotNet Breakpoints">
-          <url>file://$PROJECT_DIR$/LogicaTest/TareaServicioTest.cs</url>
-          <line>265</line>
-          <properties documentPath="C:\Users\Luca\RiderProjects\290790_310417_297560\LogicaTest\TareaServicioTest.cs" containingFunctionPresentation="Method 'ActualizarTarea_TareaCriticaConMismaDuracion_NoDebeNotificar'">
-            <startOffsets>
-              <option value="10765" />
-            </startOffsets>
-            <endOffsets>
-              <option value="10766" />
-            </endOffsets>
-          </properties>
-          <option name="timeStamp" value="2" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
+    <pin-to-top-manager>
+      <pinned-members>
+        <PinnedItemInfo parentTag="Type#Dominio.Tarea" memberName="_tiposDependencias" />
+        <PinnedItemInfo parentTag="Frame#Logica.ProyectoServicio.AgregarTarea" memberName="this" />
+      </pinned-members>
+    </pin-to-top-manager>
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

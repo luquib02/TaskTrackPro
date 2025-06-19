@@ -1,131 +1,130 @@
 ﻿using Dominio;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repositorio
 {
     public class UsuarioMemoria
     {
-        private List<Usuario> _usuarios;
+        private readonly IDbContextFactory<SqlContext> _contextFactory;
 
-        public UsuarioMemoria(bool esModoTest = false)
+        public UsuarioMemoria(IDbContextFactory<SqlContext> contextFactory)
         {
-            _usuarios = new List<Usuario>();
-            
-            if (!esModoTest)
-            {
-                AgregarUsuarioAdmin();
-            }
+            _contextFactory = contextFactory;
+            AgregarUsuarioAdmin();
         }
 
         private void AgregarUsuarioAdmin()
         {
-            if (!ExisteUsuario("admin@sistema.com"))
+            using var contexto = _contextFactory.CreateDbContext();
+
+            if (!contexto.Usuarios.Any(u => u.Email == "admin@sistema.com"))
             {
-                var admin = new Usuario(
-                    1,
-                    true,
-                    "Admin",
-                    "Sistema",
-                    "admin@sistema.com",
-                    new DateTime(2000, 1, 1),
-                    "Admin123@"
-                );
-                
-                _usuarios.Add(admin);
+                Usuario admin = new Usuario();
+                admin.AgregarNombre("Admin");
+                admin.AgregarApellido("Sistema");
+                admin.AgregarEmail("admin@sistema.com");
+                admin.AgregarContrasena("Admin123@");
+                admin.AgregarFechaNacimiento(new DateTime(2000, 1, 1));
+                admin.DarAdmin();
+
+                contexto.Usuarios.Add(admin);
+                contexto.SaveChanges();
             }
         }
-
+        
         public Usuario Agregar(Usuario usuario)
         {
-            int nuevoId = _usuarios.Count > 0 
-                ? _usuarios.Max(x => x.Id) + 1 
-                : 1;
-            
-            Usuario nuevoUsuario = new Usuario(
-                nuevoId,
-                usuario.Admin,
-                usuario.Nombre,
-                usuario.Apellido,
-                usuario.Email,
-                usuario.FechaNacimiento,
-                usuario.Contrasena
-            );
-            
-            _usuarios.Add(nuevoUsuario);
-            return nuevoUsuario;
+            using var contexto = _contextFactory.CreateDbContext();
+            contexto.Usuarios.Add(usuario);
+            contexto.SaveChanges();
+            return usuario;
         }
 
-        public Usuario ObtenerPorEmail(string email)
+        public Usuario? ObtenerPorEmail(string email)
         {
-            return _usuarios.FirstOrDefault(u => u.Email == email);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Include(u => u.Notificaciones).FirstOrDefault(u => u.Email == email);
         }
 
-        public Usuario ObtenerPorId(int id)
+        public Usuario? ObtenerPorId(int id)
         {
-            return _usuarios.FirstOrDefault(u => u.Id == id);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Include(u => u.Notificaciones).FirstOrDefault(u => u.Id == id);
         }
 
+        public List<Usuario> Usuarios()
+        {
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.ToList();
+        }
+        
         public List<Usuario> ObtenerTodos()
         {
-            return _usuarios.ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Include(u => u.Notificaciones).ToList();
         }
 
         public List<Usuario> ObtenerAdministradores()
         {
-            return _usuarios.Where(u => u.Admin).ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Where(u => u.Admin).ToList();
         }
 
         public List<Usuario> ObtenerUsuariosNormales()
         {
-            return _usuarios.Where(u => !u.Admin).ToList();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Where(u => !u.Admin).ToList();
         }
 
         public bool ExisteUsuario(string email)
         {
-            return _usuarios.Any(u => u.Email == email);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Any(u => u.Email == email);
         }
 
         public bool ExisteUsuarioPorId(int id)
         {
-            return _usuarios.Any(u => u.Id == id);
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Any(u => u.Id == id);
         }
 
         public bool Actualizar(Usuario usuarioActualizado)
         {
-            var indice = _usuarios.FindIndex(u => u.Id == usuarioActualizado.Id);
-            
-            if (indice == -1)
+            try
+            {
+                using var contexto = _contextFactory.CreateDbContext();
+                contexto.Usuarios.Update(usuarioActualizado);
+                contexto.SaveChanges();
+                return true;
+            }
+            catch
             {
                 return false;
             }
-            
-            _usuarios[indice] = usuarioActualizado;
-            return true;
         }
 
         public bool Eliminar(int id)
         {
-            var usuario = _usuarios.FirstOrDefault(u => u.Id == id);
-            
-            if (usuario == null)
-            {
-                return false;
-            }
-            
-            return _usuarios.Remove(usuario);
+            using var contexto = _contextFactory.CreateDbContext();
+            var usuario = contexto.Usuarios.Find(id);
+            if (usuario == null) return false;
+
+            contexto.Usuarios.Remove(usuario);
+            contexto.SaveChanges();
+            return true;
         }
 
         public bool CambiarContrasena(int id, string nuevaContrasena)
         {
-            var usuario = ObtenerPorId(id);
-            
-            if (usuario == null)
-            {
-                return false;
-            }
-            
+            using var contexto = _contextFactory.CreateDbContext();
+            var usuario = contexto.Usuarios.Find(id);
+            if (usuario == null) return false;
+
             try
             {
                 usuario.ModificarContrasena(nuevaContrasena);
+                contexto.SaveChanges();
                 return true;
             }
             catch (ArgumentException)
@@ -136,7 +135,8 @@ namespace Repositorio
 
         public bool ModificarPermisoAdmin(int id, bool esAdmin)
         {
-            var usuario = ObtenerPorId(id);
+            using var contexto = _contextFactory.CreateDbContext();
+            var usuario = contexto.Usuarios.Find(id);
             
             if (usuario == null)
             {
@@ -144,35 +144,31 @@ namespace Repositorio
             }
             
             usuario.ModificarPermisoAdmin(esAdmin);
+            contexto.SaveChanges();
             return true;
         }
 
         public List<Usuario> BuscarPorNombre(string nombre)
         {
             if (string.IsNullOrEmpty(nombre))
-            {
                 return new List<Usuario>();
-            }
-            
-            return _usuarios
-                .Where(u => u.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase) ||
-                           u.Apellido.Contains(nombre, StringComparison.OrdinalIgnoreCase))
+
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios
+                .Where(u => u.Nombre.Contains(nombre) || u.Apellido.Contains(nombre))
                 .ToList();
         }
 
         public int ContarUsuarios()
         {
-            return _usuarios.Count;
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Count();
         }
 
         public int ContarAdministradores()
         {
-            return _usuarios.Count(u => u.Admin);
-        }
-
-        public void LimpiarTodo()
-        {
-            _usuarios.Clear();
+            using var contexto = _contextFactory.CreateDbContext();
+            return contexto.Usuarios.Count(u => u.Admin);
         }
     }
 }

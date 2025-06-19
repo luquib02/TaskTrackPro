@@ -9,6 +9,8 @@ namespace Logica
         private readonly NotificacionServicio _notificacionServicio;
         private readonly UsuarioServicio _usuarioServicio;
         private readonly ProyectoMemoria _proyectoRepo;
+        private readonly GestionRecursoServicio _gestionRecursoServicio;
+        private readonly AsignacionRecursoMemoria _asignacionRepo;
         
         private class TareaInfo
         {
@@ -20,31 +22,42 @@ namespace Logica
             public int Holgura { get; set; }    
         }
         
-        public TareaServicio(ProyectoServicio proyectoServicio, NotificacionServicio notificacionServicio, 
-            UsuarioServicio usuarioServicio, ProyectoMemoria proyectoRepo)
+        // Buscar el constructor y reemplazarlo por:
+        public TareaServicio(ProyectoMemoria proyectoRepo, ProyectoServicio proyectoServicio, 
+            NotificacionServicio notificacionServicio, UsuarioServicio usuarioServicio,
+            GestionRecursoServicio gestionRecursoServicio, AsignacionRecursoMemoria asignacionRepo)
         {
+            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
             _proyectoServicio = proyectoServicio ?? throw new ArgumentNullException(nameof(proyectoServicio));
             _notificacionServicio = notificacionServicio ?? throw new ArgumentNullException(nameof(notificacionServicio));
             _usuarioServicio = usuarioServicio ?? throw new ArgumentNullException(nameof(usuarioServicio));
-            _proyectoRepo = proyectoRepo ?? throw new ArgumentNullException(nameof(proyectoRepo));
+            _gestionRecursoServicio = gestionRecursoServicio ?? throw new ArgumentNullException(nameof(gestionRecursoServicio));
+            _asignacionRepo = asignacionRepo ?? throw new ArgumentNullException(nameof(asignacionRepo));
         }
         
-        public void CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 
+        public Tarea CrearTarea(int proyectoId, string titulo, string descripcion, int duracion, 
             DateTime? fechaInicioEstimada = null)
         {
             ValidarUsuarioLogueado();
+    
+            var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
+            if (!proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para crear tareas en este proyecto.");
+    
             var tarea = new Tarea
             {
                 Titulo = titulo,
                 Descripcion = descripcion,
                 Duracion = duracion,
-                FechaInicioEstimada = fechaInicioEstimada ?? DateTime.Today
+                FechaInicioEstimada = fechaInicioEstimada ?? DateTime.Today,
+                ProyectoId = proyectoId
             };
             
-            
-            _proyectoServicio.AgregarTarea(proyectoId, tarea);
+            var tareaConId = _proyectoServicio.AgregarTarea(proyectoId, tarea);
             RecalcularFechasProyecto(proyectoId);
+    
+            return tareaConId;
         }
         
         public void ActualizarTarea(int proyectoId, Tarea tareaActualizada)
@@ -56,7 +69,7 @@ namespace Logica
                 
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
             
-            var tareaOriginal = proyecto.Tareas.FirstOrDefault(t => t == tareaActualizada);
+            var tareaOriginal = proyecto.Tareas.FirstOrDefault(t => t.Id == tareaActualizada.Id);
             if (tareaOriginal == null)
                 throw new InvalidOperationException("La tarea no existe en este proyecto.");
                 
@@ -68,7 +81,9 @@ namespace Logica
             if (esTareaCritica && duracionAnterior != tareaActualizada.Duracion)
             {
                 var fechaFinAntes = CalcularFechaFinalizacionProyecto(proyecto);
-                
+                proyecto.quitarTarea(tareaOriginal);
+                proyecto.agregarTarea(tareaActualizada);
+                proyecto.agregarTarea(tareaActualizada);
                 _proyectoRepo.Actualizar(proyecto);
                 RecalcularFechasProyecto(proyectoId);
                 
@@ -81,6 +96,8 @@ namespace Logica
             }
             else
             {
+                proyecto.quitarTarea(tareaOriginal);
+                proyecto.agregarTarea(tareaActualizada);
                 _proyectoRepo.Actualizar(proyecto);
                 RecalcularFechasProyecto(proyectoId);
             }
@@ -89,15 +106,19 @@ namespace Logica
         public void MarcarTareaCompletada(int proyectoId, Tarea tarea, DateTime fechaFinalizacion)
         {
             ValidarUsuarioLogueado();
-            
+
             if (tarea == null)
+            {
                 throw new ArgumentNullException(nameof(tarea));
-                
+            }
+
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
+
             if (!proyecto.PuedeLeer(_usuarioServicio.UsuarioLogueado.Id))
+            {
                 throw new InvalidOperationException("No tiene permisos en este proyecto.");
-            
+            }
+
             var rutaCritica = CalcularRutaCritica(proyecto);
             bool esTareaCritica = rutaCritica.Contains(tarea);
             
@@ -106,6 +127,8 @@ namespace Logica
             int diasRetraso = hayRetraso ? (int)(fechaFinalizacion - fechaEstimadaFin).TotalDays : 0;
             
             tarea.actualizarEstado(Tarea.EstadoTarea.COMPLETADA);
+            proyecto.quitarTarea(tarea);
+            proyecto.agregarTarea(tarea);
             _proyectoRepo.Actualizar(proyecto);
             
             if (esTareaCritica && hayRetraso)
@@ -116,22 +139,29 @@ namespace Logica
             RecalcularFechasProyecto(proyectoId);
         }
         
-        public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo = Tarea.TipoDependencia.FinAInicio)
+        public void AgregarDependencia(int proyectoId, Tarea tarea, Tarea tareaPrevia, Tarea.TipoDependencia tipo)
         {
             ValidarUsuarioLogueado();
-            
+    
             if (tarea == null || tareaPrevia == null)
                 throw new ArgumentNullException("Las tareas no pueden ser nulas.");
-                
+        
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
-            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
-                throw new InvalidOperationException("No tiene permisos para modificar este proyecto.");
-            
+    
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
+                throw new InvalidOperationException("No tiene permisos para modificar tareas en este proyecto.");
+    
             if (CreaDependenciaCircular(tarea, tareaPrevia))
                 throw new InvalidOperationException("Se detectó una dependencia circular.");
-                
-            tarea.AgregarDependencia(tareaPrevia, tipo);
+            
+            var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
+            var tareaPreviaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tareaPrevia.Id);
+    
+            if (tareaEnProyecto == null || tareaPreviaEnProyecto == null)
+                throw new InvalidOperationException("Una o ambas tareas no existen en el proyecto.");
+            
+            tareaEnProyecto.AgregarDependencia(tareaPreviaEnProyecto, tipo);
+            
             _proyectoRepo.Actualizar(proyecto);
             RecalcularFechasProyecto(proyectoId);
         }
@@ -139,46 +169,54 @@ namespace Logica
         public void AsignarRecursos(int proyectoId, Tarea tarea, List<Recurso> recursos)
         {
             ValidarUsuarioLogueado();
-            
+    
             if (tarea == null)
                 throw new ArgumentNullException(nameof(tarea));
-                
+        
             if (recursos == null || recursos.Count == 0)
                 throw new ArgumentException("La lista de recursos no puede estar vacía.");
-                
+        
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
-            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+    
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para asignar recursos en este proyecto.");
-                
+            
+            var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
+            if (tareaEnProyecto == null)
+                throw new InvalidOperationException("La tarea no existe en el proyecto.");
+        
             foreach (var recurso in recursos)
             {
-                tarea.AsignarRecurso(recurso);
+                tareaEnProyecto.AsignarRecurso(recurso);
             }
-            
+    
             _proyectoRepo.Actualizar(proyecto);
         }
         
         public void DesasignarRecursos(int proyectoId, Tarea tarea, List<Recurso> recursos)
         {
             ValidarUsuarioLogueado();
-            
+    
             if (tarea == null)
                 throw new ArgumentNullException(nameof(tarea));
-                
+        
             if (recursos == null || recursos.Count == 0)
                 throw new ArgumentException("La lista de recursos no puede estar vacía.");
-                
+        
             var proyecto = _proyectoServicio.ObtenerProyecto(proyectoId);
-            
-            if (!proyecto.PuedeModificar(_usuarioServicio.UsuarioLogueado.Id))
+    
+            if (_usuarioServicio.UsuarioLogueado != null && !proyecto.PuedeModificarTareas(_usuarioServicio.UsuarioLogueado.Id))
                 throw new InvalidOperationException("No tiene permisos para desasignar recursos en este proyecto.");
-                
+            
+            var tareaEnProyecto = proyecto.Tareas.FirstOrDefault(t => t.Id == tarea.Id);
+            if (tareaEnProyecto == null)
+                throw new InvalidOperationException("La tarea no existe en el proyecto.");
+        
             foreach (var recurso in recursos)
             {
-                tarea.DesasignarRecurso(recurso);
+                tareaEnProyecto.DesasignarRecurso(recurso);
             }
-            
+    
             _proyectoRepo.Actualizar(proyecto);
         }
         
@@ -217,25 +255,117 @@ namespace Logica
             return proyecto.FechaInicio.AddDays(duracionTotal);
         }
         
+        // Buscar el método CalcularInfoTareas y reemplazarlo completo por:
         private Dictionary<Tarea, TareaInfo> CalcularInfoTareas(Proyecto proyecto)
         {
             var tareasInfo = new Dictionary<Tarea, TareaInfo>();
-            
+    
             foreach (var tarea in proyecto.Tareas)
             {
                 tareasInfo[tarea] = new TareaInfo { Tarea = tarea };
             }
+    
+            // Primero calcular sin considerar recursos
             CalcularTiemposMasTempranos(proyecto, tareasInfo);
-            
             CalcularTiemposMasTardios(proyecto, tareasInfo);
-            
+    
+            // Luego ajustar por disponibilidad de recursos
+            AjustarPorDisponibilidadRecursos(proyecto, tareasInfo);
+    
+            // Recalcular tiempos tardíos después del ajuste
+            CalcularTiemposMasTardios(proyecto, tareasInfo);
+    
             foreach (var info in tareasInfo.Values)
             {
                 info.Holgura = info.LateStart - info.EarlyStart;
             }
-            
+    
             return tareasInfo;
         }
+        
+        // Agregar estos métodos después de CalcularTiemposMasTardios:
+private void AjustarPorDisponibilidadRecursos(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo)
+{
+    // Obtener todas las asignaciones del proyecto
+    var asignaciones = _asignacionRepo.ObtenerPorProyecto(proyecto.IdProyecto);
+    
+    foreach (var tareaInfo in tareasInfo.Values.OrderBy(t => t.EarlyStart))
+    {
+        var tarea = tareaInfo.Tarea;
+        var asignacionesTarea = asignaciones.Where(a => a.TareaId == tarea.Id).ToList();
+        
+        if (!asignacionesTarea.Any())
+            continue;
+        
+        // Calcular fecha de inicio considerando recursos
+        var fechaInicioOriginal = proyecto.FechaInicio.AddDays(tareaInfo.EarlyStart);
+        var fechaFinOriginal = fechaInicioOriginal.AddDays(tarea.Duracion - 1);
+        var fechaInicioAjustada = fechaInicioOriginal;
+        
+        foreach (var asignacion in asignacionesTarea)
+        {
+            var conflictos = _gestionRecursoServicio.VerificarDisponibilidadRecurso(
+                asignacion.RecursoId,
+                asignacion.CantidadAsignada,
+                fechaInicioOriginal,
+                fechaFinOriginal);
+            
+            if (conflictos.Any())
+            {
+                // Buscar próxima fecha disponible
+                var proximaFecha = _gestionRecursoServicio.CalcularProximaFechaDisponible(
+                    asignacion.RecursoId,
+                    asignacion.CantidadAsignada,
+                    fechaInicioOriginal,
+                    tarea.Duracion);
+                
+                if (proximaFecha.HasValue && proximaFecha.Value > fechaInicioAjustada)
+                {
+                    fechaInicioAjustada = proximaFecha.Value;
+                }
+            }
+        }
+        
+        // Si hubo ajuste, actualizar los tiempos
+        if (fechaInicioAjustada > fechaInicioOriginal)
+        {
+            var diasRetraso = (fechaInicioAjustada - fechaInicioOriginal).Days;
+            tareaInfo.EarlyStart += diasRetraso;
+            tareaInfo.EarlyFinish += diasRetraso;
+            
+            // Propagar el retraso a las tareas sucesoras
+            PropagaRetrasoASucesores(proyecto, tareasInfo, tarea, diasRetraso);
+            
+            // Notificar si es tarea crítica
+            var rutaCritica = CalcularRutaCritica(proyecto);
+            if (rutaCritica.Contains(tarea))
+            {
+                _notificacionServicio.NotificarPersonalizada(
+                    proyecto.Roles.Manager,
+                    $"La tarea crítica '{tarea.Titulo}' se retrasará {diasRetraso} días " +
+                    $"debido a la disponibilidad de recursos.");
+            }
+        }
+    }
+}
+
+private void PropagaRetrasoASucesores(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo, 
+    Tarea tareaRetrasada, int diasRetraso)
+{
+    var sucesores = proyecto.Tareas
+        .Where(t => t.Dependencias.Contains(tareaRetrasada))
+        .ToList();
+    
+    foreach (var sucesor in sucesores)
+    {
+        var infoSucesor = tareasInfo[sucesor];
+        infoSucesor.EarlyStart += diasRetraso;
+        infoSucesor.EarlyFinish += diasRetraso;
+        
+        // Recursivamente propagar a sus sucesores
+        PropagaRetrasoASucesores(proyecto, tareasInfo, sucesor, diasRetraso);
+    }
+}
         
         private void CalcularTiemposMasTempranos(Proyecto proyecto, Dictionary<Tarea, TareaInfo> tareasInfo)
         {
@@ -407,7 +537,6 @@ namespace Logica
             
             return false;
         }
-        
         private void ValidarUsuarioLogueado()
         {
             if (_usuarioServicio.UsuarioLogueado == null)
