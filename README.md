@@ -87,8 +87,8 @@ Sistema/
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd 290790_310417_297560
+git clone https://github.com/luquib02/TaskTrackPro.git
+cd TaskTrackPro
 ```
 
 ### 2. Levantar la base de datos con Docker
