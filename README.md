@@ -25,7 +25,7 @@ Sistema de gestión de proyectos y recursos desarrollado con .NET 8 y  Blazor Se
 - **Razor Components**: Componentes de UI reutilizables
 
 ### Testing
-- **xUnit / MSTest**: Framework de testing unitario
+- **MSTest**: Framework de testing unitario
 - **Entity Framework Core InMemory**: Base de datos en memoria para tests
 
 ## Arquitectura del proyecto
